@@ -25,6 +25,25 @@ class FieldGenerationTests(unittest.TestCase):
         self.assertEqual(field["mood"], "aurora")
         self.assertEqual(field["palette"]["name"], "Aurora")
 
+    def test_malformed_numeric_controls_use_safe_defaults(self):
+        field = build_field(
+            "",
+            density="not-a-number",
+            turbulence=float("nan"),
+            gravity=None,
+        )
+
+        self.assertEqual(field["seed"], "Sebby's signal")
+        self.assertEqual(field["slug"], "sebby-s-signal")
+        self.assertEqual(field["metrics"]["glyphs"], 132)
+        self.assertEqual(field["metrics"]["gravity"], 0.54)
+        self.assertEqual(field["metrics"]["turbulence"], 0.72)
+
+    def test_slug_is_url_safe(self):
+        field = build_field(" Weird / Atlas: 42! ")
+
+        self.assertEqual(field["slug"], "weird-atlas-42")
+
 
 if __name__ == "__main__":
     unittest.main()

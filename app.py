@@ -50,6 +50,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
     def _send_json(self, payload: dict[str, object], send_body: bool = True) -> None:
         raw = json.dumps(payload).encode("utf-8")
         self.send_response(HTTPStatus.OK)
+        self._send_security_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
@@ -71,11 +72,21 @@ class AtlasHandler(BaseHTTPRequestHandler):
         content = target.read_bytes()
         mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         self.send_response(HTTPStatus.OK)
+        self._send_security_headers()
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         if send_body:
             self.wfile.write(content)
+
+    def _send_security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'none'; form-action 'self'; "
+            "img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'self'",
+        )
 
 
 def _port_available(host: str, port: int) -> bool:

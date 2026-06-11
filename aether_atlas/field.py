@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import random
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -96,6 +97,12 @@ NOTE_FRAGMENTS = [
     "warm pulses leaking through the outer ring",
 ]
 
+DEFAULT_SEED = "Sebby's signal"
+DEFAULT_DENSITY = 132
+DEFAULT_TURBULENCE = 0.72
+DEFAULT_GRAVITY = 0.54
+SLUG_RE = re.compile(r"[^a-z0-9]+")
+
 
 @dataclass(frozen=True)
 class FieldParams:
@@ -108,6 +115,19 @@ class FieldParams:
 
 def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+def _coerce_float(value: float | str, default: float) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    return number if math.isfinite(number) else default
+
+
+def _slugify(seed: str) -> str:
+    slug = SLUG_RE.sub("-", seed.lower()).strip("-")
+    return slug[:48] or "aether-field"
 
 
 def _hash_seed(seed: str, mood: str) -> int:
@@ -211,11 +231,11 @@ def build_field(
 ) -> dict[str, Any]:
     """Build deterministic atlas data from user-facing controls."""
 
-    seed = (seed or "Sebby's signal").strip()[:80]
+    seed = (seed or DEFAULT_SEED).strip()[:80] or DEFAULT_SEED
     mood = mood if mood in PALETTES else "aurora"
-    density = int(_clamp(float(density), 48, 220))
-    turbulence = _clamp(float(turbulence), 0.05, 1.0)
-    gravity = _clamp(float(gravity), 0.0, 1.0)
+    density = int(_clamp(_coerce_float(density, DEFAULT_DENSITY), 48, 220))
+    turbulence = _clamp(_coerce_float(turbulence, DEFAULT_TURBULENCE), 0.05, 1.0)
+    gravity = _clamp(_coerce_float(gravity, DEFAULT_GRAVITY), 0.0, 1.0)
 
     params = FieldParams(seed=seed, mood=mood, density=density, turbulence=turbulence, gravity=gravity)
     rng = random.Random(_hash_seed(params.seed, params.mood))
@@ -228,7 +248,7 @@ def build_field(
 
     return {
         "seed": params.seed,
-        "slug": params.seed.lower().replace(" ", "-")[:48],
+        "slug": _slugify(params.seed),
         "mood": params.mood,
         "title": _make_name(rng),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
