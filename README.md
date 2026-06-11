@@ -33,6 +33,7 @@ python3 -m unittest discover -s tests
 - Deterministic procedural maps from any seed phrase
 - Animated canvas rendering with reactive pointer gravity
 - Python API endpoint at `/api/field`
+- Defensive parsing for malformed API controls plus basic browser hardening headers
 - No package install required
 - Built-in PNG export
 
@@ -49,4 +50,5 @@ aether-atlas-studio/
     app.js
   tests/
     test_field.py
+    test_server.py
 ```
