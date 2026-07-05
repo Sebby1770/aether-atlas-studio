@@ -60,6 +60,7 @@ body.compare-active .canvas-stage {
 }
 
 .hud,
+.star-panel,
 .gallery-panel,
 .inspector,
 .compare-panel,
@@ -202,14 +203,187 @@ dd {
   overflow-wrap: anywhere;
 }
 
-.gallery-panel {
+.star-panel {
   top: clamp(0.8rem, 2vw, 1.4rem);
   right: clamp(0.8rem, 2vw, 1.4rem);
   width: min(14rem, calc(100vw - 1.6rem));
-  max-height: calc(100vh - 2rem);
+  max-height: min(18rem, calc(100vh - 2rem));
   padding: 0.75rem;
   border-radius: 18px;
   overflow: hidden;
+}
+
+.gallery-panel {
+  top: calc(clamp(0.8rem, 2vw, 1.4rem) + min(18rem, calc(100vh - 2rem)) + 0.65rem);
+  right: clamp(0.8rem, 2vw, 1.4rem);
+  width: min(14rem, calc(100vw - 1.6rem));
+  max-height: calc(100vh - min(18rem, calc(100vh - 2rem)) - 3.5rem);
+  padding: 0.75rem;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.panel-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: rgba(114, 239, 180, 0.16);
+  color: var(--leaf);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.star-list {
+  display: grid;
+  gap: 0.35rem;
+  max-height: calc(min(18rem, calc(100vh - 2rem)) - 3rem);
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.star-item {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.45rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.star-item:hover,
+.star-item.active {
+  border-color: rgba(114, 239, 180, 0.55);
+  background: rgba(114, 239, 180, 0.1);
+}
+
+.star-rank {
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.star-meta strong {
+  display: block;
+  font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.star-meta span {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.search-field {
+  margin-bottom: 0.55rem;
+}
+
+.search-results {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+  max-height: 8rem;
+  overflow: auto;
+}
+
+.search-item {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(131, 168, 255, 0.08);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-item strong {
+  display: block;
+  font-size: 0.72rem;
+}
+
+.search-item span {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.evolution-panel {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.evolution-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.evolution-tree {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+.evolution-node {
+  flex: 0 0 auto;
+  min-width: 7.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.evolution-node:hover,
+.evolution-node.best {
+  border-color: rgba(245, 200, 106, 0.65);
+  background: rgba(245, 200, 106, 0.1);
+}
+
+.evolution-node .gen {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.evolution-node .seed {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evolution-node .fitness {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--gold);
+  font-size: 0.66rem;
+  font-weight: 700;
 }
 
 .panel-head {
@@ -590,6 +764,7 @@ button.primary {
 }
 
 body.fullscreen-ui .hud,
+body.fullscreen-ui .star-panel,
 body.fullscreen-ui .gallery-panel,
 body.fullscreen-ui .inspector,
 body.fullscreen-ui .compare-panel,
@@ -601,11 +776,13 @@ body.fullscreen-ui .toast {
 }
 
 body.fullscreen-ui:hover .hud,
+body.fullscreen-ui:hover .star-panel,
 body.fullscreen-ui:hover .gallery-panel,
 body.fullscreen-ui:hover .inspector,
 body.fullscreen-ui:hover .compare-panel,
 body.fullscreen-ui:hover .dock,
 body.fullscreen-ui:focus-within .hud,
+body.fullscreen-ui:focus-within .star-panel,
 body.fullscreen-ui:focus-within .gallery-panel,
 body.fullscreen-ui:focus-within .inspector,
 body.fullscreen-ui:focus-within .compare-panel,
@@ -646,6 +823,7 @@ body.fullscreen-ui:focus-within .dock {
   }
 
   .hud,
+  .star-panel,
   .gallery-panel,
   .inspector,
   .compare-panel,

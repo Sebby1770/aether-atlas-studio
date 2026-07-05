@@ -29,4 +29,44 @@ def remix_fields(*args: Any, **kwargs: Any) -> dict[str, Any]:
     return _remix_fields(*args, **kwargs)
 
 
-__all__ = ["build_field", "list_presets", "lookup_lore", "remix_fields"]
+def evolve_seed(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    from .field import evolve_seed as _evolve_seed
+
+    return _evolve_seed(*args, **kwargs)
+
+
+def batch_fields(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
+    from .field import batch_fields as _batch_fields
+
+    return _batch_fields(*args, **kwargs)
+
+
+def search_constellations(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
+    from .field import search_constellations as _search_constellations
+
+    return _search_constellations(*args, **kwargs)
+
+
+def suggest_mood_for_hour(*args: Any, **kwargs: Any) -> dict[str, str]:
+    from .field import suggest_mood_for_hour as _suggest_mood_for_hour
+
+    return _suggest_mood_for_hour(*args, **kwargs)
+
+
+def generate_share_code(*args: Any, **kwargs: Any) -> str:
+    from .field import generate_share_code as _generate_share_code
+
+    return _generate_share_code(*args, **kwargs)
+
+
+__all__ = [
+    "batch_fields",
+    "build_field",
+    "evolve_seed",
+    "generate_share_code",
+    "list_presets",
+    "lookup_lore",
+    "remix_fields",
+    "search_constellations",
+    "suggest_mood_for_hour",
+]

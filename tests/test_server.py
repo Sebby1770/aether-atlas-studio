@@ -156,6 +156,62 @@ class ServerApiTests(unittest.TestCase):
         self.assertIn("remix", payload)
         self.assertEqual(payload["remix"]["b"]["seed"], "beta")
 
+    def test_post_batch_generates_multiple_fields(self):
+        response, data = self._request(
+            "POST",
+            "/api/batch",
+            {"seeds": ["one", "two", "three"], "mood": "frost", "density": 72},
+        )
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["count"], 3)
+        self.assertEqual(len(payload["fields"]), 3)
+        self.assertTrue(all("stars" in field for field in payload["fields"]))
+
+    def test_get_evolve_returns_lineage(self):
+        response, data = self._request("GET", "/api/evolve?seed=evolve-me&generations=5&mood=aurora")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(len(payload["lineage"]), 5)
+        self.assertIn("best", payload)
+
+    def test_get_search_finds_gallery_and_presets(self):
+        self._request(
+            "POST",
+            "/api/gallery/save",
+            {"seed": "searchable copper bloom", "mood": "ember", "density": 90},
+        )
+        response, data = self._request("GET", "/api/search?q=copper")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertGreaterEqual(len(payload["results"]), 1)
+
+    def test_get_mood_suggest_returns_period(self):
+        response, data = self._request("GET", "/api/mood-suggest?hour=7")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["period"], "dawn")
+        self.assertEqual(payload["mood"], "ember")
+
+    def test_gallery_share_code_lookup(self):
+        save_response, save_data = self._request(
+            "POST",
+            "/api/gallery/save",
+            {"seed": "share code seed", "mood": "nebula", "density": 100},
+        )
+        self.assertEqual(save_response.status, 200)
+        saved = json.loads(save_data.decode("utf-8"))
+        code = saved["saved"]["share_code"]
+        self.assertEqual(len(code), 6)
+
+        lookup_response, lookup_data = self._request("GET", f"/api/gallery/{code}")
+        self.assertEqual(lookup_response.status, 200)
+        item = json.loads(lookup_data.decode("utf-8"))["item"]
+        self.assertEqual(item["seed"], "share code seed")
+
+        missing_response, _ = self._request("GET", "/api/gallery/ZZZZZZ")
+        self.assertEqual(missing_response.status, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -29,13 +29,24 @@ const audioReactButton = document.querySelector("#audio-react");
 const trailsButton = document.querySelector("#trails");
 const compareModeButton = document.querySelector("#compare-mode");
 const savePngButton = document.querySelector("#save-png");
+const savePoster2xButton = document.querySelector("#save-poster-2x");
+const savePoster4xButton = document.querySelector("#save-poster-4x");
 const saveSvgButton = document.querySelector("#save-svg");
 const saveGalleryButton = document.querySelector("#save-gallery");
 const shareUrlButton = document.querySelector("#share-url");
+const shareCodeButton = document.querySelector("#share-code");
 const fullscreenButton = document.querySelector("#fullscreen");
 const presetSelect = document.querySelector("#preset-select");
 const galleryList = document.querySelector("#gallery-list");
 const galleryRefreshButton = document.querySelector("#gallery-refresh");
+const constellationSearchInput = document.querySelector("#constellation-search");
+const searchResultsEl = document.querySelector("#search-results");
+const starList = document.querySelector("#star-list");
+const starCount = document.querySelector("#star-count");
+const evolutionTree = document.querySelector("#evolution-tree");
+const evolveSeedButton = document.querySelector("#evolve-seed");
+const gyroTiltButton = document.querySelector("#gyro-tilt");
+const moodSuggestButton = document.querySelector("#mood-suggest");
 const seedHistoryEl = document.querySelector("#seed-history");
 const compareSeedInput = document.querySelector("#compare-seed");
 const compareMoodInput = document.querySelector("#compare-mood");
@@ -122,6 +133,10 @@ let audioContext = null;
 let audioAnalyser = null;
 let audioStream = null;
 let audioData = null;
+let gyroEnabled = false;
+let gyroTilt = { beta: 0, gamma: 0 };
+let selectedStarId = null;
+let searchDebounce = null;
 
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -352,6 +367,18 @@ function effectiveTurbulence(fieldData) {
   return base + audioBoost;
 }
 
+function gyroOffset(viewWidth, viewHeight) {
+  if (!gyroEnabled) return { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+  const gamma = Math.max(-30, Math.min(30, gyroTilt.gamma || 0));
+  const beta = Math.max(-20, Math.min(20, (gyroTilt.beta || 0) - 45));
+  return {
+    x: (gamma / 30) * viewWidth * 0.04,
+    y: (beta / 20) * viewHeight * 0.03,
+    scaleX: 1 + gamma * 0.0015,
+    scaleY: 1 - beta * 0.001,
+  };
+}
+
 function project(node, time, fieldData, viewWidth, viewHeight) {
   const motionScale = reducedMotion ? 0.15 : 1;
   const turbulence = effectiveTurbulence(fieldData);
@@ -363,20 +390,21 @@ function project(node, time, fieldData, viewWidth, viewHeight) {
   const py = pointer.y - node.y;
   const dist = Math.hypot(px, py) + 0.001;
   const wobble = 0.006 * motionScale * (0.75 + turbulence * 0.5);
+  const tilt = gyroOffset(viewWidth, viewHeight);
+  const nx =
+    node.x +
+    noise * wobble +
+    (0.5 - node.x) * centerPull +
+    (px / dist) * pointerPull * node.mass;
+  const ny =
+    node.y +
+    eddy * wobble +
+    (0.5 - node.y) * centerPull +
+    (py / dist) * pointerPull * node.mass;
 
   return {
-    x:
-      (node.x +
-        noise * wobble +
-        (0.5 - node.x) * centerPull +
-        (px / dist) * pointerPull * node.mass) *
-      viewWidth,
-    y:
-      (node.y +
-        eddy * wobble +
-        (0.5 - node.y) * centerPull +
-        (py / dist) * pointerPull * node.mass) *
-      viewHeight,
+    x: (0.5 + (nx - 0.5) * tilt.scaleX) * viewWidth + tilt.x,
+    y: (0.5 + (ny - 0.5) * tilt.scaleY) * viewHeight + tilt.y,
     screenDist: 0,
   };
 }
@@ -459,7 +487,7 @@ function drawLinks(targetCtx, fieldData, positions) {
   targetCtx.restore();
 }
 
-function drawNodes(targetCtx, fieldData, positions, time, selected = null) {
+function drawNodes(targetCtx, fieldData, positions, time, selected = null, selectedStarId = null) {
   const motion = reducedMotion ? 0 : time;
   targetCtx.save();
   targetCtx.globalCompositeOperation = "lighter";
@@ -473,10 +501,11 @@ function drawNodes(targetCtx, fieldData, positions, time, selected = null) {
       fieldData.palette.quiet,
     ][node.family % 4];
     const isSelected = selected && selected.id === node.id;
-    const trailAlpha = trailsEnabled ? 0.42 : isSelected ? 1 : 0.86;
+    const isStar = selectedStarId !== null && selectedStarId === node.id;
+    const trailAlpha = trailsEnabled ? 0.42 : isSelected || isStar ? 1 : 0.86;
 
     targetCtx.beginPath();
-    targetCtx.fillStyle = rgba(color, isSelected ? 0.28 : trailsEnabled ? 0.1 : 0.17);
+    targetCtx.fillStyle = rgba(color, isSelected || isStar ? 0.28 : trailsEnabled ? 0.1 : 0.17);
     targetCtx.arc(pos.x, pos.y, node.r * 3.8 * pulse, 0, Math.PI * 2);
     targetCtx.fill();
 
@@ -485,11 +514,11 @@ function drawNodes(targetCtx, fieldData, positions, time, selected = null) {
     targetCtx.arc(pos.x, pos.y, node.r * pulse, 0, Math.PI * 2);
     targetCtx.fill();
 
-    if (isSelected) {
-      targetCtx.strokeStyle = rgba(fieldData.palette.mist, 0.9);
-      targetCtx.lineWidth = 1.5;
+    if (isSelected || isStar) {
+      targetCtx.strokeStyle = rgba(isStar ? fieldData.palette.secondary : fieldData.palette.mist, 0.9);
+      targetCtx.lineWidth = isStar ? 2 : 1.5;
       targetCtx.beginPath();
-      targetCtx.arc(pos.x, pos.y, node.r * 5.2, 0, Math.PI * 2);
+      targetCtx.arc(pos.x, pos.y, node.r * (isStar ? 6.2 : 5.2), 0, Math.PI * 2);
       targetCtx.stroke();
     }
   });
@@ -522,7 +551,7 @@ function drawField(targetCtx, fieldData, time, viewWidth, viewHeight, options = 
   const positions = fieldData.nodes.map((node) => project(node, time, fieldData, viewWidth, viewHeight));
   drawLinks(targetCtx, fieldData, positions);
   drawComets(targetCtx, fieldData, time, viewWidth, viewHeight);
-  drawNodes(targetCtx, fieldData, positions, time, options.selected);
+  drawNodes(targetCtx, fieldData, positions, time, options.selected, options.selectedStarId);
   return positions;
 }
 
@@ -547,6 +576,7 @@ function render(now) {
     const positions = drawField(ctx, field, animationTime, width, height, {
       fadeTrails: trailsEnabled,
       selected: selectedNode,
+      selectedStarId,
     });
     canvas.__positions = positions;
   }
@@ -566,7 +596,8 @@ function updateReadout(payload) {
   arcCount.textContent = payload.metrics.arcs;
   stability.textContent = `${payload.metrics.stability}%`;
   ringCount.textContent = payload.metrics.rings ?? payload.rings.length;
-  checksum.textContent = `signature ${payload.checksum}`;
+  const share = payload.share_code ? ` · ${payload.share_code}` : "";
+  checksum.textContent = `signature ${payload.checksum}${share}`;
   notes.replaceChildren(
     ...payload.notes.map((note) => {
       const item = document.createElement("p");
@@ -584,7 +615,33 @@ function updateReadout(payload) {
   document.documentElement.style.setProperty("--blue", payload.palette.quiet);
 }
 
-function updateInspector(node) {
+function renderStarCatalog(stars = []) {
+  starCount.textContent = String(stars.length);
+  starList.replaceChildren(
+    ...stars.map((star) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `star-item${selectedStarId === star.id ? " active" : ""}`;
+      button.innerHTML = `
+        <span class="star-rank">${star.rank}</span>
+        <span class="star-meta">
+          <strong>${star.name}</strong>
+          <span>mass ${star.mass}</span>
+        </span>
+      `;
+      button.addEventListener("click", () => {
+        selectedStarId = star.id;
+        selectedNode = field?.nodes.find((node) => node.id === star.id) || null;
+        renderStarCatalog(stars);
+        updateInspector(selectedNode, star.name);
+        requestAnimationFrame(render);
+      });
+      return button;
+    }),
+  );
+}
+
+function updateInspector(node, starName = null) {
   if (!node) {
     inspector.hidden = true;
     inspectorBody.replaceChildren();
@@ -592,6 +649,7 @@ function updateInspector(node) {
   }
   inspector.hidden = false;
   const rows = [
+    ["Star", starName || "—"],
     ["ID", String(node.id)],
     ["Family", String(node.family)],
     ["Radius", String(node.r)],
@@ -620,7 +678,9 @@ async function loadField({ pushHistory = true } = {}) {
   }
   field = await response.json();
   selectedNode = null;
+  selectedStarId = null;
   updateInspector(null);
+  renderStarCatalog(field.stars || []);
   updateReadout(field);
   syncShareUrl();
   if (pushHistory) pushSeedHistory(field.seed);
@@ -771,7 +831,8 @@ async function loadGallery() {
           drawMiniThumb(thumb, item);
           const meta = document.createElement("div");
           meta.className = "gallery-meta";
-          meta.innerHTML = `<strong>${item.title}</strong><span>${item.seed}</span>`;
+          const code = item.share_code ? ` · ${item.share_code}` : "";
+          meta.innerHTML = `<strong>${item.title}</strong><span>${item.seed}${code}</span>`;
           button.append(thumb, meta);
           button.addEventListener("click", () => {
             seedInput.value = item.seed;
@@ -814,6 +875,26 @@ function exportPng() {
   link.href = canvas.toDataURL("image/png");
   link.click();
   showToast("PNG exported");
+}
+
+function exportPoster(scale = 2) {
+  if (!field) return;
+  const poster = document.createElement("canvas");
+  const posterWidth = Math.floor(width * scale);
+  const posterHeight = Math.floor(height * scale);
+  poster.width = posterWidth;
+  poster.height = posterHeight;
+  const posterCtx = poster.getContext("2d");
+  drawField(posterCtx, field, animationTime, posterWidth, posterHeight, {
+    selected: selectedNode,
+    selectedStarId,
+  });
+
+  const link = document.createElement("a");
+  link.download = `${field.slug}-poster-${scale}x.png`;
+  link.href = poster.toDataURL("image/png");
+  link.click();
+  showToast(`Poster exported at ${scale}×`);
 }
 
 function exportSvg() {
@@ -860,6 +941,150 @@ async function copyShareUrl() {
   } catch {
     showToast(url);
   }
+}
+
+async function copyShareCode() {
+  if (!field?.share_code) return;
+  try {
+    await navigator.clipboard.writeText(field.share_code);
+    showToast(`Share code ${field.share_code} copied`);
+  } catch {
+    showToast(field.share_code);
+  }
+}
+
+async function runSearch(query) {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    searchResultsEl.hidden = true;
+    searchResultsEl.replaceChildren();
+    return;
+  }
+  const response = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+  if (!response.ok) return;
+  const payload = await response.json();
+  const results = payload.results || [];
+  searchResultsEl.hidden = false;
+  searchResultsEl.replaceChildren(
+    ...results.slice(0, 8).map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "search-item";
+      const label = item.source === "preset" ? item.name : item.title;
+      const detail = item.source === "preset" ? item.seed : `${item.seed} · ${item.checksum}`;
+      button.innerHTML = `<strong>${label}</strong><span>${item.source} · ${detail}</span>`;
+      button.addEventListener("click", () => {
+        seedInput.value = item.seed;
+        moodInput.value = item.mood || moodInput.value;
+        if (item.metrics) {
+          densityInput.value = String(Math.min(item.metrics.glyphs || 132, 220));
+          turbulenceInput.value = String(Math.round((item.metrics.turbulence || 0.72) * 100));
+          gravityInput.value = String(Math.round((item.metrics.gravity || 0.54) * 100));
+          layersInput.value = String(item.metrics.layers ?? 2);
+          symmetryInput.value = String(item.metrics.symmetry ?? 0);
+        }
+        syncMoodPicker();
+        updateSliderLabels();
+        constellationSearchInput.value = "";
+        searchResultsEl.hidden = true;
+        loadField().catch(handleError);
+      });
+      return button;
+    }),
+  );
+}
+
+async function evolveSeed() {
+  statusText.textContent = "Evolving";
+  const response = await fetch(`/api/evolve?${params().toString()}&generations=5`);
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload.message || "Evolution failed");
+  }
+  const payload = await response.json();
+  const bestSeed = payload.best?.seed;
+  evolutionTree.replaceChildren(
+    ...payload.lineage.map((node) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `evolution-node${node.seed === bestSeed ? " best" : ""}`;
+      card.innerHTML = `
+        <span class="gen">Gen ${node.generation}</span>
+        <span class="seed">${node.seed}</span>
+        <span class="fitness">fitness ${node.fitness}</span>
+      `;
+      card.addEventListener("click", () => {
+        seedInput.value = node.seed;
+        loadField().catch(handleError);
+      });
+      return card;
+    }),
+  );
+  if (bestSeed) {
+    seedInput.value = bestSeed;
+    await loadField();
+    showToast(`Evolved best seed: ${bestSeed}`);
+  }
+}
+
+async function fetchMoodSuggestion() {
+  const response = await fetch("/api/mood-suggest");
+  if (!response.ok) return null;
+  return response.json();
+}
+
+async function applyMoodSuggestion({ reload = true } = {}) {
+  const payload = await fetchMoodSuggestion();
+  if (!payload) return;
+  moodInput.value = payload.mood;
+  syncMoodPicker();
+  updateSliderLabels();
+  if (reload) await loadField();
+  showToast(`${payload.period} mood → ${payload.name}`);
+}
+
+async function suggestMoodOnLoad() {
+  if (new URLSearchParams(window.location.search).has("mood")) return;
+  const payload = await fetchMoodSuggestion();
+  if (!payload) return;
+  moodInput.value = payload.mood;
+  syncMoodPicker();
+  updateSliderLabels();
+}
+
+function toggleGyroTilt() {
+  if (gyroEnabled) {
+    gyroEnabled = false;
+    gyroTilt = { beta: 0, gamma: 0 };
+    gyroTiltButton.classList.remove("active");
+    window.removeEventListener("deviceorientation", handleDeviceOrientation);
+    showToast("Gyroscope tilt off");
+    requestAnimationFrame(render);
+    return;
+  }
+
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    DeviceOrientationEvent.requestPermission()
+      .then((state) => {
+        if (state === "granted") enableGyro();
+        else showToast("Gyroscope permission denied");
+      })
+      .catch(() => showToast("Gyroscope unavailable"));
+    return;
+  }
+  enableGyro();
+}
+
+function enableGyro() {
+  gyroEnabled = true;
+  gyroTiltButton.classList.add("active");
+  window.addEventListener("deviceorientation", handleDeviceOrientation);
+  showToast("Gyroscope tilt on");
+  requestAnimationFrame(render);
+}
+
+function handleDeviceOrientation(event) {
+  gyroTilt = { beta: event.beta || 0, gamma: event.gamma || 0 };
 }
 
 function togglePlayback() {
@@ -1005,14 +1230,27 @@ compareForm.addEventListener("submit", (event) => {
   });
 });
 savePngButton.addEventListener("click", exportPng);
+savePoster2xButton.addEventListener("click", () => exportPoster(2));
+savePoster4xButton.addEventListener("click", () => exportPoster(4));
 saveSvgButton.addEventListener("click", exportSvg);
 saveGalleryButton.addEventListener("click", () => saveToGallery().catch(handleError));
 shareUrlButton.addEventListener("click", () => copyShareUrl().catch(handleError));
+shareCodeButton.addEventListener("click", () => copyShareCode().catch(handleError));
+evolveSeedButton.addEventListener("click", () => evolveSeed().catch(handleError));
+gyroTiltButton.addEventListener("click", toggleGyroTilt);
+moodSuggestButton.addEventListener("click", () => applyMoodSuggestion().catch(handleError));
+constellationSearchInput.addEventListener("input", () => {
+  window.clearTimeout(searchDebounce);
+  searchDebounce = window.setTimeout(() => runSearch(constellationSearchInput.value).catch(handleError), 240);
+});
 fullscreenButton.addEventListener("click", toggleFullscreen);
 galleryRefreshButton.addEventListener("click", () => loadGallery().catch(handleError));
 inspectorClose.addEventListener("click", () => {
   selectedNode = null;
+  selectedStarId = null;
+  renderStarCatalog(field?.stars || []);
   updateInspector(null);
+  requestAnimationFrame(render);
 });
 
 presetSelect.addEventListener("change", () => {
@@ -1036,7 +1274,11 @@ canvas.addEventListener("pointerleave", () => {
 canvas.addEventListener("click", (event) => {
   const node = findNodeAt(event.clientX, event.clientY);
   selectedNode = node;
-  updateInspector(node);
+  const star = field?.stars?.find((item) => item.id === node?.id);
+  selectedStarId = star?.id ?? null;
+  renderStarCatalog(field?.stars || []);
+  updateInspector(node, star?.name);
+  requestAnimationFrame(render);
 });
 
 window.addEventListener("resize", resize);
@@ -1070,6 +1312,8 @@ applyParamsFromUrl();
 renderSeedHistory();
 loadPresets().catch(() => {});
 loadGallery().catch(() => {});
-loadField({ pushHistory: false }).catch(handleError);
+suggestMoodOnLoad()
+  .then(() => loadField({ pushHistory: false }))
+  .catch(handleError);
 resize();
 requestAnimationFrame(render);

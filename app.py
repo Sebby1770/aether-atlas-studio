@@ -14,7 +14,17 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from aether_atlas import build_field, list_presets, lookup_lore, remix_fields
+from aether_atlas import (
+    batch_fields,
+    build_field,
+    evolve_seed,
+    generate_share_code,
+    list_presets,
+    lookup_lore,
+    remix_fields,
+    search_constellations,
+    suggest_mood_for_hour,
+)
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -108,6 +118,7 @@ def _gallery_entry_from_field(field: dict[str, Any]) -> dict[str, Any]:
         "mood": field["mood"],
         "title": field["title"],
         "checksum": field["checksum"],
+        "share_code": field.get("share_code") or generate_share_code(field["seed"], field["checksum"]),
         "generated_at": field["generated_at"],
         "palette": field["palette"],
         "metrics": field["metrics"],
@@ -115,8 +126,18 @@ def _gallery_entry_from_field(field: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _lookup_gallery_by_code(code: str) -> dict[str, Any] | None:
+    normalized = (code or "").strip().upper()
+    if not normalized:
+        return None
+    for item in _load_gallery():
+        if str(item.get("share_code", "")).upper() == normalized:
+            return item
+    return None
+
+
 class AtlasHandler(BaseHTTPRequestHandler):
-    server_version = "AetherAtlas/3.0"
+    server_version = "AetherAtlas/4.0"
 
     def do_GET(self) -> None:
         self._route(send_body=True)
@@ -126,7 +147,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path in {"/api/field", "/api/gallery/save", "/api/remix"}:
+        if parsed.path in {"/api/field", "/api/gallery/save", "/api/remix", "/api/batch"}:
             if self._reject_rate_limit():
                 return
             if parsed.path == "/api/field":
@@ -138,11 +159,23 @@ class AtlasHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/remix":
                 self._handle_remix_post(send_body=True)
                 return
+            if parsed.path == "/api/batch":
+                self._handle_batch_post(send_body=True)
+                return
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def _route(self, send_body: bool) -> None:
         parsed = urlparse(self.path)
-        api_paths = {"/api/field", "/api/presets", "/api/gallery", "/api/gallery/save", "/api/lore"}
+        api_paths = {
+            "/api/field",
+            "/api/presets",
+            "/api/gallery",
+            "/api/gallery/save",
+            "/api/lore",
+            "/api/evolve",
+            "/api/search",
+            "/api/mood-suggest",
+        }
         if parsed.path in api_paths:
             if self._reject_rate_limit():
                 return
@@ -158,6 +191,29 @@ class AtlasHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/lore":
                 self._send_json(self._lore_payload(parsed.query), send_body=send_body)
                 return
+            if parsed.path == "/api/evolve":
+                self._send_json(self._evolve_payload(parsed.query), send_body=send_body)
+                return
+            if parsed.path == "/api/search":
+                self._send_json(self._search_payload(parsed.query), send_body=send_body)
+                return
+            if parsed.path == "/api/mood-suggest":
+                self._send_json(self._mood_suggest_payload(parsed.query), send_body=send_body)
+                return
+        if parsed.path.startswith("/api/gallery/") and parsed.path != "/api/gallery/save":
+            if self._reject_rate_limit():
+                return
+            code = parsed.path.rsplit("/", 1)[-1]
+            entry = _lookup_gallery_by_code(code)
+            if entry is None:
+                self._send_json(
+                    {"error": "not_found", "message": "Gallery entry not found"},
+                    status=HTTPStatus.NOT_FOUND,
+                    send_body=send_body,
+                )
+                return
+            self._send_json({"item": entry}, send_body=send_body)
+            return
         self._send_static(parsed.path, send_body=send_body)
 
     def log_message(self, fmt: str, *args: object) -> None:
@@ -208,6 +264,43 @@ class AtlasHandler(BaseHTTPRequestHandler):
         mood = values.get("mood", ["aurora"])[0]
         return lookup_lore(seed, mood=mood)
 
+    def _evolve_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        mapping = {
+            "seed": values.get("seed", ["Sebby's signal"])[0],
+            "mood": values.get("mood", ["aurora"])[0],
+            "density": values.get("density", [132])[0],
+            "turbulence": values.get("turbulence", [0.72])[0],
+            "gravity": values.get("gravity", [0.54])[0],
+            "layers": values.get("layers", [2])[0],
+            "symmetry": values.get("symmetry", [0])[0],
+        }
+        generations = int(values.get("generations", [5])[0])
+        return evolve_seed(
+            mapping["seed"],
+            generations=generations,
+            mood=str(mapping["mood"]),
+            density=mapping["density"],
+            turbulence=mapping["turbulence"],
+            gravity=mapping["gravity"],
+            layers=mapping["layers"],
+            symmetry=mapping["symmetry"],
+        )
+
+    def _search_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        needle = values.get("q", [""])[0]
+        return {
+            "query": needle,
+            "results": search_constellations(needle, gallery=_load_gallery(), presets=list_presets()),
+        }
+
+    def _mood_suggest_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        hour_raw = values.get("hour", [None])[0]
+        hour = int(hour_raw) if hour_raw is not None and str(hour_raw).strip() != "" else None
+        return suggest_mood_for_hour(hour)
+
     def _handle_field_post(self, send_body: bool = True) -> None:
         try:
             payload = self._read_json_body()
@@ -225,6 +318,25 @@ class AtlasHandler(BaseHTTPRequestHandler):
                 raise ValueError("Provide 'a' and 'b' seed payloads")
             field = remix_fields(payload_a, payload_b, mix=payload.get("mix", 0.5))
             self._send_json(field, send_body=send_body)
+        except ValueError as exc:
+            self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+
+    def _handle_batch_post(self, send_body: bool = True) -> None:
+        try:
+            payload = self._read_json_body()
+            seeds = payload.get("seeds")
+            if not isinstance(seeds, list) or not seeds:
+                raise ValueError("Provide a non-empty 'seeds' array")
+            mood = str(payload.get("mood", "aurora"))
+            common = {
+                "density": payload.get("density", 132),
+                "turbulence": payload.get("turbulence", 0.72),
+                "gravity": payload.get("gravity", 0.54),
+                "layers": payload.get("layers", 2),
+                "symmetry": payload.get("symmetry", 0),
+            }
+            fields = batch_fields([str(seed) for seed in seeds], mood=mood, **common)
+            self._send_json({"fields": fields, "count": len(fields)}, send_body=send_body)
         except ValueError as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
@@ -246,7 +358,10 @@ class AtlasHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(self), geolocation=()")
+        self.send_header(
+            "Permissions-Policy",
+            "camera=(), microphone=(self), geolocation=(), accelerometer=(self), gyroscope=(self)",
+        )
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "

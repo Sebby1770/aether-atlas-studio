@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.0.0 — 2026-07-05
+
+### Added
+- **Seed Evolution** — mutate seeds over N generations with fitness from stability/glyph count; family tree UI shows 5 evolved seeds
+- **Poster Export** — high-DPI 2× and 4× PNG export for print-ready posters
+- **Star Catalog** — procedural names for top 12 nodes; clickable sidebar list with canvas highlight
+- **Batch Generate API** — `POST /api/batch` with `{ seeds: [...], mood }` returns an array of fields
+- **Gallery Share Codes** — deterministic 6-character codes on save; `GET /api/gallery/{code}` lookup
+- **Gyroscope Tilt** — device orientation tilts field perspective on mobile (Gyro toggle)
+- **Time-of-Day Mood** — auto-suggest mood by local hour (dawn=ember, day=aurora, dusk=dusk, night=nebula)
+- **Constellation Search** — search gallery and presets by seed substring, checksum, or share code
+- `GET /api/evolve`, `GET /api/search`, and `GET /api/mood-suggest` endpoints
+- Expanded field and server tests for v4 features
+
+### Changed
+- Server version bumped to `AetherAtlas/4.0`
+- Permissions-Policy updated to allow accelerometer/gyroscope for mobile tilt
+- README updated for v4 APIs and UI features
+
 ## 3.0.0 — 2026-07-05
 
 ### Added

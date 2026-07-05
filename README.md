@@ -36,10 +36,15 @@ python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood auror
 |----------|--------|-------------|
 | `/api/field` | GET | Generate field from query params |
 | `/api/field` | POST | Generate field from JSON body |
+| `/api/batch` | POST | Generate multiple fields from a seed list |
+| `/api/evolve` | GET | Evolve a seed over N generations |
 | `/api/remix` | POST | Combine two seed payloads with a mix ratio |
 | `/api/lore` | GET | Quick lore lookup for a seed |
+| `/api/search` | GET | Search gallery and presets by seed/checksum/code |
+| `/api/mood-suggest` | GET | Suggest mood from local hour |
 | `/api/presets` | GET | List built-in seed presets |
 | `/api/gallery` | GET | Return last 12 saved constellations |
+| `/api/gallery/{code}` | GET | Lookup gallery entry by 6-char share code |
 | `/api/gallery/save` | POST | Save current field metadata |
 
 ### Field query parameters
@@ -76,6 +81,20 @@ python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood auror
 }
 ```
 
+### Example batch POST body
+
+```json
+{
+  "seeds": ["alpha signal", "beta signal", "gamma signal"],
+  "mood": "aurora",
+  "density": 120,
+  "turbulence": 0.65,
+  "gravity": 0.5,
+  "layers": 2,
+  "symmetry": 0
+}
+```
+
 ### Example remix POST body
 
 ```json
@@ -86,10 +105,23 @@ python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood auror
 }
 ```
 
-### Example lore lookup
+### Example evolve lookup
 
 ```bash
-curl "http://127.0.0.1:8765/api/lore?seed=copper%20bloom%20relay&mood=ember"
+curl "http://127.0.0.1:8765/api/evolve?seed=copper%20bloom%20relay&generations=5&mood=ember"
+```
+
+### Example search
+
+```bash
+curl "http://127.0.0.1:8765/api/search?q=copper"
+curl "http://127.0.0.1:8765/api/gallery/ABC123"
+```
+
+### Example mood suggestion
+
+```bash
+curl "http://127.0.0.1:8765/api/mood-suggest?hour=19"
 ```
 
 ## Test
@@ -101,17 +133,23 @@ python3 -m unittest discover -s tests -v
 ## What Makes It Fun
 
 - Deterministic procedural maps from any seed phrase
+- **Seed evolution** — mutate seeds over generations ranked by fitness; pick from a 5-node family tree
+- **Star catalog** — top 12 nodes get procedural star names; click to highlight on canvas
+- **Poster export** — 2× and 4× PNG for print-ready posters
 - **Seed remix** — blend two seeds with a mix slider
 - **Mood blending** — crossfade between two palette moods
+- **Time-of-day mood** — dawn/day/dusk/night auto-suggests ember/aurora/dusk/nebula
 - **Constellation lore** — auto-generated stories in the HUD
+- **Constellation search** — find gallery saves and presets by seed, checksum, or share code
 - Eight moods with palette previews: aurora, ember, tide, orchid, nebula, dusk, frost, signal
 - Mirror symmetry modes and layered orbital rings
 - Animated canvas rendering with reactive pointer gravity
+- **Gyroscope tilt** — mobile device orientation tilts the field perspective
 - **Audio reactivity** — microphone modulates turbulence live
 - **Compare mode** — split-screen two constellations side by side
 - **Phase scrubber** — pause and scrub animation 0–360°
 - **Particle trails** — faint glyph trail rendering
-- Gallery of saved constellations with thumbnails
+- Gallery of saved constellations with 6-char share codes
 - Glyph inspector, seed history, presets, and shareable URLs
 - SVG + PNG export, fullscreen mode, and keyboard shortcuts
 - No package install required

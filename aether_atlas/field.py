@@ -216,6 +216,76 @@ NAMES_RIGHT = [
     "Atrium",
 ]
 
+STAR_PREFIXES = [
+    "Alpha",
+    "Beta",
+    "Gamma",
+    "Delta",
+    "Epsilon",
+    "Zeta",
+    "Eta",
+    "Theta",
+    "Iota",
+    "Kappa",
+    "Lambda",
+    "Mu",
+]
+
+STAR_CORES = [
+    "Velorum",
+    "Caeli",
+    "Astrum",
+    "Nexus",
+    "Lumen",
+    "Drift",
+    "Spire",
+    "Haven",
+    "Pulse",
+    "Crown",
+    "Vale",
+    "Reach",
+]
+
+STAR_SUFFIXES = [
+    "Prime",
+    "Minor",
+    "Major",
+    "Nova",
+    "Echo",
+    "Halo",
+    "Crown",
+    "Gate",
+    "Arc",
+    "Fold",
+    "Bloom",
+    "Relay",
+]
+
+MUTATION_WORDS = [
+    "bloom",
+    "relay",
+    "signal",
+    "drift",
+    "orbit",
+    "pulse",
+    "ember",
+    "tide",
+    "frost",
+    "nebula",
+    "lantern",
+    "archive",
+    "circuit",
+    "weather",
+    "harbor",
+    "engine",
+    "spindle",
+    "atrium",
+    "current",
+    "velvet",
+]
+
+SHARE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
 NOTE_FRAGMENTS = [
     "soft drift around a bright attractor",
     "paired arcs crossing the western shelf",
@@ -420,6 +490,186 @@ def _make_name(rng: random.Random) -> str:
     return f"{rng.choice(NAMES_LEFT)} {rng.choice(NAMES_RIGHT)}"
 
 
+def _make_star_name(rng: random.Random) -> str:
+    return f"{rng.choice(STAR_PREFIXES)} {rng.choice(STAR_CORES)} {rng.choice(STAR_SUFFIXES)}"
+
+
+def _fitness_score(metrics: dict[str, Any]) -> float:
+    glyph_factor = metrics.get("glyphs", 0) / 220.0
+    stability_factor = metrics.get("stability", 0) / 100.0
+    return round(stability_factor * 0.62 + glyph_factor * 0.38, 4)
+
+
+def mutate_seed(seed: str, generation: int = 1) -> str:
+    """Return a deterministically mutated seed phrase for evolution."""
+
+    seed = (seed or "Sebby's signal").strip()[:80]
+    rng = random.Random(_hash_seed(f"{seed}::mutate::{generation}", "aurora"))
+    words = [word for word in seed.split() if word]
+    if not words:
+        words = ["signal"]
+
+    strategy = rng.randrange(4)
+    if strategy == 0 and len(words) > 1:
+        words[rng.randrange(len(words))] = rng.choice(MUTATION_WORDS)
+    elif strategy == 1:
+        words.insert(rng.randrange(len(words) + 1), rng.choice(MUTATION_WORDS))
+    elif strategy == 2 and len(words) > 2:
+        words.pop(rng.randrange(len(words)))
+    else:
+        words.append(rng.choice(MUTATION_WORDS))
+
+    if generation > 1:
+        words.append(str(generation))
+    return " ".join(words)[:80]
+
+
+def evolve_seed(
+    seed: str,
+    generations: int = 5,
+    mood: str = "aurora",
+    **kwargs: Any,
+) -> dict[str, Any]:
+    """Evolve a seed over N generations, returning a family tree ranked by fitness."""
+
+    generations = int(_clamp(float(generations), 1, 12))
+    lineage: list[dict[str, Any]] = []
+    current_seed = (seed or "Sebby's signal").strip()[:80]
+
+    for generation in range(generations):
+        if generation > 0:
+            current_seed = mutate_seed(current_seed, generation)
+        field = build_field(current_seed, mood=mood, **kwargs)
+        fitness = _fitness_score(field["metrics"])
+        lineage.append(
+            {
+                "generation": generation,
+                "seed": current_seed,
+                "fitness": fitness,
+                "checksum": field["checksum"],
+                "metrics": {
+                    "glyphs": field["metrics"]["glyphs"],
+                    "stability": field["metrics"]["stability"],
+                },
+                "parent": generation - 1 if generation > 0 else None,
+            }
+        )
+
+        if generation < generations - 1:
+            best = max(lineage, key=lambda item: item["fitness"])
+            current_seed = best["seed"]
+
+    return {
+        "origin": seed,
+        "generations": generations,
+        "lineage": lineage,
+        "best": max(lineage, key=lambda item: item["fitness"]),
+    }
+
+
+def build_star_catalog(
+    nodes: list[dict[str, Any]],
+    seed: str,
+    mood: str = "aurora",
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Name the brightest nodes with procedural star names."""
+
+    limit = int(_clamp(float(limit), 1, 12))
+    ranked = sorted(nodes, key=lambda node: (node.get("mass", 0), node.get("r", 0)), reverse=True)[:limit]
+    rng = random.Random(_hash_seed(f"{seed}::stars", mood))
+    catalog: list[dict[str, Any]] = []
+    for rank, node in enumerate(ranked):
+        catalog.append(
+            {
+                "rank": rank + 1,
+                "id": node["id"],
+                "name": _make_star_name(rng),
+                "x": node["x"],
+                "y": node["y"],
+                "mass": node["mass"],
+                "r": node["r"],
+            }
+        )
+    return catalog
+
+
+def suggest_mood_for_hour(hour: int | None = None) -> dict[str, str]:
+    """Suggest a mood palette based on local hour of day."""
+
+    if hour is None:
+        hour = datetime.now().astimezone().hour
+    hour = int(hour) % 24
+
+    if 5 <= hour < 8:
+        period, mood = "dawn", "ember"
+    elif 8 <= hour < 17:
+        period, mood = "day", "aurora"
+    elif 17 <= hour < 20:
+        period, mood = "dusk", "dusk"
+    else:
+        period, mood = "night", "nebula"
+
+    return {
+        "hour": str(hour),
+        "period": period,
+        "mood": mood,
+        "name": PALETTES[mood]["name"],
+    }
+
+
+def generate_share_code(seed: str, checksum: str) -> str:
+    """Return a deterministic 6-character gallery share code."""
+
+    digest = hashlib.sha256(f"{seed}::{checksum}".encode("utf-8")).hexdigest()
+    value = int(digest[:12], 16)
+    code = ""
+    for _ in range(6):
+        value, index = divmod(value, len(SHARE_ALPHABET))
+        code += SHARE_ALPHABET[index]
+    return code
+
+
+def search_constellations(
+    query: str,
+    gallery: list[dict[str, Any]] | None = None,
+    presets: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Search gallery entries and presets by seed substring or checksum."""
+
+    needle = (query or "").strip().lower()
+    if not needle:
+        return []
+
+    gallery = gallery or []
+    presets = presets or []
+    results: list[dict[str, Any]] = []
+
+    for item in gallery:
+        seed = str(item.get("seed", "")).lower()
+        checksum = str(item.get("checksum", "")).lower()
+        share_code = str(item.get("share_code", "")).lower()
+        if needle in seed or needle in checksum or (share_code and needle in share_code):
+            results.append({"source": "gallery", **item})
+
+    for preset in presets:
+        seed = str(preset.get("seed", "")).lower()
+        preset_id = str(preset.get("id", "")).lower()
+        if needle in seed or needle in preset_id or needle in str(preset.get("name", "")).lower():
+            results.append({"source": "preset", **preset})
+
+    return results
+
+
+def batch_fields(seeds: list[str], mood: str = "aurora", **kwargs: Any) -> list[dict[str, Any]]:
+    """Generate multiple fields from a list of seeds."""
+
+    fields: list[dict[str, Any]] = []
+    for seed in seeds[:24]:
+        fields.append(build_field(seed, mood=mood, **kwargs))
+    return fields
+
+
 def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
     clean = hex_color.lstrip("#")
     return int(clean[0:2], 16), int(clean[2:4], 16), int(clean[4:6], 16)
@@ -610,6 +860,8 @@ def _assemble_field(params: FieldParams, nodes: list[dict[str, Any]], links: lis
         "links": links,
         "notes": _build_notes(rng, params.symmetry),
         "lore": _build_lore(rng, params, title),
+        "stars": build_star_catalog(nodes, params.seed, params.mood),
+        "share_code": generate_share_code(params.seed, checksum),
     }
 
 

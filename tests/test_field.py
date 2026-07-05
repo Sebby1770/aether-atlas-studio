@@ -1,7 +1,17 @@
 import unittest
 
-from aether_atlas import build_field, list_presets, lookup_lore, remix_fields
-from aether_atlas.field import PALETTES, _blend_hex
+from aether_atlas import (
+    batch_fields,
+    build_field,
+    evolve_seed,
+    generate_share_code,
+    list_presets,
+    lookup_lore,
+    remix_fields,
+    search_constellations,
+    suggest_mood_for_hour,
+)
+from aether_atlas.field import PALETTES, _blend_hex, mutate_seed
 
 
 class FieldGenerationTests(unittest.TestCase):
@@ -108,6 +118,62 @@ class FieldGenerationTests(unittest.TestCase):
         self.assertIn("lore", remixed)
         self.assertEqual(remixed["remix"]["a"]["seed"], "alpha seed")
         self.assertEqual(remixed["remix"]["b"]["seed"], "beta seed")
+
+    def test_field_includes_star_catalog_and_share_code(self):
+        field = build_field("star catalog seed", mood="aurora", density=96)
+
+        self.assertIn("stars", field)
+        self.assertEqual(len(field["stars"]), 12)
+        self.assertIn("name", field["stars"][0])
+        self.assertIn("share_code", field)
+        self.assertEqual(len(field["share_code"]), 6)
+
+    def test_share_code_is_deterministic(self):
+        field = build_field("share code seed", mood="ember")
+        first = generate_share_code(field["seed"], field["checksum"])
+        second = generate_share_code(field["seed"], field["checksum"])
+
+        self.assertEqual(first, second)
+        self.assertEqual(len(first), 6)
+
+    def test_mutate_seed_changes_phrase_deterministically(self):
+        first = mutate_seed("origin seed", generation=1)
+        second = mutate_seed("origin seed", generation=1)
+        third = mutate_seed("origin seed", generation=2)
+
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, third)
+
+    def test_evolve_seed_returns_family_tree(self):
+        result = evolve_seed("evolve origin", generations=5, mood="aurora", density=80)
+
+        self.assertEqual(result["generations"], 5)
+        self.assertEqual(len(result["lineage"]), 5)
+        self.assertIn("fitness", result["lineage"][0])
+        self.assertIn("best", result)
+        self.assertIn(result["best"], result["lineage"])
+
+    def test_batch_fields_generates_multiple_maps(self):
+        fields = batch_fields(["alpha", "beta", "gamma"], mood="tide", density=72)
+
+        self.assertEqual(len(fields), 3)
+        self.assertEqual({field["seed"] for field in fields}, {"alpha", "beta", "gamma"})
+
+    def test_suggest_mood_for_hour_maps_periods(self):
+        self.assertEqual(suggest_mood_for_hour(6)["mood"], "ember")
+        self.assertEqual(suggest_mood_for_hour(12)["mood"], "aurora")
+        self.assertEqual(suggest_mood_for_hour(18)["mood"], "dusk")
+        self.assertEqual(suggest_mood_for_hour(23)["mood"], "nebula")
+
+    def test_search_constellations_matches_seed_and_checksum(self):
+        gallery = [{"seed": "copper bloom relay", "checksum": "abc123def4", "title": "Copper"}]
+        presets = list_presets()
+        by_seed = search_constellations("copper", gallery=gallery, presets=presets)
+        by_checksum = search_constellations("abc123", gallery=gallery, presets=presets)
+
+        self.assertTrue(any(item["source"] == "gallery" for item in by_seed))
+        self.assertTrue(any(item["source"] == "preset" for item in by_seed))
+        self.assertEqual(by_checksum[0]["checksum"], "abc123def4")
 
 
 if __name__ == "__main__":

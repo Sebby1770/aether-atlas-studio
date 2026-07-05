@@ -52,11 +52,24 @@
       <p class="checksum" id="checksum"></p>
     </div>
 
+    <aside class="star-panel" aria-label="Star catalog">
+      <div class="panel-head">
+        <h2>Stars</h2>
+        <span class="panel-badge" id="star-count">0</span>
+      </div>
+      <div class="star-list" id="star-list"></div>
+    </aside>
+
     <aside class="gallery-panel" aria-label="Saved constellations gallery">
       <div class="panel-head">
         <h2>Gallery</h2>
         <button type="button" id="gallery-refresh" class="icon-btn" title="Refresh gallery">↻</button>
       </div>
+      <label class="search-field">
+        <span>Search</span>
+        <input id="constellation-search" type="search" placeholder="seed, checksum, or code" autocomplete="off" />
+      </label>
+      <div class="search-results" id="search-results" hidden></div>
       <div class="gallery-list" id="gallery-list"></div>
     </aside>
 
@@ -180,15 +193,28 @@
           <button type="button" id="phase-reset" class="tool-btn" title="Reset phase to 0°">0°</button>
         </div>
 
+        <div class="evolution-panel" id="evolution-panel" aria-label="Seed evolution family tree">
+          <div class="evolution-head">
+            <span class="dock-label">Seed Evolution</span>
+            <button type="button" id="evolve-seed" class="tool-btn" title="Evolve seed over 5 generations">Evolve</button>
+          </div>
+          <div class="evolution-tree" id="evolution-tree"></div>
+        </div>
+
         <div class="dock-row dock-row-tools">
           <button type="button" id="play-pause" class="tool-btn" title="Play/Pause (Space)">⏸</button>
           <button type="button" id="audio-react" class="tool-btn" title="Audio reactivity (mic)">Mic</button>
           <button type="button" id="trails" class="tool-btn" title="Particle trails">Trails</button>
           <button type="button" id="compare-mode" class="tool-btn" title="Compare mode">Compare</button>
+          <button type="button" id="gyro-tilt" class="tool-btn" title="Gyroscope tilt (mobile)">Gyro</button>
+          <button type="button" id="mood-suggest" class="tool-btn" title="Time-of-day mood">Mood</button>
           <button type="button" id="save-png" class="tool-btn" title="Save PNG">PNG</button>
+          <button type="button" id="save-poster-2x" class="tool-btn" title="Poster export 2×">2×</button>
+          <button type="button" id="save-poster-4x" class="tool-btn" title="Poster export 4×">4×</button>
           <button type="button" id="save-svg" class="tool-btn" title="Export SVG">SVG</button>
           <button type="button" id="save-gallery" class="tool-btn" title="Save to gallery (S)">Save</button>
           <button type="button" id="share-url" class="tool-btn" title="Copy share URL">Share</button>
+          <button type="button" id="share-code" class="tool-btn" title="Copy gallery share code">Code</button>
           <button type="button" id="fullscreen" class="tool-btn" title="Fullscreen (F)">⛶</button>
           <select id="preset-select" title="Load preset">
             <option value="">Presets…</option>
