@@ -1,0 +1,125 @@
+import json
+import socket
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
+
+import app
+
+
+class ServerApiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tempdir = tempfile.TemporaryDirectory()
+        cls.data_dir = Path(cls.tempdir.name) / "data"
+        cls.gallery_file = cls.data_dir / "gallery.json"
+        cls.data_dir.mkdir(parents=True, exist_ok=True)
+        cls.gallery_file.write_text("[]", encoding="utf-8")
+
+        cls._gallery_patch = patch.object(app, "DATA", cls.data_dir)
+        cls._gallery_file_patch = patch.object(app, "GALLERY_FILE", cls.gallery_file)
+        cls._gallery_patch.start()
+        cls._gallery_file_patch.start()
+
+        cls.port = cls._free_port()
+        cls.server = ThreadingHTTPServer(("127.0.0.1", cls.port), app.AtlasHandler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls._gallery_file_patch.stop()
+        cls._gallery_patch.stop()
+        cls.tempdir.cleanup()
+
+    @classmethod
+    def _free_port(cls) -> int:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            return probe.getsockname()[1]
+
+    def _request(self, method: str, path: str, body: dict | None = None):
+        import http.client
+
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        payload = None
+        headers = {}
+        if body is not None:
+            payload = json.dumps(body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+            headers["Content-Length"] = str(len(payload))
+        connection.request(method, path, body=payload, headers=headers)
+        response = connection.getresponse()
+        data = response.read()
+        connection.close()
+        return response, data
+
+    def test_get_field_returns_json(self):
+        response, data = self._request("GET", "/api/field?seed=test-signal&mood=signal&layers=3&symmetry=1")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["seed"], "test-signal")
+        self.assertEqual(payload["mood"], "signal")
+        self.assertEqual(payload["metrics"]["layers"], 3)
+        self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+
+    def test_post_field_accepts_json_body(self):
+        response, data = self._request(
+            "POST",
+            "/api/field",
+            {
+                "seed": "post body",
+                "mood": "frost",
+                "density": 88,
+                "turbulence": 0.4,
+                "gravity": 0.5,
+                "layers": 2,
+                "symmetry": 2,
+            },
+        )
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["seed"], "post body")
+        self.assertEqual(payload["mood"], "frost")
+        self.assertEqual(payload["metrics"]["symmetry"], 2)
+
+    def test_presets_endpoint_lists_builtins(self):
+        response, data = self._request("GET", "/api/presets")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertIn("presets", payload)
+        self.assertGreaterEqual(len(payload["presets"]), 6)
+
+    def test_gallery_save_and_list(self):
+        save_response, save_data = self._request(
+            "POST",
+            "/api/gallery/save",
+            {"seed": "gallery seed", "mood": "dusk", "density": 100, "layers": 1, "symmetry": 0},
+        )
+        self.assertEqual(save_response.status, 200)
+        saved = json.loads(save_data.decode("utf-8"))
+        self.assertEqual(saved["saved"]["seed"], "gallery seed")
+
+        list_response, list_data = self._request("GET", "/api/gallery")
+        self.assertEqual(list_response.status, 200)
+        gallery = json.loads(list_data.decode("utf-8"))
+        self.assertEqual(gallery["items"][0]["seed"], "gallery seed")
+
+    def test_rate_limit_blocks_excess_requests(self):
+        with patch.object(app, "RATE_LIMIT", 3), patch.object(app, "RATE_WINDOW", 60.0):
+            app._rate_buckets.clear()
+            statuses = []
+            for _ in range(4):
+                response, _ = self._request("GET", "/api/presets")
+                statuses.append(response.status)
+            self.assertEqual(statuses[:3], [200, 200, 200])
+            self.assertEqual(statuses[3], 429)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -53,7 +53,138 @@ PALETTES: dict[str, dict[str, str]] = {
         "accent": "#ff8758",
         "quiet": "#87b8ff",
     },
+    "nebula": {
+        "name": "Nebula",
+        "ink": "#0a0812",
+        "veil": "#1a1428",
+        "mist": "#e8d4ff",
+        "primary": "#b06cff",
+        "secondary": "#ff6eb4",
+        "accent": "#5ce1ff",
+        "quiet": "#ffd166",
+    },
+    "dusk": {
+        "name": "Dusk",
+        "ink": "#120c10",
+        "veil": "#241820",
+        "mist": "#f5e0d8",
+        "primary": "#ff8a5b",
+        "secondary": "#c77dff",
+        "accent": "#ffd166",
+        "quiet": "#6ec8ff",
+    },
+    "frost": {
+        "name": "Frost",
+        "ink": "#060a10",
+        "veil": "#101a24",
+        "mist": "#e0f4ff",
+        "primary": "#7dd3fc",
+        "secondary": "#a5f3fc",
+        "accent": "#f0abfc",
+        "quiet": "#c4b5fd",
+    },
+    "signal": {
+        "name": "Signal",
+        "ink": "#050807",
+        "veil": "#0f1814",
+        "mist": "#d8ffe8",
+        "primary": "#39ff88",
+        "secondary": "#faff00",
+        "accent": "#ff3366",
+        "quiet": "#00d4ff",
+    },
 }
+
+PRESETS: list[dict[str, Any]] = [
+    {
+        "id": "copper-bloom",
+        "name": "Copper Bloom",
+        "seed": "copper bloom relay",
+        "mood": "ember",
+        "density": 132,
+        "turbulence": 0.72,
+        "gravity": 0.54,
+        "layers": 2,
+        "symmetry": 0,
+    },
+    {
+        "id": "velvet-weather",
+        "name": "Velvet Weather",
+        "seed": "velvet weather engine",
+        "mood": "orchid",
+        "density": 148,
+        "turbulence": 0.58,
+        "gravity": 0.62,
+        "layers": 3,
+        "symmetry": 1,
+    },
+    {
+        "id": "quiet-orbital",
+        "name": "Quiet Orbital",
+        "seed": "quiet orbital market",
+        "mood": "aurora",
+        "density": 96,
+        "turbulence": 0.35,
+        "gravity": 0.48,
+        "layers": 1,
+        "symmetry": 0,
+    },
+    {
+        "id": "nebula-drift",
+        "name": "Nebula Drift",
+        "seed": "nebula drift cathedral",
+        "mood": "nebula",
+        "density": 168,
+        "turbulence": 0.81,
+        "gravity": 0.44,
+        "layers": 4,
+        "symmetry": 2,
+    },
+    {
+        "id": "frost-lantern",
+        "name": "Frost Lantern",
+        "seed": "frost lantern archive",
+        "mood": "frost",
+        "density": 112,
+        "turbulence": 0.42,
+        "gravity": 0.58,
+        "layers": 2,
+        "symmetry": 1,
+    },
+    {
+        "id": "dusk-relay",
+        "name": "Dusk Relay",
+        "seed": "dusk relay observatory",
+        "mood": "dusk",
+        "density": 140,
+        "turbulence": 0.66,
+        "gravity": 0.51,
+        "layers": 3,
+        "symmetry": 0,
+    },
+    {
+        "id": "signal-pulse",
+        "name": "Signal Pulse",
+        "seed": "green signal archive",
+        "mood": "signal",
+        "density": 156,
+        "turbulence": 0.88,
+        "gravity": 0.72,
+        "layers": 5,
+        "symmetry": 2,
+    },
+    {
+        "id": "tide-memory",
+        "name": "Tide Memory",
+        "seed": "saltwater memory loop",
+        "mood": "tide",
+        "density": 124,
+        "turbulence": 0.55,
+        "gravity": 0.46,
+        "layers": 2,
+        "symmetry": 1,
+    },
+]
 
 NAMES_LEFT = [
     "Glass",
@@ -104,6 +235,8 @@ class FieldParams:
     density: int
     turbulence: float
     gravity: float
+    layers: int
+    symmetry: int
 
 
 def _clamp(value: float, low: float, high: float) -> float:
@@ -134,6 +267,56 @@ def _distance(a: dict[str, Any], b: dict[str, Any]) -> float:
     return math.hypot(a["x"] - b["x"], a["y"] - b["y"])
 
 
+def _mirror_x(x: float) -> float:
+    return _norm(1.0 - x)
+
+
+def _mirror_y(y: float) -> float:
+    return _norm(1.0 - y)
+
+
+def _apply_symmetry(nodes: list[dict[str, Any]], symmetry: int) -> list[dict[str, Any]]:
+    """Mirror nodes for symmetry modes: 0=none, 1=vertical, 2=horizontal, 3=both."""
+
+    if symmetry <= 0:
+        return nodes
+
+    mirrored: list[dict[str, Any]] = []
+    next_id = len(nodes)
+
+    for node in nodes:
+        mirrored.append(node)
+        variants: list[tuple[float, float]] = []
+
+        if symmetry in (1, 3):
+            variants.append((_mirror_x(node["x"]), node["y"]))
+        if symmetry in (2, 3):
+            variants.append((node["x"], _mirror_y(node["y"])))
+        if symmetry == 3:
+            variants.append((_mirror_x(node["x"]), _mirror_y(node["y"])))
+
+        for x, y in variants:
+            mirrored.append(
+                {
+                    "id": next_id,
+                    "x": x,
+                    "y": y,
+                    "r": node["r"],
+                    "phase": round(node["phase"] + math.pi * 0.5, 5),
+                    "drift": node["drift"],
+                    "mass": node["mass"],
+                    "family": node["family"],
+                    "mirrored": True,
+                }
+            )
+            next_id += 1
+
+    for index, node in enumerate(mirrored):
+        node["id"] = index
+
+    return mirrored
+
+
 def _build_nodes(rng: random.Random, params: FieldParams) -> list[dict[str, Any]]:
     nodes: list[dict[str, Any]] = []
     count = params.density
@@ -150,9 +333,10 @@ def _build_nodes(rng: random.Random, params: FieldParams) -> list[dict[str, Any]
                 "drift": round(0.18 + rng.random() * 1.35 * params.turbulence, 5),
                 "mass": round(0.4 + magnitude * (1.2 + params.gravity), 4),
                 "family": rng.randrange(5),
+                "mirrored": False,
             }
         )
-    return nodes
+    return _apply_symmetry(nodes, params.symmetry)
 
 
 def _build_links(nodes: list[dict[str, Any]], gravity: float) -> list[dict[str, Any]]:
@@ -178,24 +362,31 @@ def _build_links(nodes: list[dict[str, Any]], gravity: float) -> list[dict[str, 
     return links[: max(50, int(len(nodes) * 2.2))]
 
 
-def _build_rings(rng: random.Random, gravity: float) -> list[dict[str, Any]]:
+def _build_rings(rng: random.Random, gravity: float, layers: int) -> list[dict[str, Any]]:
+    ring_count = 7 + max(0, layers) * 2
     rings = []
-    for i in range(7):
+    for i in range(ring_count):
+        layer_boost = (i % max(layers + 1, 1)) * 0.018
         rings.append(
             {
                 "x": round(0.18 + rng.random() * 0.64, 5),
                 "y": round(0.16 + rng.random() * 0.68, 5),
-                "radius": round(0.08 + rng.random() * 0.33 + gravity * 0.035, 5),
+                "radius": round(0.08 + rng.random() * 0.33 + gravity * 0.035 + layer_boost, 5),
                 "tilt": round(rng.uniform(-0.42, 0.42), 5),
                 "phase": round(rng.random() * math.tau, 5),
-                "width": round(0.55 + rng.random() * 1.8, 3),
+                "width": round(0.55 + rng.random() * 1.8 + layers * 0.08, 3),
+                "layer": i % max(layers + 1, 1),
             }
         )
     return rings
 
 
-def _build_notes(rng: random.Random) -> list[str]:
-    return rng.sample(NOTE_FRAGMENTS, k=3)
+def _build_notes(rng: random.Random, symmetry: int) -> list[str]:
+    notes = rng.sample(NOTE_FRAGMENTS, k=3)
+    if symmetry > 0:
+        labels = {1: "vertical mirror symmetry engaged", 2: "horizontal mirror symmetry engaged", 3: "quad mirror symmetry engaged"}
+        notes.append(labels.get(symmetry, "mirror symmetry engaged"))
+    return notes
 
 
 def _make_name(rng: random.Random) -> str:
@@ -208,6 +399,8 @@ def build_field(
     density: int | str = 132,
     turbulence: float | str = 0.72,
     gravity: float | str = 0.54,
+    layers: int | str = 2,
+    symmetry: int | str = 0,
 ) -> dict[str, Any]:
     """Build deterministic atlas data from user-facing controls."""
 
@@ -216,13 +409,23 @@ def build_field(
     density = int(_clamp(float(density), 48, 220))
     turbulence = _clamp(float(turbulence), 0.05, 1.0)
     gravity = _clamp(float(gravity), 0.0, 1.0)
+    layers = int(_clamp(float(layers), 0, 6))
+    symmetry = int(_clamp(float(symmetry), 0, 3))
 
-    params = FieldParams(seed=seed, mood=mood, density=density, turbulence=turbulence, gravity=gravity)
+    params = FieldParams(
+        seed=seed,
+        mood=mood,
+        density=density,
+        turbulence=turbulence,
+        gravity=gravity,
+        layers=layers,
+        symmetry=symmetry,
+    )
     rng = random.Random(_hash_seed(params.seed, params.mood))
 
     nodes = _build_nodes(rng, params)
     links = _build_links(nodes, gravity=params.gravity)
-    rings = _build_rings(rng, params.gravity)
+    rings = _build_rings(rng, params.gravity, params.layers)
     checksum = hashlib.sha1(json.dumps(nodes[:12], sort_keys=True).encode("utf-8")).hexdigest()[:10]
     stability = int(_clamp(100 - params.turbulence * 42 + params.gravity * 18 + len(links) / 20, 0, 100))
 
@@ -240,12 +443,21 @@ def build_field(
             "stability": stability,
             "gravity": round(params.gravity, 2),
             "turbulence": round(params.turbulence, 2),
+            "layers": params.layers,
+            "symmetry": params.symmetry,
+            "rings": len(rings),
         },
         "rings": rings,
         "nodes": nodes,
         "links": links,
-        "notes": _build_notes(rng),
+        "notes": _build_notes(rng, params.symmetry),
     }
+
+
+def list_presets() -> list[dict[str, Any]]:
+    """Return built-in seed presets for the UI."""
+
+    return [dict(preset) for preset in PRESETS]
 
 
 def main() -> None:
@@ -255,6 +467,8 @@ def main() -> None:
     parser.add_argument("--density", type=int, default=132)
     parser.add_argument("--turbulence", type=float, default=0.72)
     parser.add_argument("--gravity", type=float, default=0.54)
+    parser.add_argument("--layers", type=int, default=2)
+    parser.add_argument("--symmetry", type=int, default=0)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -264,6 +478,8 @@ def main() -> None:
                 density=args.density,
                 turbulence=args.turbulence,
                 gravity=args.gravity,
+                layers=args.layers,
+                symmetry=args.symmetry,
             ),
             indent=2,
         )

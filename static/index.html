@@ -10,80 +10,131 @@
   <body>
     <canvas id="atlas" aria-label="Animated procedural constellation map"></canvas>
 
-    <main class="shell">
-      <section class="workbench" aria-label="Aether Atlas controls">
-        <div class="brand">
+    <div class="hud" aria-label="Constellation HUD">
+      <div class="hud-top">
+        <div class="hud-brand">
           <span class="brand-mark" aria-hidden="true"></span>
           <div>
             <p>Aether Atlas</p>
             <h1 id="field-title">Signal Studio</h1>
           </div>
         </div>
+        <div class="hud-status">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status">Calibrating</span>
+        </div>
+      </div>
 
-        <form class="controls" id="field-form">
+      <dl class="hud-metrics">
+        <div>
+          <dt>Glyphs</dt>
+          <dd id="glyph-count">0</dd>
+        </div>
+        <div>
+          <dt>Arcs</dt>
+          <dd id="arc-count">0</dd>
+        </div>
+        <div>
+          <dt>Stability</dt>
+          <dd id="stability">0</dd>
+        </div>
+        <div>
+          <dt>Rings</dt>
+          <dd id="ring-count">0</dd>
+        </div>
+      </dl>
+
+      <div class="hud-notes" id="notes"></div>
+      <p class="checksum" id="checksum"></p>
+    </div>
+
+    <aside class="gallery-panel" aria-label="Saved constellations gallery">
+      <div class="panel-head">
+        <h2>Gallery</h2>
+        <button type="button" id="gallery-refresh" class="icon-btn" title="Refresh gallery">↻</button>
+      </div>
+      <div class="gallery-list" id="gallery-list"></div>
+    </aside>
+
+    <aside class="inspector" id="inspector" hidden aria-label="Glyph inspector">
+      <div class="panel-head">
+        <h2>Inspector</h2>
+        <button type="button" id="inspector-close" class="icon-btn" title="Close inspector">×</button>
+      </div>
+      <dl class="inspector-grid" id="inspector-body"></dl>
+    </aside>
+
+    <footer class="dock" aria-label="Aether Atlas controls">
+      <form class="dock-form" id="field-form">
+        <div class="dock-row dock-row-primary">
           <label class="seed-field">
             <span>Seed</span>
             <input id="seed" name="seed" value="Sebby's midnight relay" autocomplete="off" maxlength="80" />
           </label>
-
-          <label>
-            <span>Mood</span>
-            <select id="mood" name="mood">
-              <option value="aurora">Aurora</option>
-              <option value="ember">Ember</option>
-              <option value="tide">Tide</option>
-              <option value="orchid">Orchid</option>
-            </select>
-          </label>
-
-          <label>
-            <span>Glyphs</span>
-            <input id="density" name="density" type="range" min="48" max="220" value="132" />
-          </label>
-
-          <label>
-            <span>Turbulence</span>
-            <input id="turbulence" name="turbulence" type="range" min="5" max="100" value="72" />
-          </label>
-
-          <label>
-            <span>Gravity</span>
-            <input id="gravity" name="gravity" type="range" min="0" max="100" value="54" />
-          </label>
-
-          <div class="buttons">
-            <button class="primary" type="submit">Generate</button>
-            <button type="button" id="shuffle">Shuffle</button>
-            <button type="button" id="save">Save PNG</button>
+          <div class="dock-actions">
+            <button class="primary" type="submit" title="Generate (Enter)">Generate</button>
+            <button type="button" id="shuffle" title="Shuffle seed">Shuffle</button>
+            <button type="button" id="regenerate" title="Regenerate (R)">↻</button>
           </div>
-        </form>
-      </section>
-
-      <aside class="readout" aria-label="Field readout">
-        <div class="status-row">
-          <span id="status-dot" class="status-dot"></span>
-          <span id="status">Calibrating</span>
         </div>
 
-        <dl class="metrics">
-          <div>
-            <dt>Glyphs</dt>
-            <dd id="glyph-count">0</dd>
-          </div>
-          <div>
-            <dt>Arcs</dt>
-            <dd id="arc-count">0</dd>
-          </div>
-          <div>
-            <dt>Stability</dt>
-            <dd id="stability">0</dd>
-          </div>
-        </dl>
+        <div class="dock-row">
+          <div class="mood-picker" id="mood-picker" role="radiogroup" aria-label="Mood palette"></div>
+          <select id="mood" name="mood" hidden></select>
+        </div>
 
-        <div class="notes" id="notes"></div>
-        <p class="checksum" id="checksum"></p>
-      </aside>
-    </main>
+        <div class="seed-history" aria-label="Seed history">
+          <span class="dock-label">History</span>
+          <div class="seed-carousel" id="seed-history"></div>
+        </div>
+
+        <div class="dock-grid">
+          <label>
+            <span>Glyphs <strong id="density-value">132</strong></span>
+            <input id="density" name="density" type="range" min="48" max="220" value="132" />
+          </label>
+          <label>
+            <span>Turbulence <strong id="turbulence-value">72%</strong></span>
+            <input id="turbulence" name="turbulence" type="range" min="5" max="100" value="72" />
+          </label>
+          <label>
+            <span>Gravity <strong id="gravity-value">54%</strong></span>
+            <input id="gravity" name="gravity" type="range" min="0" max="100" value="54" />
+          </label>
+          <label>
+            <span>Layers <strong id="layers-value">2</strong></span>
+            <input id="layers" name="layers" type="range" min="0" max="6" value="2" />
+          </label>
+          <label>
+            <span>Symmetry</span>
+            <select id="symmetry" name="symmetry">
+              <option value="0">None</option>
+              <option value="1">Vertical</option>
+              <option value="2">Horizontal</option>
+              <option value="3">Quad</option>
+            </select>
+          </label>
+          <label>
+            <span>Speed <strong id="speed-value">1.0×</strong></span>
+            <input id="speed" name="speed" type="range" min="10" max="300" value="100" />
+          </label>
+        </div>
+
+        <div class="dock-row dock-row-tools">
+          <button type="button" id="play-pause" class="tool-btn" title="Play/Pause (Space)">⏸</button>
+          <button type="button" id="save-png" class="tool-btn" title="Save PNG">PNG</button>
+          <button type="button" id="save-svg" class="tool-btn" title="Export SVG">SVG</button>
+          <button type="button" id="save-gallery" class="tool-btn" title="Save to gallery (S)">Save</button>
+          <button type="button" id="share-url" class="tool-btn" title="Copy share URL">Share</button>
+          <button type="button" id="fullscreen" class="tool-btn" title="Fullscreen (F)">⛶</button>
+          <select id="preset-select" title="Load preset">
+            <option value="">Presets…</option>
+          </select>
+        </div>
+      </form>
+    </footer>
+
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
     <script src="/app.js"></script>
   </body>

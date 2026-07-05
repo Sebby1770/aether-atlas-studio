@@ -6,19 +6,101 @@ import argparse
 import json
 import mimetypes
 import socket
+import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from aether_atlas import build_field
+from aether_atlas import build_field, list_presets
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
+DATA = ROOT / "data"
+GALLERY_FILE = DATA / "gallery.json"
+GALLERY_LIMIT = 12
+RATE_LIMIT = 30
+RATE_WINDOW = 60.0
+
+_rate_lock = threading.Lock()
+_rate_buckets: dict[str, list[float]] = {}
+
+
+def _client_ip(handler: BaseHTTPRequestHandler) -> str:
+    forwarded = handler.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return handler.client_address[0]
+
+
+def _rate_limited(ip: str) -> bool:
+    now = time.monotonic()
+    with _rate_lock:
+        bucket = _rate_buckets.setdefault(ip, [])
+        bucket[:] = [stamp for stamp in bucket if now - stamp < RATE_WINDOW]
+        if len(bucket) >= RATE_LIMIT:
+            return True
+        bucket.append(now)
+        return False
+
+
+def _ensure_gallery_file() -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    if not GALLERY_FILE.exists():
+        GALLERY_FILE.write_text("[]", encoding="utf-8")
+
+
+def _load_gallery() -> list[dict[str, Any]]:
+    _ensure_gallery_file()
+    try:
+        payload = json.loads(GALLERY_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(payload, list):
+        return []
+    return payload[:GALLERY_LIMIT]
+
+
+def _save_gallery_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    _ensure_gallery_file()
+    gallery = _load_gallery()
+    gallery = [item for item in gallery if item.get("checksum") != entry.get("checksum")]
+    gallery.insert(0, entry)
+    gallery = gallery[:GALLERY_LIMIT]
+    GALLERY_FILE.write_text(json.dumps(gallery, indent=2), encoding="utf-8")
+    return entry
+
+
+def _field_from_mapping(values: dict[str, Any]) -> dict[str, Any]:
+    return build_field(
+        str(values.get("seed", "Sebby's signal")),
+        mood=str(values.get("mood", "aurora")),
+        density=values.get("density", 132),
+        turbulence=values.get("turbulence", 0.72),
+        gravity=values.get("gravity", 0.54),
+        layers=values.get("layers", 2),
+        symmetry=values.get("symmetry", 0),
+    )
+
+
+def _gallery_entry_from_field(field: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "seed": field["seed"],
+        "slug": field["slug"],
+        "mood": field["mood"],
+        "title": field["title"],
+        "checksum": field["checksum"],
+        "generated_at": field["generated_at"],
+        "palette": field["palette"],
+        "metrics": field["metrics"],
+        "notes": field.get("notes", [])[:2],
+    }
 
 
 class AtlasHandler(BaseHTTPRequestHandler):
-    server_version = "AetherAtlas/1.0"
+    server_version = "AetherAtlas/2.0"
 
     def do_GET(self) -> None:
         self._route(send_body=True)
@@ -26,33 +108,119 @@ class AtlasHandler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:
         self._route(send_body=False)
 
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path in {"/api/field", "/api/gallery/save"}:
+            if self._reject_rate_limit():
+                return
+            if parsed.path == "/api/field":
+                self._handle_field_post(send_body=True)
+                return
+            if parsed.path == "/api/gallery/save":
+                self._handle_gallery_save(send_body=True)
+                return
+        self.send_error(HTTPStatus.NOT_FOUND)
+
     def _route(self, send_body: bool) -> None:
         parsed = urlparse(self.path)
-        if parsed.path == "/api/field":
-            self._send_json(self._field_payload(parsed.query), send_body=send_body)
-            return
-
+        api_paths = {"/api/field", "/api/presets", "/api/gallery", "/api/gallery/save"}
+        if parsed.path in api_paths:
+            if self._reject_rate_limit():
+                return
+            if parsed.path == "/api/field":
+                self._send_json(self._field_payload(parsed.query), send_body=send_body)
+                return
+            if parsed.path == "/api/presets":
+                self._send_json({"presets": list_presets()}, send_body=send_body)
+                return
+            if parsed.path == "/api/gallery":
+                self._send_json({"items": _load_gallery()}, send_body=send_body)
+                return
         self._send_static(parsed.path, send_body=send_body)
 
     def log_message(self, fmt: str, *args: object) -> None:
         print(f"[aether] {self.address_string()} - {fmt % args}")
 
+    def _reject_rate_limit(self) -> bool:
+        if _rate_limited(_client_ip(self)):
+            self._send_json(
+                {"error": "rate_limit_exceeded", "message": "Too many requests. Try again shortly."},
+                status=HTTPStatus.TOO_MANY_REQUESTS,
+            )
+            return True
+        return False
+
+    def _read_json_body(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(length)
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError("Invalid JSON body") from exc
+        if not isinstance(payload, dict):
+            raise ValueError("JSON body must be an object")
+        return payload
+
     def _field_payload(self, query: str) -> dict[str, object]:
         values = parse_qs(query)
-        return build_field(
-            values.get("seed", ["Sebby's signal"])[0],
-            mood=values.get("mood", ["aurora"])[0],
-            density=values.get("density", [132])[0],
-            turbulence=values.get("turbulence", [0.72])[0],
-            gravity=values.get("gravity", [0.54])[0],
+        mapping = {
+            "seed": values.get("seed", ["Sebby's signal"])[0],
+            "mood": values.get("mood", ["aurora"])[0],
+            "density": values.get("density", [132])[0],
+            "turbulence": values.get("turbulence", [0.72])[0],
+            "gravity": values.get("gravity", [0.54])[0],
+            "layers": values.get("layers", [2])[0],
+            "symmetry": values.get("symmetry", [0])[0],
+        }
+        return _field_from_mapping(mapping)
+
+    def _handle_field_post(self, send_body: bool = True) -> None:
+        try:
+            payload = self._read_json_body()
+            field = _field_from_mapping(payload)
+            self._send_json(field, send_body=send_body)
+        except ValueError as exc:
+            self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+
+    def _handle_gallery_save(self, send_body: bool = True) -> None:
+        try:
+            payload = self._read_json_body()
+            if "seed" in payload:
+                field = _field_from_mapping(payload)
+            elif "field" in payload and isinstance(payload["field"], dict):
+                field = payload["field"]
+            else:
+                raise ValueError("Provide field params or a field object")
+            entry = _save_gallery_entry(_gallery_entry_from_field(field))
+            self._send_json({"saved": entry, "items": _load_gallery()}, send_body=send_body)
+        except ValueError as exc:
+            self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+
+    def _apply_security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+            "script-src 'self'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'",
         )
 
-    def _send_json(self, payload: dict[str, object], send_body: bool = True) -> None:
+    def _send_json(
+        self,
+        payload: dict[str, object],
+        send_body: bool = True,
+        status: HTTPStatus = HTTPStatus.OK,
+    ) -> None:
         raw = json.dumps(payload).encode("utf-8")
-        self.send_response(HTTPStatus.OK)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
+        self._apply_security_headers()
         self.end_headers()
         if send_body:
             self.wfile.write(raw)
@@ -73,6 +241,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(content)))
+        self._apply_security_headers()
         self.end_headers()
         if send_body:
             self.wfile.write(content)
@@ -89,6 +258,8 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+
+    _ensure_gallery_file()
 
     port = args.port
     while not _port_available(args.host, port):
