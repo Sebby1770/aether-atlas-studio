@@ -1,7 +1,7 @@
 import unittest
 
-from aether_atlas import build_field, list_presets
-from aether_atlas.field import PALETTES
+from aether_atlas import build_field, list_presets, lookup_lore, remix_fields
+from aether_atlas.field import PALETTES, _blend_hex
 
 
 class FieldGenerationTests(unittest.TestCase):
@@ -61,6 +61,53 @@ class FieldGenerationTests(unittest.TestCase):
 
         self.assertGreaterEqual(len(presets), 6)
         self.assertTrue(all("seed" in preset and "mood" in preset for preset in presets))
+
+    def test_field_includes_lore(self):
+        field = build_field("lore signal", mood="aurora")
+
+        self.assertIn("lore", field)
+        self.assertGreater(len(field["lore"].split(".")), 1)
+
+    def test_lookup_lore_is_deterministic(self):
+        first = lookup_lore("story seed", mood="tide")
+        second = lookup_lore("story seed", mood="tide")
+
+        self.assertEqual(first, second)
+        self.assertIn("lore", first)
+
+    def test_mood_blend_interpolates_palette(self):
+        pure = build_field("blend check", mood="aurora", mood_b="ember", blend=0.0)
+        blended = build_field("blend check", mood="aurora", mood_b="ember", blend=0.5)
+        full = build_field("blend check", mood="aurora", mood_b="ember", blend=1.0)
+
+        self.assertEqual(pure["palette"]["primary"], PALETTES["aurora"]["primary"])
+        self.assertEqual(full["palette"]["primary"], PALETTES["ember"]["primary"])
+        self.assertEqual(
+            blended["palette"]["primary"],
+            _blend_hex(PALETTES["aurora"]["primary"], PALETTES["ember"]["primary"], 0.5),
+        )
+
+    def test_seed_remix_blends_geometry(self):
+        primary = build_field("alpha seed", mood="aurora", density=80)
+        secondary = build_field("beta seed", mood="aurora", density=80)
+        remixed = build_field("alpha seed", mood="aurora", density=80, remix_with="beta seed", mix=0.5)
+
+        self.assertEqual(remixed["remix_with"], "beta seed")
+        self.assertEqual(remixed["mix"], 0.5)
+        self.assertNotEqual(remixed["checksum"], primary["checksum"])
+        self.assertNotEqual(remixed["nodes"], primary["nodes"])
+        self.assertEqual(remixed["nodes"][0]["x"], round((primary["nodes"][0]["x"] + secondary["nodes"][0]["x"]) / 2, 5))
+
+    def test_remix_fields_accepts_two_payloads(self):
+        payload_a = {"seed": "alpha seed", "mood": "aurora", "density": 72}
+        payload_b = {"seed": "beta seed", "mood": "ember", "density": 72}
+        remixed = remix_fields(payload_a, payload_b, mix=0.4)
+
+        self.assertIn("remix", remixed)
+        self.assertEqual(remixed["mix"], 0.4)
+        self.assertIn("lore", remixed)
+        self.assertEqual(remixed["remix"]["a"]["seed"], "alpha seed")
+        self.assertEqual(remixed["remix"]["b"]["seed"], "beta seed")
 
 
 if __name__ == "__main__":

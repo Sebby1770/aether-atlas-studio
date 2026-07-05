@@ -1,8 +1,18 @@
 const canvas = document.querySelector("#atlas");
 const ctx = canvas.getContext("2d");
+const compareCanvas = document.querySelector("#atlas-compare");
+const compareCtx = compareCanvas.getContext("2d");
+const canvasStage = document.querySelector("#canvas-stage");
 const form = document.querySelector("#field-form");
+const compareForm = document.querySelector("#compare-form");
+const comparePanel = document.querySelector("#compare-panel");
+const compareClose = document.querySelector("#compare-close");
 const seedInput = document.querySelector("#seed");
+const remixWithInput = document.querySelector("#remix-with");
+const mixInput = document.querySelector("#mix");
 const moodInput = document.querySelector("#mood");
+const moodBInput = document.querySelector("#mood-b");
+const blendInput = document.querySelector("#blend");
 const moodPicker = document.querySelector("#mood-picker");
 const densityInput = document.querySelector("#density");
 const turbulenceInput = document.querySelector("#turbulence");
@@ -10,9 +20,14 @@ const gravityInput = document.querySelector("#gravity");
 const layersInput = document.querySelector("#layers");
 const symmetryInput = document.querySelector("#symmetry");
 const speedInput = document.querySelector("#speed");
+const phaseInput = document.querySelector("#phase");
+const phaseResetButton = document.querySelector("#phase-reset");
 const shuffleButton = document.querySelector("#shuffle");
 const regenerateButton = document.querySelector("#regenerate");
 const playPauseButton = document.querySelector("#play-pause");
+const audioReactButton = document.querySelector("#audio-react");
+const trailsButton = document.querySelector("#trails");
+const compareModeButton = document.querySelector("#compare-mode");
 const savePngButton = document.querySelector("#save-png");
 const saveSvgButton = document.querySelector("#save-svg");
 const saveGalleryButton = document.querySelector("#save-gallery");
@@ -22,6 +37,10 @@ const presetSelect = document.querySelector("#preset-select");
 const galleryList = document.querySelector("#gallery-list");
 const galleryRefreshButton = document.querySelector("#gallery-refresh");
 const seedHistoryEl = document.querySelector("#seed-history");
+const compareSeedInput = document.querySelector("#compare-seed");
+const compareMoodInput = document.querySelector("#compare-mood");
+const compareDensityInput = document.querySelector("#compare-density");
+const compareTurbulenceInput = document.querySelector("#compare-turbulence");
 const inspector = document.querySelector("#inspector");
 const inspectorBody = document.querySelector("#inspector-body");
 const inspectorClose = document.querySelector("#inspector-close");
@@ -33,6 +52,7 @@ const arcCount = document.querySelector("#arc-count");
 const stability = document.querySelector("#stability");
 const ringCount = document.querySelector("#ring-count");
 const notes = document.querySelector("#notes");
+const loreEl = document.querySelector("#lore");
 const checksum = document.querySelector("#checksum");
 const toast = document.querySelector("#toast");
 const densityValue = document.querySelector("#density-value");
@@ -40,6 +60,11 @@ const turbulenceValue = document.querySelector("#turbulence-value");
 const gravityValue = document.querySelector("#gravity-value");
 const layersValue = document.querySelector("#layers-value");
 const speedValue = document.querySelector("#speed-value");
+const blendValue = document.querySelector("#blend-value");
+const mixValue = document.querySelector("#mix-value");
+const phaseValue = document.querySelector("#phase-value");
+const compareDensityValue = document.querySelector("#compare-density-value");
+const compareTurbulenceValue = document.querySelector("#compare-turbulence-value");
 const dock = document.querySelector(".dock");
 
 const MOODS = [
@@ -68,11 +93,15 @@ const seeds = [
 
 const HISTORY_KEY = "aether-seed-history";
 const HISTORY_LIMIT = 8;
+const PHASE_CYCLE = Math.PI * 2;
 
 let width = 0;
 let height = 0;
+let compareWidth = 0;
+let compareHeight = 0;
 let dpr = 1;
 let field = null;
+let compareField = null;
 let running = true;
 let animationSpeed = 1;
 let animationTime = 0;
@@ -82,16 +111,40 @@ let pointer = { x: 0.5, y: 0.5, active: false };
 let presets = [];
 let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let turbulenceDebounce = null;
+let remixDebounce = null;
+let blendDebounce = null;
+let phaseScrubbing = false;
+let trailsEnabled = false;
+let compareMode = false;
+let audioReactEnabled = false;
+let audioLevel = 0;
+let audioContext = null;
+let audioAnalyser = null;
+let audioStream = null;
+let audioData = null;
 
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
-  width = window.innerWidth;
+  const stageWidth = canvasStage?.clientWidth || window.innerWidth;
+  const paneWidth = compareMode ? stageWidth / 2 : stageWidth;
+  width = paneWidth;
   height = window.innerHeight;
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (compareMode) {
+    compareWidth = paneWidth;
+    compareHeight = height;
+    compareCanvas.width = Math.floor(compareWidth * dpr);
+    compareCanvas.height = Math.floor(compareHeight * dpr);
+    compareCanvas.style.width = `${compareWidth}px`;
+    compareCanvas.style.height = `${compareHeight}px`;
+    compareCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
   if (dock) {
     document.documentElement.style.setProperty("--dock-height", `${dock.offsetHeight}px`);
   }
@@ -157,16 +210,22 @@ function renderSeedHistory() {
   );
 }
 
-function buildMoodPicker() {
-  moodInput.replaceChildren(
+function buildMoodOptions(selectEl, selected = "aurora") {
+  selectEl.replaceChildren(
     ...MOODS.map((mood) => {
       const option = document.createElement("option");
       option.value = mood.id;
       option.textContent = mood.name;
-      if (mood.id === "aurora") option.selected = true;
+      if (mood.id === selected) option.selected = true;
       return option;
     }),
   );
+}
+
+function buildMoodPicker() {
+  buildMoodOptions(moodInput, "aurora");
+  buildMoodOptions(moodBInput, "ember");
+  buildMoodOptions(compareMoodInput, "ember");
 
   moodPicker.replaceChildren(
     ...MOODS.map((mood) => {
@@ -204,24 +263,34 @@ function updateSliderLabels() {
   gravityValue.textContent = `${gravityInput.value}%`;
   layersValue.textContent = layersInput.value;
   speedValue.textContent = `${(Number(speedInput.value) / 100).toFixed(1)}×`;
+  blendValue.textContent = `${blendInput.value}%`;
+  mixValue.textContent = `${mixInput.value}%`;
+  phaseValue.textContent = `${phaseInput.value}°`;
+  compareDensityValue.textContent = compareDensityInput.value;
+  compareTurbulenceValue.textContent = `${compareTurbulenceInput.value}%`;
   animationSpeed = Number(speedInput.value) / 100;
 }
 
-function paramsObject() {
+function paramsObject(overrides = {}) {
+  const remixWith = (overrides.remix_with ?? remixWithInput.value).trim();
   return {
-    seed: seedInput.value,
-    mood: moodInput.value,
-    density: Number(densityInput.value),
-    turbulence: Number(turbulenceInput.value) / 100,
-    gravity: Number(gravityInput.value) / 100,
-    layers: Number(layersInput.value),
-    symmetry: Number(symmetryInput.value),
+    seed: overrides.seed ?? seedInput.value,
+    mood: overrides.mood ?? moodInput.value,
+    density: Number(overrides.density ?? densityInput.value),
+    turbulence: Number(overrides.turbulence ?? turbulenceInput.value) / 100,
+    gravity: Number(overrides.gravity ?? gravityInput.value) / 100,
+    layers: Number(overrides.layers ?? layersInput.value),
+    symmetry: Number(overrides.symmetry ?? symmetryInput.value),
+    mood_b: overrides.mood_b ?? moodBInput.value,
+    blend: Number(overrides.blend ?? blendInput.value) / 100,
+    remix_with: remixWith || undefined,
+    mix: Number(overrides.mix ?? mixInput.value) / 100,
   };
 }
 
-function params() {
-  const values = paramsObject();
-  return new URLSearchParams({
+function params(overrides = {}) {
+  const values = paramsObject(overrides);
+  const search = new URLSearchParams({
     seed: values.seed,
     mood: values.mood,
     density: String(values.density),
@@ -229,7 +298,14 @@ function params() {
     gravity: String(values.gravity),
     layers: String(values.layers),
     symmetry: String(values.symmetry),
+    mood_b: values.mood_b,
+    blend: String(values.blend),
   });
+  if (values.remix_with) {
+    search.set("remix_with", values.remix_with);
+    search.set("mix", String(values.mix));
+  }
+  return search;
 }
 
 function applyParamsFromUrl() {
@@ -237,6 +313,10 @@ function applyParamsFromUrl() {
   if (!query.size) return;
   if (query.has("seed")) seedInput.value = query.get("seed");
   if (query.has("mood")) moodInput.value = query.get("mood");
+  if (query.has("mood_b")) moodBInput.value = query.get("mood_b");
+  if (query.has("blend")) blendInput.value = String(Math.round(Number(query.get("blend")) * 100));
+  if (query.has("remix_with")) remixWithInput.value = query.get("remix_with");
+  if (query.has("mix")) mixInput.value = String(Math.round(Number(query.get("mix")) * 100));
   if (query.has("density")) densityInput.value = query.get("density");
   if (query.has("turbulence")) turbulenceInput.value = String(Math.round(Number(query.get("turbulence")) * 100));
   if (query.has("gravity")) gravityInput.value = String(Math.round(Number(query.get("gravity")) * 100));
@@ -246,181 +326,238 @@ function applyParamsFromUrl() {
   updateSliderLabels();
 }
 
+function phaseFromTime(time) {
+  const normalized = ((time % PHASE_CYCLE) + PHASE_CYCLE) % PHASE_CYCLE;
+  return Math.round((normalized / PHASE_CYCLE) * 360);
+}
+
+function timeFromPhase(degrees) {
+  return (Number(degrees) / 360) * PHASE_CYCLE;
+}
+
+function syncPhaseFromTime() {
+  if (phaseScrubbing) return;
+  phaseInput.value = String(phaseFromTime(animationTime));
+  phaseValue.textContent = `${phaseInput.value}°`;
+}
+
 function syncShareUrl() {
   const next = `${window.location.pathname}?${params().toString()}`;
   window.history.replaceState({}, "", next);
 }
 
-function project(node, time) {
+function effectiveTurbulence(fieldData) {
+  const base = fieldData?.metrics?.turbulence ?? 0.72;
+  const audioBoost = audioReactEnabled ? audioLevel * 0.55 : 0;
+  return base + audioBoost;
+}
+
+function project(node, time, fieldData, viewWidth, viewHeight) {
   const motionScale = reducedMotion ? 0.15 : 1;
-  const centerPull = field.metrics.gravity * 0.018;
-  const noise = Math.sin(time * node.drift + node.phase);
-  const eddy = Math.cos(time * (node.drift * 0.7) + node.phase * 1.7);
+  const turbulence = effectiveTurbulence(fieldData);
+  const centerPull = fieldData.metrics.gravity * 0.018;
+  const noise = Math.sin(time * node.drift * (1 + turbulence * 0.35) + node.phase);
+  const eddy = Math.cos(time * (node.drift * 0.7) * (1 + turbulence * 0.2) + node.phase * 1.7);
   const pointerPull = pointer.active ? 0.035 : 0.012;
   const px = pointer.x - node.x;
   const py = pointer.y - node.y;
   const dist = Math.hypot(px, py) + 0.001;
+  const wobble = 0.006 * motionScale * (0.75 + turbulence * 0.5);
 
   return {
     x:
       (node.x +
-        noise * 0.006 * motionScale +
+        noise * wobble +
         (0.5 - node.x) * centerPull +
         (px / dist) * pointerPull * node.mass) *
-      width,
+      viewWidth,
     y:
       (node.y +
-        eddy * 0.006 * motionScale +
+        eddy * wobble +
         (0.5 - node.y) * centerPull +
         (py / dist) * pointerPull * node.mass) *
-      height,
+      viewHeight,
     screenDist: 0,
   };
 }
 
-function drawBackground(palette, time) {
+function drawBackground(targetCtx, palette, time, viewWidth, viewHeight, fadeTrails = false) {
+  if (fadeTrails) {
+    targetCtx.fillStyle = rgba(palette.ink, 0.16);
+    targetCtx.fillRect(0, 0, viewWidth, viewHeight);
+    return;
+  }
+
   const motion = reducedMotion ? 0 : time;
-  const glow = ctx.createRadialGradient(
-    width * (0.28 + Math.sin(motion * 0.13) * 0.05),
-    height * 0.28,
+  const glow = targetCtx.createRadialGradient(
+    viewWidth * (0.28 + Math.sin(motion * 0.13) * 0.05),
+    viewHeight * 0.28,
     10,
-    width * 0.48,
-    height * 0.45,
-    Math.max(width, height) * 0.82,
+    viewWidth * 0.48,
+    viewHeight * 0.45,
+    Math.max(viewWidth, viewHeight) * 0.82,
   );
   glow.addColorStop(0, rgba(palette.primary, 0.2));
   glow.addColorStop(0.42, rgba(palette.accent, 0.09));
   glow.addColorStop(1, palette.ink);
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, height);
+  targetCtx.fillStyle = glow;
+  targetCtx.fillRect(0, 0, viewWidth, viewHeight);
 
-  ctx.save();
-  ctx.globalAlpha = 0.13;
-  ctx.strokeStyle = rgba(palette.mist, 0.26);
-  ctx.lineWidth = 1;
-  const gap = Math.max(34, Math.min(width, height) / 18);
-  for (let x = (motion * 4) % gap; x < width; x += gap) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x + height * 0.16, height);
-    ctx.stroke();
+  targetCtx.save();
+  targetCtx.globalAlpha = 0.13;
+  targetCtx.strokeStyle = rgba(palette.mist, 0.26);
+  targetCtx.lineWidth = 1;
+  const gap = Math.max(34, Math.min(viewWidth, viewHeight) / 18);
+  for (let x = (motion * 4) % gap; x < viewWidth; x += gap) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(x, 0);
+    targetCtx.lineTo(x + viewHeight * 0.16, viewHeight);
+    targetCtx.stroke();
   }
-  ctx.restore();
+  targetCtx.restore();
 }
 
-function drawRings(time) {
+function drawRings(targetCtx, fieldData, time, viewWidth, viewHeight) {
   const motion = reducedMotion ? 0 : time;
-  field.rings.forEach((ring, index) => {
-    const x = ring.x * width;
-    const y = ring.y * height;
-    const radius = ring.radius * Math.min(width, height);
+  fieldData.rings.forEach((ring, index) => {
+    const x = ring.x * viewWidth;
+    const y = ring.y * viewHeight;
+    const radius = ring.radius * Math.min(viewWidth, viewHeight);
     const sweep = Math.PI * (1.1 + Math.sin(motion * 0.35 + ring.phase) * 0.38);
     const layerAlpha = 0.12 + (ring.layer || 0) * 0.03;
 
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(ring.tilt + Math.sin(motion * 0.22 + index) * 0.08);
-    ctx.scale(1, 0.42);
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, ring.phase + motion * 0.16, ring.phase + motion * 0.16 + sweep);
-    ctx.strokeStyle = rgba(index % 2 ? field.palette.secondary : field.palette.quiet, layerAlpha);
-    ctx.lineWidth = ring.width;
-    ctx.stroke();
-    ctx.restore();
+    targetCtx.save();
+    targetCtx.translate(x, y);
+    targetCtx.rotate(ring.tilt + Math.sin(motion * 0.22 + index) * 0.08);
+    targetCtx.scale(1, 0.42);
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, radius, ring.phase + motion * 0.16, ring.phase + motion * 0.16 + sweep);
+    targetCtx.strokeStyle = rgba(index % 2 ? fieldData.palette.secondary : fieldData.palette.quiet, layerAlpha);
+    targetCtx.lineWidth = ring.width;
+    targetCtx.stroke();
+    targetCtx.restore();
   });
 }
 
-function drawLinks(positions) {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  field.links.forEach((link) => {
+function drawLinks(targetCtx, fieldData, positions) {
+  targetCtx.save();
+  targetCtx.globalCompositeOperation = "lighter";
+  fieldData.links.forEach((link) => {
     const a = positions[link.source];
     const b = positions[link.target];
     const alpha = 0.04 + link.weight * 0.19;
-    const gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-    gradient.addColorStop(0, rgba(field.palette.primary, alpha));
-    gradient.addColorStop(1, rgba(field.palette.accent, alpha * 0.9));
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = 0.45 + link.weight * 1.2;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    const gradient = targetCtx.createLinearGradient(a.x, a.y, b.x, b.y);
+    gradient.addColorStop(0, rgba(fieldData.palette.primary, alpha));
+    gradient.addColorStop(1, rgba(fieldData.palette.accent, alpha * 0.9));
+    targetCtx.strokeStyle = gradient;
+    targetCtx.lineWidth = 0.45 + link.weight * 1.2;
+    targetCtx.beginPath();
+    targetCtx.moveTo(a.x, a.y);
+    targetCtx.lineTo(b.x, b.y);
+    targetCtx.stroke();
   });
-  ctx.restore();
+  targetCtx.restore();
 }
 
-function drawNodes(positions, time) {
+function drawNodes(targetCtx, fieldData, positions, time, selected = null) {
   const motion = reducedMotion ? 0 : time;
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  field.nodes.forEach((node, index) => {
+  targetCtx.save();
+  targetCtx.globalCompositeOperation = "lighter";
+  fieldData.nodes.forEach((node, index) => {
     const pos = positions[index];
     const pulse = reducedMotion ? 1 : 0.76 + Math.sin(motion * 1.6 + node.phase) * 0.24;
-    const color = [field.palette.primary, field.palette.secondary, field.palette.accent, field.palette.quiet][
-      node.family % 4
-    ];
-    const selected = selectedNode && selectedNode.id === node.id;
+    const color = [
+      fieldData.palette.primary,
+      fieldData.palette.secondary,
+      fieldData.palette.accent,
+      fieldData.palette.quiet,
+    ][node.family % 4];
+    const isSelected = selected && selected.id === node.id;
+    const trailAlpha = trailsEnabled ? 0.42 : isSelected ? 1 : 0.86;
 
-    ctx.beginPath();
-    ctx.fillStyle = rgba(color, selected ? 0.28 : 0.17);
-    ctx.arc(pos.x, pos.y, node.r * 3.8 * pulse, 0, Math.PI * 2);
-    ctx.fill();
+    targetCtx.beginPath();
+    targetCtx.fillStyle = rgba(color, isSelected ? 0.28 : trailsEnabled ? 0.1 : 0.17);
+    targetCtx.arc(pos.x, pos.y, node.r * 3.8 * pulse, 0, Math.PI * 2);
+    targetCtx.fill();
 
-    ctx.beginPath();
-    ctx.fillStyle = rgba(color, selected ? 1 : 0.86);
-    ctx.arc(pos.x, pos.y, node.r * pulse, 0, Math.PI * 2);
-    ctx.fill();
+    targetCtx.beginPath();
+    targetCtx.fillStyle = rgba(color, trailAlpha);
+    targetCtx.arc(pos.x, pos.y, node.r * pulse, 0, Math.PI * 2);
+    targetCtx.fill();
 
-    if (selected) {
-      ctx.strokeStyle = rgba(field.palette.mist, 0.9);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, node.r * 5.2, 0, Math.PI * 2);
-      ctx.stroke();
+    if (isSelected) {
+      targetCtx.strokeStyle = rgba(fieldData.palette.mist, 0.9);
+      targetCtx.lineWidth = 1.5;
+      targetCtx.beginPath();
+      targetCtx.arc(pos.x, pos.y, node.r * 5.2, 0, Math.PI * 2);
+      targetCtx.stroke();
     }
   });
-  ctx.restore();
+  targetCtx.restore();
 }
 
-function drawComets(time) {
+function drawComets(targetCtx, fieldData, time, viewWidth, viewHeight) {
   if (reducedMotion) return;
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
+  targetCtx.save();
+  targetCtx.globalCompositeOperation = "lighter";
   for (let i = 0; i < 9; i += 1) {
     const angle = time * (0.11 + i * 0.006) + i * 0.76;
-    const radius = Math.min(width, height) * (0.12 + (i % 5) * 0.07);
-    const x = width * 0.5 + Math.cos(angle) * radius;
-    const y = height * 0.5 + Math.sin(angle * 1.17) * radius * 0.72;
-    ctx.strokeStyle = rgba(i % 2 ? field.palette.secondary : field.palette.primary, 0.22);
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x - Math.cos(angle) * 34, y - Math.sin(angle * 1.17) * 24);
-    ctx.stroke();
+    const radius = Math.min(viewWidth, viewHeight) * (0.12 + (i % 5) * 0.07);
+    const x = viewWidth * 0.5 + Math.cos(angle) * radius;
+    const y = viewHeight * 0.5 + Math.sin(angle * 1.17) * radius * 0.72;
+    targetCtx.strokeStyle = rgba(i % 2 ? fieldData.palette.secondary : fieldData.palette.primary, 0.22);
+    targetCtx.lineWidth = 1.1;
+    targetCtx.beginPath();
+    targetCtx.moveTo(x, y);
+    targetCtx.lineTo(x - Math.cos(angle) * 34, y - Math.sin(angle * 1.17) * 24);
+    targetCtx.stroke();
   }
-  ctx.restore();
+  targetCtx.restore();
+}
+
+function drawField(targetCtx, fieldData, time, viewWidth, viewHeight, options = {}) {
+  if (!fieldData) return [];
+  drawBackground(targetCtx, fieldData.palette, time, viewWidth, viewHeight, options.fadeTrails);
+  drawRings(targetCtx, fieldData, time, viewWidth, viewHeight);
+  const positions = fieldData.nodes.map((node) => project(node, time, fieldData, viewWidth, viewHeight));
+  drawLinks(targetCtx, fieldData, positions);
+  drawComets(targetCtx, fieldData, time, viewWidth, viewHeight);
+  drawNodes(targetCtx, fieldData, positions, time, options.selected);
+  return positions;
+}
+
+function updateAudioLevel() {
+  if (!audioAnalyser || !audioData) return;
+  audioAnalyser.getByteFrequencyData(audioData);
+  const average = audioData.reduce((sum, value) => sum + value, 0) / audioData.length;
+  audioLevel = average / 255;
 }
 
 function render(now) {
   if (!lastFrame) lastFrame = now;
   const delta = (now - lastFrame) / 1000;
   lastFrame = now;
-  if (running && !reducedMotion) {
+  if (audioReactEnabled) updateAudioLevel();
+  if (running && !reducedMotion && !phaseScrubbing) {
     animationTime += delta * animationSpeed;
+    syncPhaseFromTime();
   }
 
   if (field) {
-    drawBackground(field.palette, animationTime);
-    drawRings(animationTime);
-    const positions = field.nodes.map((node) => project(node, animationTime));
-    drawLinks(positions);
-    drawComets(animationTime);
-    drawNodes(positions, animationTime);
+    const positions = drawField(ctx, field, animationTime, width, height, {
+      fadeTrails: trailsEnabled,
+      selected: selectedNode,
+    });
     canvas.__positions = positions;
   }
 
-  if (running) requestAnimationFrame(render);
+  if (compareMode && compareField) {
+    drawField(compareCtx, compareField, animationTime, compareWidth, compareHeight, {
+      fadeTrails: trailsEnabled,
+    });
+  }
+
+  if (running || phaseScrubbing || trailsEnabled || audioReactEnabled) requestAnimationFrame(render);
 }
 
 function updateReadout(payload) {
@@ -437,7 +574,8 @@ function updateReadout(payload) {
       return item;
     }),
   );
-  statusText.textContent = running ? "Live field" : "Paused";
+  loreEl.textContent = payload.lore || "";
+  statusText.textContent = running ? (audioReactEnabled ? "Audio live" : "Live field") : phaseScrubbing ? "Scrubbing" : "Paused";
   statusDot.style.background = payload.palette.secondary;
   statusDot.style.boxShadow = `0 0 22px ${payload.palette.secondary}`;
   document.documentElement.style.setProperty("--hot", payload.palette.accent);
@@ -487,6 +625,78 @@ async function loadField({ pushHistory = true } = {}) {
   syncShareUrl();
   if (pushHistory) pushSeedHistory(field.seed);
   resize();
+}
+
+function compareParams() {
+  return new URLSearchParams({
+    seed: compareSeedInput.value,
+    mood: compareMoodInput.value,
+    density: compareDensityInput.value,
+    turbulence: String(Number(compareTurbulenceInput.value) / 100),
+    gravity: String(Number(gravityInput.value) / 100),
+    layers: layersInput.value,
+    symmetry: symmetryInput.value,
+  });
+}
+
+async function loadCompareField() {
+  if (!compareMode) return;
+  statusText.textContent = "Generating compare";
+  const response = await fetch(`/api/field?${compareParams().toString()}`);
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload.message || "Compare field generation failed");
+  }
+  compareField = await response.json();
+  statusText.textContent = running ? "Compare live" : "Compare paused";
+}
+
+async function toggleAudioReact() {
+  if (audioReactEnabled) {
+    audioReactEnabled = false;
+    audioReactButton.classList.remove("active");
+    audioStream?.getTracks().forEach((track) => track.stop());
+    audioStream = null;
+    await audioContext?.close();
+    audioContext = null;
+    audioAnalyser = null;
+    audioData = null;
+    audioLevel = 0;
+    statusText.textContent = running ? "Live field" : "Paused";
+    showToast("Audio reactivity off");
+    return;
+  }
+
+  try {
+    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioContext = new AudioContext();
+    const source = audioContext.createMediaStreamSource(audioStream);
+    audioAnalyser = audioContext.createAnalyser();
+    audioAnalyser.fftSize = 256;
+    audioData = new Uint8Array(audioAnalyser.frequencyBinCount);
+    source.connect(audioAnalyser);
+    audioReactEnabled = true;
+    audioReactButton.classList.add("active");
+    statusText.textContent = "Audio live";
+    showToast("Mic listening — turbulence reacts");
+  } catch (error) {
+    showToast(error.message || "Microphone unavailable");
+  }
+}
+
+function setCompareMode(enabled) {
+  compareMode = enabled;
+  document.body.classList.toggle("compare-active", compareMode);
+  compareCanvas.hidden = !compareMode;
+  comparePanel.hidden = !compareMode;
+  compareModeButton.classList.toggle("active", compareMode);
+  resize();
+  if (compareMode) {
+    loadCompareField().catch(handleError);
+  } else {
+    compareField = null;
+    statusText.textContent = running ? "Live field" : "Paused";
+  }
 }
 
 async function loadPresets() {
@@ -655,11 +865,10 @@ async function copyShareUrl() {
 function togglePlayback() {
   running = !running;
   playPauseButton.textContent = running ? "⏸" : "▶";
-  statusText.textContent = running ? "Live field" : "Paused";
-  if (running) {
-    lastFrame = 0;
-    requestAnimationFrame(render);
-  }
+  if (running) phaseScrubbing = false;
+  statusText.textContent = running ? (audioReactEnabled ? "Audio live" : "Live field") : "Paused";
+  lastFrame = 0;
+  requestAnimationFrame(render);
 }
 
 function toggleFullscreen() {
@@ -699,12 +908,34 @@ form.addEventListener("submit", (event) => {
   loadField().catch(handleError);
 });
 
-[moodInput, densityInput, gravityInput, layersInput, symmetryInput].forEach((control) => {
+[moodInput, moodBInput, densityInput, gravityInput, layersInput, symmetryInput].forEach((control) => {
   control.addEventListener("input", () => {
     updateSliderLabels();
     if (control === moodInput) syncMoodPicker();
+    if (control === moodBInput) {
+      window.clearTimeout(blendDebounce);
+      blendDebounce = window.setTimeout(() => loadField().catch(handleError), 220);
+      return;
+    }
     loadField().catch(handleError);
   });
+});
+
+blendInput.addEventListener("input", () => {
+  updateSliderLabels();
+  window.clearTimeout(blendDebounce);
+  blendDebounce = window.setTimeout(() => loadField().catch(handleError), 220);
+});
+
+mixInput.addEventListener("input", () => {
+  updateSliderLabels();
+  window.clearTimeout(remixDebounce);
+  remixDebounce = window.setTimeout(() => loadField().catch(handleError), 280);
+});
+
+remixWithInput.addEventListener("input", () => {
+  window.clearTimeout(remixDebounce);
+  remixDebounce = window.setTimeout(() => loadField().catch(handleError), 420);
 });
 
 turbulenceInput.addEventListener("input", () => {
@@ -719,6 +950,33 @@ turbulenceInput.addEventListener("input", () => {
 
 speedInput.addEventListener("input", updateSliderLabels);
 
+phaseInput.addEventListener("pointerdown", () => {
+  phaseScrubbing = true;
+  running = false;
+  playPauseButton.textContent = "▶";
+});
+
+phaseInput.addEventListener("input", () => {
+  phaseScrubbing = true;
+  running = false;
+  playPauseButton.textContent = "▶";
+  animationTime = timeFromPhase(phaseInput.value);
+  updateSliderLabels();
+  statusText.textContent = "Scrubbing";
+  requestAnimationFrame(render);
+});
+
+phaseInput.addEventListener("pointerup", () => {
+  phaseScrubbing = true;
+});
+
+phaseResetButton.addEventListener("click", () => {
+  phaseInput.value = "0";
+  animationTime = 0;
+  updateSliderLabels();
+  requestAnimationFrame(render);
+});
+
 shuffleButton.addEventListener("click", () => {
   const base = seeds[Math.floor(Math.random() * seeds.length)];
   seedInput.value = `${base} ${Math.floor(100 + Math.random() * 900)}`;
@@ -727,6 +985,25 @@ shuffleButton.addEventListener("click", () => {
 
 regenerateButton.addEventListener("click", () => loadField().catch(handleError));
 playPauseButton.addEventListener("click", togglePlayback);
+audioReactButton.addEventListener("click", () => toggleAudioReact().catch(handleError));
+trailsButton.addEventListener("click", () => {
+  trailsEnabled = !trailsEnabled;
+  trailsButton.classList.toggle("active", trailsEnabled);
+  showToast(trailsEnabled ? "Particle trails on" : "Particle trails off");
+  requestAnimationFrame(render);
+});
+compareModeButton.addEventListener("click", () => setCompareMode(!compareMode));
+compareClose.addEventListener("click", () => setCompareMode(false));
+compareForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  loadCompareField().catch(handleError);
+});
+[compareDensityInput, compareTurbulenceInput, compareMoodInput].forEach((control) => {
+  control.addEventListener("input", () => {
+    updateSliderLabels();
+    loadCompareField().catch(handleError);
+  });
+});
 savePngButton.addEventListener("click", exportPng);
 saveSvgButton.addEventListener("click", exportSvg);
 saveGalleryButton.addEventListener("click", () => saveToGallery().catch(handleError));

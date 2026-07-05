@@ -120,6 +120,42 @@ class ServerApiTests(unittest.TestCase):
             self.assertEqual(statuses[:3], [200, 200, 200])
             self.assertEqual(statuses[3], 429)
 
+    def test_get_lore_endpoint(self):
+        response, data = self._request("GET", "/api/lore?seed=lore-signal&mood=nebula")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["seed"], "lore-signal")
+        self.assertEqual(payload["mood"], "nebula")
+        self.assertIn("lore", payload)
+
+    def test_field_accepts_remix_and_blend_params(self):
+        response, data = self._request(
+            "GET",
+            "/api/field?seed=alpha&mood=aurora&mood_b=ember&blend=0.5&remix_with=beta&mix=0.25&density=90",
+        )
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["remix_with"], "beta")
+        self.assertEqual(payload["mix"], 0.25)
+        self.assertEqual(payload["blend"], 0.5)
+        self.assertIn("lore", payload)
+
+    def test_post_remix_combines_payloads(self):
+        response, data = self._request(
+            "POST",
+            "/api/remix",
+            {
+                "a": {"seed": "alpha", "mood": "aurora", "density": 80},
+                "b": {"seed": "beta", "mood": "ember", "density": 80},
+                "mix": 0.6,
+            },
+        )
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["mix"], 0.6)
+        self.assertIn("remix", payload)
+        self.assertEqual(payload["remix"]["b"]["seed"], "beta")
+
 
 if __name__ == "__main__":
     unittest.main()

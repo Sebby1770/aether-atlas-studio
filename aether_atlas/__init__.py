@@ -17,4 +17,16 @@ def list_presets() -> list[dict[str, Any]]:
     return _list_presets()
 
 
-__all__ = ["build_field", "list_presets"]
+def lookup_lore(*args: Any, **kwargs: Any) -> dict[str, str]:
+    from .field import lookup_lore as _lookup_lore
+
+    return _lookup_lore(*args, **kwargs)
+
+
+def remix_fields(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    from .field import remix_fields as _remix_fields
+
+    return _remix_fields(*args, **kwargs)
+
+
+__all__ = ["build_field", "list_presets", "lookup_lore", "remix_fields"]

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from aether_atlas import build_field, list_presets
+from aether_atlas import build_field, list_presets, lookup_lore, remix_fields
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -73,7 +73,19 @@ def _save_gallery_entry(entry: dict[str, Any]) -> dict[str, Any]:
     return entry
 
 
+def _parse_optional_float(value: Any, default: float = 0.0) -> float:
+    if value is None or value == "":
+        return default
+    return float(value)
+
+
 def _field_from_mapping(values: dict[str, Any]) -> dict[str, Any]:
+    remix_with = values.get("remix_with")
+    if remix_with is not None:
+        remix_with = str(remix_with).strip() or None
+    mood_b = values.get("mood_b")
+    if mood_b is not None:
+        mood_b = str(mood_b).strip() or None
     return build_field(
         str(values.get("seed", "Sebby's signal")),
         mood=str(values.get("mood", "aurora")),
@@ -82,6 +94,10 @@ def _field_from_mapping(values: dict[str, Any]) -> dict[str, Any]:
         gravity=values.get("gravity", 0.54),
         layers=values.get("layers", 2),
         symmetry=values.get("symmetry", 0),
+        mood_b=mood_b,
+        blend=_parse_optional_float(values.get("blend"), 0.0),
+        remix_with=remix_with,
+        mix=_parse_optional_float(values.get("mix"), 0.0),
     )
 
 
@@ -100,7 +116,7 @@ def _gallery_entry_from_field(field: dict[str, Any]) -> dict[str, Any]:
 
 
 class AtlasHandler(BaseHTTPRequestHandler):
-    server_version = "AetherAtlas/2.0"
+    server_version = "AetherAtlas/3.0"
 
     def do_GET(self) -> None:
         self._route(send_body=True)
@@ -110,7 +126,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path in {"/api/field", "/api/gallery/save"}:
+        if parsed.path in {"/api/field", "/api/gallery/save", "/api/remix"}:
             if self._reject_rate_limit():
                 return
             if parsed.path == "/api/field":
@@ -119,11 +135,14 @@ class AtlasHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/gallery/save":
                 self._handle_gallery_save(send_body=True)
                 return
+            if parsed.path == "/api/remix":
+                self._handle_remix_post(send_body=True)
+                return
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def _route(self, send_body: bool) -> None:
         parsed = urlparse(self.path)
-        api_paths = {"/api/field", "/api/presets", "/api/gallery", "/api/gallery/save"}
+        api_paths = {"/api/field", "/api/presets", "/api/gallery", "/api/gallery/save", "/api/lore"}
         if parsed.path in api_paths:
             if self._reject_rate_limit():
                 return
@@ -135,6 +154,9 @@ class AtlasHandler(BaseHTTPRequestHandler):
                 return
             if parsed.path == "/api/gallery":
                 self._send_json({"items": _load_gallery()}, send_body=send_body)
+                return
+            if parsed.path == "/api/lore":
+                self._send_json(self._lore_payload(parsed.query), send_body=send_body)
                 return
         self._send_static(parsed.path, send_body=send_body)
 
@@ -173,13 +195,35 @@ class AtlasHandler(BaseHTTPRequestHandler):
             "gravity": values.get("gravity", [0.54])[0],
             "layers": values.get("layers", [2])[0],
             "symmetry": values.get("symmetry", [0])[0],
+            "mood_b": values.get("mood_b", [None])[0],
+            "blend": values.get("blend", [0])[0],
+            "remix_with": values.get("remix_with", [None])[0],
+            "mix": values.get("mix", [0])[0],
         }
         return _field_from_mapping(mapping)
+
+    def _lore_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        seed = values.get("seed", ["Sebby's signal"])[0]
+        mood = values.get("mood", ["aurora"])[0]
+        return lookup_lore(seed, mood=mood)
 
     def _handle_field_post(self, send_body: bool = True) -> None:
         try:
             payload = self._read_json_body()
             field = _field_from_mapping(payload)
+            self._send_json(field, send_body=send_body)
+        except ValueError as exc:
+            self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+
+    def _handle_remix_post(self, send_body: bool = True) -> None:
+        try:
+            payload = self._read_json_body()
+            payload_a = payload.get("a")
+            payload_b = payload.get("b")
+            if not isinstance(payload_a, dict) or not isinstance(payload_b, dict):
+                raise ValueError("Provide 'a' and 'b' seed payloads")
+            field = remix_fields(payload_a, payload_b, mix=payload.get("mix", 0.5))
             self._send_json(field, send_body=send_body)
         except ValueError as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
@@ -202,7 +246,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(self), geolocation=()")
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "

@@ -38,17 +38,31 @@ select {
   font: inherit;
 }
 
-#atlas {
+.canvas-stage {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+body.compare-active .canvas-stage {
+  grid-template-columns: 1fr 1fr;
+}
+
+.canvas-stage canvas {
+  width: 100%;
   height: 100vh;
   cursor: crosshair;
+}
+
+#atlas-compare {
+  border-left: 1px solid var(--line-strong);
 }
 
 .hud,
 .gallery-panel,
 .inspector,
+.compare-panel,
 .dock {
   position: fixed;
   z-index: 3;
@@ -168,6 +182,18 @@ dd {
   font-size: 0.82rem;
 }
 
+.hud-lore {
+  margin: 0.7rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(131, 168, 255, 0.22);
+  background: rgba(131, 168, 255, 0.08);
+  color: #dbe4ff;
+  line-height: 1.45;
+  font-size: 0.78rem;
+  font-style: italic;
+}
+
 .checksum {
   margin: 0.65rem 0 0;
   color: var(--muted);
@@ -267,6 +293,24 @@ dd {
   font-size: 0.68rem;
 }
 
+.compare-panel {
+  top: 50%;
+  right: clamp(0.8rem, 2vw, 1.4rem);
+  transform: translateY(-50%);
+  width: min(16rem, calc(100vw - 1.6rem));
+  padding: 0.8rem;
+  border-radius: 18px;
+}
+
+body.compare-active .compare-panel {
+  right: calc(50% + clamp(0.8rem, 2vw, 1.4rem));
+}
+
+.compare-form {
+  display: grid;
+  gap: 0.55rem;
+}
+
 .inspector {
   top: 50%;
   right: clamp(0.8rem, 2vw, 1.4rem);
@@ -274,6 +318,10 @@ dd {
   width: min(15rem, calc(100vw - 1.6rem));
   padding: 0.8rem;
   border-radius: 18px;
+}
+
+body.compare-active .inspector {
+  display: none;
 }
 
 .inspector-grid {
@@ -335,8 +383,30 @@ dd {
   gap: 0.55rem;
 }
 
-.dock-row-tools {
+.dock-row-tools,
+.dock-row-remix,
+.dock-row-blend,
+.dock-row-timeline {
   flex-wrap: wrap;
+}
+
+.dock-row-remix,
+.dock-row-blend,
+.dock-row-timeline {
+  align-items: end;
+}
+
+.remix-field,
+.blend-field,
+.timeline-field {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.tool-btn.active {
+  border-color: rgba(114, 239, 180, 0.72);
+  background: rgba(114, 239, 180, 0.18);
+  box-shadow: 0 0 0 2px rgba(114, 239, 180, 0.12);
 }
 
 label {
@@ -522,6 +592,7 @@ button.primary {
 body.fullscreen-ui .hud,
 body.fullscreen-ui .gallery-panel,
 body.fullscreen-ui .inspector,
+body.fullscreen-ui .compare-panel,
 body.fullscreen-ui .dock,
 body.fullscreen-ui .toast {
   opacity: 0;
@@ -532,10 +603,12 @@ body.fullscreen-ui .toast {
 body.fullscreen-ui:hover .hud,
 body.fullscreen-ui:hover .gallery-panel,
 body.fullscreen-ui:hover .inspector,
+body.fullscreen-ui:hover .compare-panel,
 body.fullscreen-ui:hover .dock,
 body.fullscreen-ui:focus-within .hud,
 body.fullscreen-ui:focus-within .gallery-panel,
 body.fullscreen-ui:focus-within .inspector,
+body.fullscreen-ui:focus-within .compare-panel,
 body.fullscreen-ui:focus-within .dock {
   opacity: 1;
   pointer-events: auto;
@@ -558,9 +631,24 @@ body.fullscreen-ui:focus-within .dock {
     overflow: auto;
   }
 
+  .canvas-stage,
+  body.compare-active .canvas-stage {
+    position: relative;
+    display: block;
+  }
+
+  .canvas-stage canvas,
+  #atlas-compare {
+    height: 55vh;
+    min-height: 18rem;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+
   .hud,
   .gallery-panel,
   .inspector,
+  .compare-panel,
   .dock {
     position: relative;
     top: auto;

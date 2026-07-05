@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.0.0 — 2026-07-05
+
+### Added
+- **Seed Remix** — blend two seeds with `remix_with` + `mix` (0–100%) parameters
+- **Mood Blending** — blend two mood palettes with `mood_b` + `blend` parameters
+- **Constellation Lore** — deterministic 2–3 sentence story per field (`lore` field), shown in HUD
+- **Audio Reactivity** — microphone input via Web Audio API modulates turbulence in real time (Mic toggle)
+- **Compare Mode** — split-screen two constellations with independent B-side controls
+- **Animation Timeline Scrubber** — scrub animation phase 0–360°, pause at any frame
+- **Particle Trails** — optional faint glyph trails rendering toggle
+- `POST /api/remix` endpoint combining two seed payloads
+- `GET /api/lore?seed=` quick lore lookup endpoint
+- Expanded field and server tests for v3 features
+
+### Changed
+- Server version bumped to `AetherAtlas/3.0`
+- Permissions-Policy updated to allow microphone for audio reactivity
+- README updated for v3 APIs and UI features
+
 ## 2.0.0 — 2026-07-05
 
 ### Added

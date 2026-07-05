@@ -27,6 +27,7 @@ docker run --rm -p 8765:8765 aether-atlas-studio
 
 ```bash
 python3 -m aether_atlas.field "copper bloom relay" --mood ember --density 150 --layers 3 --symmetry 1
+python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood aurora --mood-b ember --blend 0.4
 ```
 
 ## API
@@ -35,9 +36,27 @@ python3 -m aether_atlas.field "copper bloom relay" --mood ember --density 150 --
 |----------|--------|-------------|
 | `/api/field` | GET | Generate field from query params |
 | `/api/field` | POST | Generate field from JSON body |
+| `/api/remix` | POST | Combine two seed payloads with a mix ratio |
+| `/api/lore` | GET | Quick lore lookup for a seed |
 | `/api/presets` | GET | List built-in seed presets |
 | `/api/gallery` | GET | Return last 12 saved constellations |
 | `/api/gallery/save` | POST | Save current field metadata |
+
+### Field query parameters
+
+| Param | Description |
+|-------|-------------|
+| `seed` | Primary seed phrase |
+| `mood` | Primary mood palette |
+| `mood_b` | Secondary mood for blending |
+| `blend` | Mood blend ratio 0–1 |
+| `remix_with` | Second seed to remix with |
+| `mix` | Seed remix ratio 0–1 |
+| `density` | Glyph count (48–220) |
+| `turbulence` | Motion turbulence 0.05–1 |
+| `gravity` | Center pull 0–1 |
+| `layers` | Extra ring layers 0–6 |
+| `symmetry` | Mirror mode 0–3 |
 
 ### Example POST body
 
@@ -45,12 +64,32 @@ python3 -m aether_atlas.field "copper bloom relay" --mood ember --density 150 --
 {
   "seed": "copper bloom relay",
   "mood": "nebula",
+  "mood_b": "ember",
+  "blend": 0.35,
+  "remix_with": "velvet weather engine",
+  "mix": 0.5,
   "density": 140,
   "turbulence": 0.65,
   "gravity": 0.5,
   "layers": 3,
   "symmetry": 1
 }
+```
+
+### Example remix POST body
+
+```json
+{
+  "a": { "seed": "alpha signal", "mood": "aurora", "density": 120 },
+  "b": { "seed": "beta signal", "mood": "ember", "density": 120 },
+  "mix": 0.5
+}
+```
+
+### Example lore lookup
+
+```bash
+curl "http://127.0.0.1:8765/api/lore?seed=copper%20bloom%20relay&mood=ember"
 ```
 
 ## Test
@@ -62,9 +101,16 @@ python3 -m unittest discover -s tests -v
 ## What Makes It Fun
 
 - Deterministic procedural maps from any seed phrase
+- **Seed remix** — blend two seeds with a mix slider
+- **Mood blending** — crossfade between two palette moods
+- **Constellation lore** — auto-generated stories in the HUD
 - Eight moods with palette previews: aurora, ember, tide, orchid, nebula, dusk, frost, signal
 - Mirror symmetry modes and layered orbital rings
 - Animated canvas rendering with reactive pointer gravity
+- **Audio reactivity** — microphone modulates turbulence live
+- **Compare mode** — split-screen two constellations side by side
+- **Phase scrubber** — pause and scrub animation 0–360°
+- **Particle trails** — faint glyph trail rendering
 - Gallery of saved constellations with thumbnails
 - Glyph inspector, seed history, presets, and shareable URLs
 - SVG + PNG export, fullscreen mode, and keyboard shortcuts

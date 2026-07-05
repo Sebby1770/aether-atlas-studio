@@ -227,6 +227,26 @@ NOTE_FRAGMENTS = [
     "warm pulses leaking through the outer ring",
 ]
 
+LORE_OPENERS = [
+    "Long ago, travelers named this constellation {title} after the {mood} tides that once lit the horizon.",
+    "In the old charts, {title} was drawn as a {mood} beacon guiding quiet fleets through open sky.",
+    "Storytellers say {title} formed when a {mood} signal folded back on itself and never let go.",
+    "The first observers of {title} described a {mood} lattice pulsing between memory and motion.",
+]
+
+LORE_MIDDLES = [
+    "Its glyphs drift in patterns older than the seed that summoned them, weaving arcs across the inner field.",
+    "Each node carries a faint echo of the phrase \"{seed}\", bending gravity into soft orbital rings.",
+    "Pilots still use its brighter anchors to triangulate calm passages through restless turbulence.",
+    "When stability falls, the outer rings brighten and the field whispers through its connective tissue.",
+]
+
+LORE_CLOSERS = [
+    "Those who study it claim the map changes mood but never forgets its origin.",
+    "Even paused at mid-phase, the constellation keeps its signature intact.",
+    "Remixed with sister seeds, it becomes a bridge between two remembered skies.",
+]
+
 
 @dataclass(frozen=True)
 class FieldParams:
@@ -237,6 +257,13 @@ class FieldParams:
     gravity: float
     layers: int
     symmetry: int
+    mood_b: str = "aurora"
+    blend: float = 0.0
+    remix_with: str = ""
+    mix: float = 0.0
+
+
+PALETTE_KEYS = ("ink", "veil", "mist", "primary", "secondary", "accent", "quiet")
 
 
 def _clamp(value: float, low: float, high: float) -> float:
@@ -393,7 +420,121 @@ def _make_name(rng: random.Random) -> str:
     return f"{rng.choice(NAMES_LEFT)} {rng.choice(NAMES_RIGHT)}"
 
 
-def build_field(
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    clean = hex_color.lstrip("#")
+    return int(clean[0:2], 16), int(clean[2:4], 16), int(clean[4:6], 16)
+
+
+def _rgb_to_hex(r: int, g: int, b: int) -> str:
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def _blend_hex(color_a: str, color_b: str, blend: float) -> str:
+    mix = _clamp(blend, 0.0, 1.0)
+    ar, ag, ab = _hex_to_rgb(color_a)
+    br, bg, bb = _hex_to_rgb(color_b)
+    return _rgb_to_hex(
+        int(ar + (br - ar) * mix),
+        int(ag + (bg - ag) * mix),
+        int(ab + (bb - ab) * mix),
+    )
+
+
+def _blend_palettes(mood_a: str, mood_b: str, blend: float) -> dict[str, str]:
+    palette_a = PALETTES[mood_a]
+    palette_b = PALETTES[mood_b]
+    mix = _clamp(blend, 0.0, 1.0)
+    if mix <= 0.0:
+        return dict(palette_a)
+    if mix >= 1.0:
+        return dict(palette_b)
+    blended = {
+        "name": f"{palette_a['name']} × {palette_b['name']}",
+    }
+    for key in PALETTE_KEYS:
+        blended[key] = _blend_hex(palette_a[key], palette_b[key], mix)
+    return blended
+
+
+def _blend_nodes(nodes_a: list[dict[str, Any]], nodes_b: list[dict[str, Any]], mix: float) -> list[dict[str, Any]]:
+    ratio = _clamp(mix, 0.0, 1.0)
+    count = min(len(nodes_a), len(nodes_b))
+    blended: list[dict[str, Any]] = []
+    for index in range(count):
+        left = nodes_a[index]
+        right = nodes_b[index]
+        blended.append(
+            {
+                "id": index,
+                "x": _norm(left["x"] * (1.0 - ratio) + right["x"] * ratio),
+                "y": _norm(left["y"] * (1.0 - ratio) + right["y"] * ratio),
+                "r": round(left["r"] * (1.0 - ratio) + right["r"] * ratio, 3),
+                "phase": round(left["phase"] * (1.0 - ratio) + right["phase"] * ratio, 5),
+                "drift": round(left["drift"] * (1.0 - ratio) + right["drift"] * ratio, 5),
+                "mass": round(left["mass"] * (1.0 - ratio) + right["mass"] * ratio, 4),
+                "family": left["family"] if ratio < 0.5 else right["family"],
+                "mirrored": bool(left.get("mirrored")) or bool(right.get("mirrored")),
+            }
+        )
+    return blended
+
+
+def _blend_rings(
+    rings_a: list[dict[str, Any]],
+    rings_b: list[dict[str, Any]],
+    mix: float,
+) -> list[dict[str, Any]]:
+    ratio = _clamp(mix, 0.0, 1.0)
+    count = min(len(rings_a), len(rings_b))
+    blended: list[dict[str, Any]] = []
+    for index in range(count):
+        left = rings_a[index]
+        right = rings_b[index]
+        blended.append(
+            {
+                "x": round(left["x"] * (1.0 - ratio) + right["x"] * ratio, 5),
+                "y": round(left["y"] * (1.0 - ratio) + right["y"] * ratio, 5),
+                "radius": round(left["radius"] * (1.0 - ratio) + right["radius"] * ratio, 5),
+                "tilt": round(left["tilt"] * (1.0 - ratio) + right["tilt"] * ratio, 5),
+                "phase": round(left["phase"] * (1.0 - ratio) + right["phase"] * ratio, 5),
+                "width": round(left["width"] * (1.0 - ratio) + right["width"] * ratio, 3),
+                "layer": left["layer"] if ratio < 0.5 else right["layer"],
+            }
+        )
+    return blended
+
+
+def _build_lore(rng: random.Random, params: FieldParams, title: str) -> str:
+    mood_name = PALETTES[params.mood]["name"].lower()
+    opener = rng.choice(LORE_OPENERS).format(title=title, mood=mood_name, seed=params.seed)
+    middle = rng.choice(LORE_MIDDLES).format(seed=params.seed)
+    sentences = [opener, middle]
+    if rng.random() > 0.35:
+        sentences.append(rng.choice(LORE_CLOSERS))
+    if params.remix_with and params.mix > 0.05:
+        sentences.append(
+            f"It now carries a blended memory of \"{params.remix_with}\" at {int(params.mix * 100)}% strength."
+        )
+    return " ".join(sentences)
+
+
+def lookup_lore(seed: str, mood: str = "aurora") -> dict[str, str]:
+    """Return a quick lore lookup without building full geometry."""
+
+    seed = (seed or "Sebby's signal").strip()[:80]
+    mood = mood if mood in PALETTES else "aurora"
+    rng = random.Random(_hash_seed(seed, mood))
+    title = _make_name(rng)
+    params = FieldParams(seed=seed, mood=mood, density=132, turbulence=0.72, gravity=0.54, layers=2, symmetry=0)
+    return {
+        "seed": seed,
+        "mood": mood,
+        "title": title,
+        "lore": _build_lore(rng, params, title),
+    }
+
+
+def _normalize_params(
     seed: str,
     mood: str = "aurora",
     density: int | str = 132,
@@ -401,42 +542,57 @@ def build_field(
     gravity: float | str = 0.54,
     layers: int | str = 2,
     symmetry: int | str = 0,
-) -> dict[str, Any]:
-    """Build deterministic atlas data from user-facing controls."""
-
+    mood_b: str | None = None,
+    blend: float | str = 0.0,
+    remix_with: str | None = None,
+    mix: float | str = 0.0,
+) -> FieldParams:
     seed = (seed or "Sebby's signal").strip()[:80]
     mood = mood if mood in PALETTES else "aurora"
-    density = int(_clamp(float(density), 48, 220))
-    turbulence = _clamp(float(turbulence), 0.05, 1.0)
-    gravity = _clamp(float(gravity), 0.0, 1.0)
-    layers = int(_clamp(float(layers), 0, 6))
-    symmetry = int(_clamp(float(symmetry), 0, 3))
-
-    params = FieldParams(
+    mood_b = mood_b if mood_b in PALETTES else mood
+    remix_with = (remix_with or "").strip()[:80]
+    return FieldParams(
         seed=seed,
         mood=mood,
-        density=density,
-        turbulence=turbulence,
-        gravity=gravity,
-        layers=layers,
-        symmetry=symmetry,
+        density=int(_clamp(float(density), 48, 220)),
+        turbulence=_clamp(float(turbulence), 0.05, 1.0),
+        gravity=_clamp(float(gravity), 0.0, 1.0),
+        layers=int(_clamp(float(layers), 0, 6)),
+        symmetry=int(_clamp(float(symmetry), 0, 3)),
+        mood_b=mood_b,
+        blend=_clamp(float(blend), 0.0, 1.0),
+        remix_with=remix_with,
+        mix=_clamp(float(mix), 0.0, 1.0),
     )
-    rng = random.Random(_hash_seed(params.seed, params.mood))
 
-    nodes = _build_nodes(rng, params)
-    links = _build_links(nodes, gravity=params.gravity)
-    rings = _build_rings(rng, params.gravity, params.layers)
-    checksum = hashlib.sha1(json.dumps(nodes[:12], sort_keys=True).encode("utf-8")).hexdigest()[:10]
+
+def _assemble_field(params: FieldParams, nodes: list[dict[str, Any]], links: list[dict[str, Any]], rings: list[dict[str, Any]], rng: random.Random) -> dict[str, Any]:
+    checksum_seed = json.dumps(
+        {
+            "seed": params.seed,
+            "remix_with": params.remix_with,
+            "mix": params.mix,
+            "nodes": nodes[:12],
+        },
+        sort_keys=True,
+    ).encode("utf-8")
+    checksum = hashlib.sha1(checksum_seed).hexdigest()[:10]
     stability = int(_clamp(100 - params.turbulence * 42 + params.gravity * 18 + len(links) / 20, 0, 100))
-
+    title = _make_name(rng)
+    palette = _blend_palettes(params.mood, params.mood_b, params.blend)
+    slug_source = params.seed if not params.remix_with or params.mix <= 0.0 else f"{params.seed}-x-{params.remix_with}"
     return {
         "seed": params.seed,
-        "slug": params.seed.lower().replace(" ", "-")[:48],
+        "slug": slug_source.lower().replace(" ", "-")[:48],
         "mood": params.mood,
-        "title": _make_name(rng),
+        "mood_b": params.mood_b,
+        "blend": round(params.blend, 2),
+        "remix_with": params.remix_with or None,
+        "mix": round(params.mix, 2),
+        "title": title,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "checksum": checksum,
-        "palette": PALETTES[params.mood],
+        "palette": palette,
         "metrics": {
             "glyphs": len(nodes),
             "arcs": len(links),
@@ -446,11 +602,124 @@ def build_field(
             "layers": params.layers,
             "symmetry": params.symmetry,
             "rings": len(rings),
+            "blend": round(params.blend, 2),
+            "mix": round(params.mix, 2),
         },
         "rings": rings,
         "nodes": nodes,
         "links": links,
         "notes": _build_notes(rng, params.symmetry),
+        "lore": _build_lore(rng, params, title),
+    }
+
+
+def build_field(
+    seed: str,
+    mood: str = "aurora",
+    density: int | str = 132,
+    turbulence: float | str = 0.72,
+    gravity: float | str = 0.54,
+    layers: int | str = 2,
+    symmetry: int | str = 0,
+    mood_b: str | None = None,
+    blend: float | str = 0.0,
+    remix_with: str | None = None,
+    mix: float | str = 0.0,
+) -> dict[str, Any]:
+    """Build deterministic atlas data from user-facing controls."""
+
+    params = _normalize_params(
+        seed=seed,
+        mood=mood,
+        density=density,
+        turbulence=turbulence,
+        gravity=gravity,
+        layers=layers,
+        symmetry=symmetry,
+        mood_b=mood_b,
+        blend=blend,
+        remix_with=remix_with,
+        mix=mix,
+    )
+    rng = random.Random(_hash_seed(params.seed, params.mood))
+
+    if params.remix_with and params.mix > 0.0:
+        primary = build_field(
+            seed=params.seed,
+            mood=params.mood,
+            density=params.density,
+            turbulence=params.turbulence,
+            gravity=params.gravity,
+            layers=params.layers,
+            symmetry=params.symmetry,
+            mood_b=params.mood_b,
+            blend=params.blend,
+            remix_with=None,
+            mix=0.0,
+        )
+        secondary = build_field(
+            seed=params.remix_with,
+            mood=params.mood,
+            density=params.density,
+            turbulence=params.turbulence,
+            gravity=params.gravity,
+            layers=params.layers,
+            symmetry=params.symmetry,
+            mood_b=params.mood_b,
+            blend=params.blend,
+            remix_with=None,
+            mix=0.0,
+        )
+        nodes = _blend_nodes(primary["nodes"], secondary["nodes"], params.mix)
+        rings = _blend_rings(primary["rings"], secondary["rings"], params.mix)
+        links = _build_links(nodes, gravity=params.gravity)
+        return _assemble_field(params, nodes, links, rings, rng)
+
+    nodes = _build_nodes(rng, params)
+    links = _build_links(nodes, gravity=params.gravity)
+    rings = _build_rings(rng, params.gravity, params.layers)
+    return _assemble_field(params, nodes, links, rings, rng)
+
+
+def remix_fields(payload_a: dict[str, Any], payload_b: dict[str, Any], mix: float | str = 0.5) -> dict[str, Any]:
+    """Combine two seed parameter payloads into one blended field."""
+
+    ratio = _clamp(float(mix), 0.0, 1.0)
+    field_a = build_field(**_payload_to_field_kwargs(payload_a))
+    field_b = build_field(**_payload_to_field_kwargs(payload_b))
+    params = _normalize_params(
+        seed=str(payload_a.get("seed", "Sebby's signal")),
+        mood=str(payload_a.get("mood", "aurora")),
+        density=payload_a.get("density", 132),
+        turbulence=payload_a.get("turbulence", 0.72),
+        gravity=payload_a.get("gravity", 0.54),
+        layers=payload_a.get("layers", 2),
+        symmetry=payload_a.get("symmetry", 0),
+        mood_b=str(payload_b.get("mood", payload_a.get("mood_b", "aurora"))),
+        blend=ratio,
+        remix_with=str(payload_b.get("seed", "")),
+        mix=ratio,
+    )
+    nodes = _blend_nodes(field_a["nodes"], field_b["nodes"], ratio)
+    rings = _blend_rings(field_a["rings"], field_b["rings"], ratio)
+    links = _build_links(nodes, gravity=params.gravity)
+    blend_rng = random.Random(_hash_seed(f"{params.seed}::{params.remix_with}", params.mood))
+    blended = _assemble_field(params, nodes, links, rings, blend_rng)
+    blended["remix"] = {"a": payload_a, "b": payload_b, "mix": round(ratio, 2)}
+    return blended
+
+
+def _payload_to_field_kwargs(payload: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "seed": payload.get("seed", "Sebby's signal"),
+        "mood": payload.get("mood", "aurora"),
+        "density": payload.get("density", 132),
+        "turbulence": payload.get("turbulence", 0.72),
+        "gravity": payload.get("gravity", 0.54),
+        "layers": payload.get("layers", 2),
+        "symmetry": payload.get("symmetry", 0),
+        "mood_b": payload.get("mood_b"),
+        "blend": payload.get("blend", 0.0),
     }
 
 
@@ -469,6 +738,10 @@ def main() -> None:
     parser.add_argument("--gravity", type=float, default=0.54)
     parser.add_argument("--layers", type=int, default=2)
     parser.add_argument("--symmetry", type=int, default=0)
+    parser.add_argument("--mood-b", default=None)
+    parser.add_argument("--blend", type=float, default=0.0)
+    parser.add_argument("--remix-with", default=None)
+    parser.add_argument("--mix", type=float, default=0.0)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -480,6 +753,10 @@ def main() -> None:
                 gravity=args.gravity,
                 layers=args.layers,
                 symmetry=args.symmetry,
+                mood_b=args.mood_b,
+                blend=args.blend,
+                remix_with=args.remix_with,
+                mix=args.mix,
             ),
             indent=2,
         )
