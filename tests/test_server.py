@@ -212,6 +212,102 @@ class ServerApiTests(unittest.TestCase):
         missing_response, _ = self._request("GET", "/api/gallery/ZZZZZZ")
         self.assertEqual(missing_response.status, 404)
 
+    def test_health_reports_version_5(self):
+        response, data = self._request("GET", "/api/health")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["version"], "5.0")
+        self.assertIn("uptime_s", payload)
+        self.assertEqual(response.getheader("Cross-Origin-Opener-Policy"), "same-origin")
+
+    def test_identicon_endpoint_returns_svg(self):
+        response, data = self._request("GET", "/api/identicon?seed=hello&mood=ion")
+        self.assertEqual(response.status, 200)
+        body = data.decode("utf-8")
+        self.assertIn("<svg", body)
+        payload = json.loads(body)
+        self.assertIn("<svg", payload["svg"])
+
+    def test_audio_map_endpoint(self):
+        response, data = self._request("GET", "/api/audio-map?seed=score-seed&mood=solar")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertIn("bpm", payload)
+        self.assertIn("root_hz", payload)
+
+    def test_palettes_cvd_endpoint(self):
+        none_response, none_data = self._request("GET", "/api/palettes?cvd=none")
+        deut_response, deut_data = self._request("GET", "/api/palettes?cvd=deuteranopia")
+        self.assertEqual(none_response.status, 200)
+        self.assertEqual(deut_response.status, 200)
+        none = json.loads(none_data.decode("utf-8"))
+        deut = json.loads(deut_data.decode("utf-8"))
+        self.assertIn("palettes", none)
+        self.assertIn("magma", none["palettes"])
+        self.assertNotEqual(
+            none["palettes"]["aurora"]["primary"],
+            deut["palettes"]["aurora"]["primary"],
+        )
+
+    def test_validate_endpoint_accepts_field(self):
+        _, field_data = self._request("GET", "/api/field?seed=validate-me&mood=umbra&density=80")
+        field = json.loads(field_data.decode("utf-8"))
+        response, data = self._request("POST", "/api/validate", field)
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertTrue(payload["valid"])
+        self.assertEqual(payload["checksum"], field["checksum"])
+
+        bad_response, bad_data = self._request("POST", "/api/validate", {"seed": "nope"})
+        self.assertIn(bad_response.status, (200, 400))
+        bad = json.loads(bad_data.decode("utf-8"))
+        self.assertFalse(bad["valid"])
+
+    def test_gallery_export_and_delete(self):
+        save_response, save_data = self._request(
+            "POST",
+            "/api/gallery/save",
+            {"seed": "export seed", "mood": "magma", "density": 90},
+        )
+        self.assertEqual(save_response.status, 200)
+        saved = json.loads(save_data.decode("utf-8"))
+        code = saved["saved"]["share_code"]
+
+        export_response, export_data = self._request("GET", "/api/gallery/export")
+        self.assertEqual(export_response.status, 200)
+        exported = json.loads(export_data.decode("utf-8"))
+        if isinstance(exported, dict):
+            items = exported.get("items", [])
+        else:
+            items = exported
+        self.assertTrue(any(item.get("share_code") == code for item in items))
+
+        delete_response, delete_data = self._request("DELETE", f"/api/gallery/{code}")
+        self.assertEqual(delete_response.status, 200)
+        deleted = json.loads(delete_data.decode("utf-8"))
+        self.assertEqual(str(deleted.get("deleted")).upper(), code.upper())
+
+        missing_response, _ = self._request("GET", f"/api/gallery/{code}")
+        self.assertEqual(missing_response.status, 404)
+
+    def test_sky_catalog_endpoint(self):
+        response, data = self._request("GET", "/api/sky-catalog")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        asterisms = payload.get("asterisms") or payload.get("items") or payload
+        self.assertEqual(len(asterisms), 8)
+
+    def test_field_accepts_physics_and_new_mood(self):
+        response, data = self._request("GET", "/api/field?seed=ion-field&mood=ion&physics=drift&density=80")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(data.decode("utf-8"))
+        self.assertEqual(payload["mood"], "ion")
+        self.assertEqual(payload["physics"], "drift")
+        self.assertIn("clusters", payload)
+        self.assertIn("magnitude", payload["nodes"][0])
+        self.assertIn("spectral", payload["nodes"][0])
+
 
 if __name__ == "__main__":
     unittest.main()

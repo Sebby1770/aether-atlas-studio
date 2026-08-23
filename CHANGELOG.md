@@ -1,5 +1,36 @@
 # Changelog
 
+## 5.0.0 — 2026-08-23
+
+### Added
+- Four new moods: `magma`, `ion`, `umbra`, `solar`
+- Deterministic graph clustering (greedy modularity) with per-node `cluster` ids and named `clusters`
+- Stellar `magnitude` (from mass/r) and `spectral` class (`O,B,A,F,G,K,M`) on every node
+- Identicon SVG helper and `GET /api/identicon`
+- Deterministic audio map (`bpm`, `root_hz`, `intervals`, `lfo_hz`, `scale`) and `GET /api/audio-map`
+- Opt-in physics layouts: `drift` (default, preserves geometry), `wells`, `flock`, `lattice`
+- Colorblind palette transforms via `GET /api/palettes?cvd=`
+- `POST /api/validate` for field JSON import
+- Gallery capacity raised to 24; `GET /api/gallery/export` and `DELETE /api/gallery/{code}`
+- Seed-independent IAU asterism overlay via `GET /api/sky-catalog`
+- `GET /api/health` reporting `{ok, version: "5.0", uptime_s}`
+- `Cross-Origin-Opener-Policy: same-origin` on all responses
+- CLI `--physics` and `--json-clusters`
+- 3D celestial sphere canvas mode with drag rotation
+- Cluster coloring and star-panel legend
+- Procedural Web Audio soundtrack (Score) that coexists with microphone reactivity
+- MediaRecorder video export (3s / 8s WebM)
+- Command palette (`K` / `⌘K`)
+- PWA manifest + service worker
+- Color vision and physics selects in the dock
+- HUD identicon, sky overlay, JSON import/export, spectral inspector fields
+- Keyboard shortcuts: `K`, `3`, `M`, `V`
+
+### Changed
+- Server version bumped to `AetherAtlas/5.0`
+- Gallery limit increased from 12 to 24
+- README updated for v5 APIs, shortcuts, and studio features
+
 ## 4.0.0 — 2026-07-05
 
 ### Added

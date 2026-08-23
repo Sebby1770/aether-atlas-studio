@@ -15,24 +15,31 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from aether_atlas import (
+    audio_map,
     batch_fields,
     build_field,
     evolve_seed,
     generate_share_code,
+    identicon_svg,
     list_presets,
     lookup_lore,
+    palettes_for_cvd,
     remix_fields,
     search_constellations,
+    sky_catalog,
     suggest_mood_for_hour,
+    validate_field,
 )
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 DATA = ROOT / "data"
 GALLERY_FILE = DATA / "gallery.json"
-GALLERY_LIMIT = 12
+GALLERY_LIMIT = 24
 RATE_LIMIT = 30
 RATE_WINDOW = 60.0
+SERVER_VERSION = "5.0"
+_STARTED = time.monotonic()
 
 _rate_lock = threading.Lock()
 _rate_buckets: dict[str, list[float]] = {}
@@ -108,6 +115,7 @@ def _field_from_mapping(values: dict[str, Any]) -> dict[str, Any]:
         blend=_parse_optional_float(values.get("blend"), 0.0),
         remix_with=remix_with,
         mix=_parse_optional_float(values.get("mix"), 0.0),
+        physics=str(values.get("physics") or "drift"),
     )
 
 
@@ -136,8 +144,27 @@ def _lookup_gallery_by_code(code: str) -> dict[str, Any] | None:
     return None
 
 
+def _delete_gallery_entry(code: str) -> dict[str, Any] | None:
+    normalized = (code or "").strip().upper()
+    if not normalized:
+        return None
+    _ensure_gallery_file()
+    gallery = _load_gallery()
+    kept: list[dict[str, Any]] = []
+    removed: dict[str, Any] | None = None
+    for item in gallery:
+        if removed is None and str(item.get("share_code", "")).upper() == normalized:
+            removed = item
+            continue
+        kept.append(item)
+    if removed is None:
+        return None
+    GALLERY_FILE.write_text(json.dumps(kept, indent=2), encoding="utf-8")
+    return removed
+
+
 class AtlasHandler(BaseHTTPRequestHandler):
-    server_version = "AetherAtlas/4.0"
+    server_version = "AetherAtlas/5.0"
 
     def do_GET(self) -> None:
         self._route(send_body=True)
@@ -147,7 +174,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path in {"/api/field", "/api/gallery/save", "/api/remix", "/api/batch"}:
+        if parsed.path in {"/api/field", "/api/gallery/save", "/api/remix", "/api/batch", "/api/validate"}:
             if self._reject_rate_limit():
                 return
             if parsed.path == "/api/field":
@@ -162,6 +189,26 @@ class AtlasHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/batch":
                 self._handle_batch_post(send_body=True)
                 return
+            if parsed.path == "/api/validate":
+                self._handle_validate_post(send_body=True)
+                return
+        self.send_error(HTTPStatus.NOT_FOUND)
+
+    def do_DELETE(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/gallery/") and parsed.path not in {"/api/gallery/save", "/api/gallery/export"}:
+            if self._reject_rate_limit():
+                return
+            code = parsed.path.rsplit("/", 1)[-1]
+            removed = _delete_gallery_entry(code)
+            if removed is None:
+                self._send_json(
+                    {"error": "not_found", "message": "Gallery entry not found"},
+                    status=HTTPStatus.NOT_FOUND,
+                )
+                return
+            self._send_json({"deleted": removed.get("share_code"), "item": removed, "items": _load_gallery()})
+            return
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def _route(self, send_body: bool) -> None:
@@ -171,10 +218,16 @@ class AtlasHandler(BaseHTTPRequestHandler):
             "/api/presets",
             "/api/gallery",
             "/api/gallery/save",
+            "/api/gallery/export",
             "/api/lore",
             "/api/evolve",
             "/api/search",
             "/api/mood-suggest",
+            "/api/health",
+            "/api/identicon",
+            "/api/audio-map",
+            "/api/palettes",
+            "/api/sky-catalog",
         }
         if parsed.path in api_paths:
             if self._reject_rate_limit():
@@ -188,6 +241,9 @@ class AtlasHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/gallery":
                 self._send_json({"items": _load_gallery()}, send_body=send_body)
                 return
+            if parsed.path == "/api/gallery/export":
+                self._send_gallery_export(send_body=send_body)
+                return
             if parsed.path == "/api/lore":
                 self._send_json(self._lore_payload(parsed.query), send_body=send_body)
                 return
@@ -200,7 +256,22 @@ class AtlasHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/mood-suggest":
                 self._send_json(self._mood_suggest_payload(parsed.query), send_body=send_body)
                 return
-        if parsed.path.startswith("/api/gallery/") and parsed.path != "/api/gallery/save":
+            if parsed.path == "/api/health":
+                self._send_json(self._health_payload(), send_body=send_body)
+                return
+            if parsed.path == "/api/identicon":
+                self._send_json(self._identicon_payload(parsed.query), send_body=send_body)
+                return
+            if parsed.path == "/api/audio-map":
+                self._send_json(self._audio_map_payload(parsed.query), send_body=send_body)
+                return
+            if parsed.path == "/api/palettes":
+                self._send_json(self._palettes_payload(parsed.query), send_body=send_body)
+                return
+            if parsed.path == "/api/sky-catalog":
+                self._send_json({"asterisms": sky_catalog()}, send_body=send_body)
+                return
+        if parsed.path.startswith("/api/gallery/") and parsed.path not in {"/api/gallery/save", "/api/gallery/export"}:
             if self._reject_rate_limit():
                 return
             code = parsed.path.rsplit("/", 1)[-1]
@@ -255,6 +326,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
             "blend": values.get("blend", [0])[0],
             "remix_with": values.get("remix_with", [None])[0],
             "mix": values.get("mix", [0])[0],
+            "physics": values.get("physics", ["drift"])[0],
         }
         return _field_from_mapping(mapping)
 
@@ -274,6 +346,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
             "gravity": values.get("gravity", [0.54])[0],
             "layers": values.get("layers", [2])[0],
             "symmetry": values.get("symmetry", [0])[0],
+            "physics": values.get("physics", ["drift"])[0],
         }
         generations = int(values.get("generations", [5])[0])
         return evolve_seed(
@@ -285,6 +358,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
             gravity=mapping["gravity"],
             layers=mapping["layers"],
             symmetry=mapping["symmetry"],
+            physics=mapping["physics"],
         )
 
     def _search_payload(self, query: str) -> dict[str, object]:
@@ -340,6 +414,53 @@ class AtlasHandler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
+    def _health_payload(self) -> dict[str, object]:
+        return {
+            "ok": True,
+            "version": SERVER_VERSION,
+            "uptime_s": round(time.monotonic() - _STARTED, 3),
+        }
+
+    def _identicon_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        seed = values.get("seed", ["Sebby's signal"])[0]
+        mood = values.get("mood", ["aurora"])[0]
+        return {"seed": seed, "mood": mood, "svg": identicon_svg(seed, mood)}
+
+    def _audio_map_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        seed = values.get("seed", ["Sebby's signal"])[0]
+        mood = values.get("mood", ["aurora"])[0]
+        checksum = values.get("checksum", [""])[0]
+        return audio_map({"seed": seed, "mood": mood, "checksum": checksum})
+
+    def _palettes_payload(self, query: str) -> dict[str, object]:
+        values = parse_qs(query)
+        cvd = values.get("cvd", ["none"])[0] or "none"
+        return {"cvd": cvd if cvd in {"none", "deuteranopia", "protanopia", "tritanopia"} else "none", "palettes": palettes_for_cvd(cvd)}
+
+    def _send_gallery_export(self, send_body: bool = True) -> None:
+        gallery = _load_gallery()
+        raw = json.dumps(gallery, indent=2).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Content-Disposition", 'attachment; filename="gallery.json"')
+        self.send_header("Cache-Control", "no-store")
+        self._apply_security_headers()
+        self.end_headers()
+        if send_body:
+            self.wfile.write(raw)
+
+    def _handle_validate_post(self, send_body: bool = True) -> None:
+        try:
+            payload = self._read_json_body()
+            result = validate_field(payload)
+            status = HTTPStatus.OK if result.get("valid") else HTTPStatus.BAD_REQUEST
+            self._send_json(result, send_body=send_body, status=status)
+        except ValueError as exc:
+            self._send_json({"valid": False, "error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+
     def _handle_gallery_save(self, send_body: bool = True) -> None:
         try:
             payload = self._read_json_body()
@@ -362,10 +483,12 @@ class AtlasHandler(BaseHTTPRequestHandler):
             "Permissions-Policy",
             "camera=(), microphone=(self), geolocation=(), accelerometer=(self), gyroscope=(self)",
         )
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'",
+            "script-src 'self'; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; "
+            "worker-src 'self'; frame-ancestors 'none'",
         )
 
     def _send_json(

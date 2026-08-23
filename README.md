@@ -28,6 +28,7 @@ docker run --rm -p 8765:8765 aether-atlas-studio
 ```bash
 python3 -m aether_atlas.field "copper bloom relay" --mood ember --density 150 --layers 3 --symmetry 1
 python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood aurora --mood-b ember --blend 0.4
+python3 -m aether_atlas.field "ion lattice" --mood ion --physics lattice --json-clusters
 ```
 
 ## API
@@ -43,9 +44,17 @@ python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood auror
 | `/api/search` | GET | Search gallery and presets by seed/checksum/code |
 | `/api/mood-suggest` | GET | Suggest mood from local hour |
 | `/api/presets` | GET | List built-in seed presets |
-| `/api/gallery` | GET | Return last 12 saved constellations |
+| `/api/gallery` | GET | Return last 24 saved constellations |
 | `/api/gallery/{code}` | GET | Lookup gallery entry by 6-char share code |
+| `/api/gallery/{code}` | DELETE | Remove one gallery save |
 | `/api/gallery/save` | POST | Save current field metadata |
+| `/api/gallery/export` | GET | Download the gallery JSON file |
+| `/api/validate` | POST | Check a field payload has nodes, links, and checksum |
+| `/api/identicon` | GET | Compact 5×5 identicon SVG for seed + mood |
+| `/api/audio-map` | GET | Deterministic soundtrack map (bpm, root_hz, intervals) |
+| `/api/palettes` | GET | Palettes, optionally CVD-transformed (`cvd` = none, deuteranopia, protanopia, tritanopia) |
+| `/api/sky-catalog` | GET | Eight IAU-inspired asterism polylines in 0–1 space |
+| `/api/health` | GET | `{ok, version: "5.0", uptime_s}` |
 
 ### Field query parameters
 
@@ -62,6 +71,7 @@ python3 -m aether_atlas.field "alpha" --remix-with "beta" --mix 0.5 --mood auror
 | `gravity` | Center pull 0–1 |
 | `layers` | Extra ring layers 0–6 |
 | `symmetry` | Mirror mode 0–3 |
+| `physics` | Motion layout: `drift` (default), `wells`, `flock`, `lattice` |
 
 ### Example POST body
 
@@ -122,6 +132,14 @@ curl "http://127.0.0.1:8765/api/gallery/ABC123"
 
 ```bash
 curl "http://127.0.0.1:8765/api/mood-suggest?hour=19"
+curl "http://127.0.0.1:8765/api/health"
+curl "http://127.0.0.1:8765/api/palettes?cvd=deuteranopia"
+curl "http://127.0.0.1:8765/api/sky-catalog"
+curl "http://127.0.0.1:8765/api/identicon?seed=copper%20bloom%20relay&mood=magma"
+curl "http://127.0.0.1:8765/api/audio-map?seed=copper%20bloom%20relay&mood=ion"
+curl -X POST "http://127.0.0.1:8765/api/validate" -H "Content-Type: application/json" -d @field.json
+curl "http://127.0.0.1:8765/api/gallery/export" -o gallery.json
+curl -X DELETE "http://127.0.0.1:8765/api/gallery/ABC123"
 ```
 
 ## Test
@@ -133,6 +151,18 @@ python3 -m unittest discover -s tests -v
 ## What Makes It Fun
 
 - Deterministic procedural maps from any seed phrase
+- **Celestial sphere** — orthographic 3D projection with drag-to-rotate yaw/pitch
+- **Graph clusters** — greedy modularity communities with named legend colors
+- **Spectral class & magnitude** — each glyph gets an OBAFGKM class and mass/r magnitude
+- **Procedural score** — Web Audio oscillators from a seed-hashed audio map (coexists with Mic)
+- **Video export** — MediaRecorder WebM capture at 3s or 8s
+- **Command palette** — filterable studio commands via `K` or `⌘/Ctrl+K`
+- **PWA** — installable, with a service worker caching static assets
+- **Colorblind palettes** — deuteranopia, protanopia, and tritanopia transforms
+- **Physics layouts** — drift (default geometry), gravity wells, flocking, or lattice
+- **Identicon** — 5×5 seed mark in the HUD
+- **Sky overlay** — faint IAU asterism polylines
+- **JSON import/export** — download a field or validate-and-render a file
 - **Seed evolution** — mutate seeds over generations ranked by fitness; pick from a 5-node family tree
 - **Star catalog** — top 12 nodes get procedural star names; click to highlight on canvas
 - **Poster export** — 2× and 4× PNG for print-ready posters
@@ -141,7 +171,7 @@ python3 -m unittest discover -s tests -v
 - **Time-of-day mood** — dawn/day/dusk/night auto-suggests ember/aurora/dusk/nebula
 - **Constellation lore** — auto-generated stories in the HUD
 - **Constellation search** — find gallery saves and presets by seed, checksum, or share code
-- Eight moods with palette previews: aurora, ember, tide, orchid, nebula, dusk, frost, signal
+- Twelve moods with palette previews: aurora, ember, tide, orchid, nebula, dusk, frost, signal, magma, ion, umbra, solar
 - Mirror symmetry modes and layered orbital rings
 - Animated canvas rendering with reactive pointer gravity
 - **Gyroscope tilt** — mobile device orientation tilts the field perspective
@@ -149,9 +179,9 @@ python3 -m unittest discover -s tests -v
 - **Compare mode** — split-screen two constellations side by side
 - **Phase scrubber** — pause and scrub animation 0–360°
 - **Particle trails** — faint glyph trail rendering
-- Gallery of saved constellations with 6-char share codes
+- Gallery of 24 saved constellations with 6-char share codes
 - Glyph inspector, seed history, presets, and shareable URLs
-- SVG + PNG export, fullscreen mode, and keyboard shortcuts
+- SVG + PNG + JSON + video export, fullscreen mode, and keyboard shortcuts
 - No package install required
 
 ## Keyboard Shortcuts
@@ -162,6 +192,10 @@ python3 -m unittest discover -s tests -v
 | `R` | Regenerate field |
 | `S` | Save to gallery |
 | `F` | Toggle fullscreen |
+| `K` or `⌘/Ctrl+K` | Command palette |
+| `3` | Toggle celestial sphere |
+| `M` | Toggle procedural score |
+| `V` | Record 3s video (`Shift+V` for 8s) |
 
 ## Project Structure
 
@@ -178,6 +212,9 @@ aether-atlas-studio/
     index.html
     styles.css
     app.js
+    manifest.json
+    sw.js
+    icon.svg
   tests/
     test_field.py
     test_server.py

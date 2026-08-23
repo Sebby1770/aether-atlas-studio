@@ -11,7 +11,16 @@ from aether_atlas import (
     search_constellations,
     suggest_mood_for_hour,
 )
-from aether_atlas.field import PALETTES, _blend_hex, mutate_seed
+from aether_atlas.field import (
+    PALETTES,
+    _blend_hex,
+    audio_map,
+    identicon_svg,
+    mutate_seed,
+    palettes_for_cvd,
+    sky_catalog,
+    validate_field,
+)
 
 
 class FieldGenerationTests(unittest.TestCase):
@@ -174,6 +183,100 @@ class FieldGenerationTests(unittest.TestCase):
         self.assertTrue(any(item["source"] == "gallery" for item in by_seed))
         self.assertTrue(any(item["source"] == "preset" for item in by_seed))
         self.assertEqual(by_checksum[0]["checksum"], "abc123def4")
+
+    def test_v5_moods_are_available(self):
+        for mood in ("magma", "ion", "umbra", "solar"):
+            with self.subTest(mood=mood):
+                field = build_field("palette check", mood=mood)
+                self.assertEqual(field["mood"], mood)
+                self.assertEqual(field["palette"]["name"], PALETTES[mood]["name"])
+                self.assertTrue(PALETTES[mood]["primary"].startswith("#"))
+
+    def test_clusters_are_deterministic_and_cover_all_nodes(self):
+        first = build_field("cluster seed", mood="aurora", density=96)
+        second = build_field("cluster seed", mood="aurora", density=96)
+
+        self.assertEqual(first["clusters"], second["clusters"])
+        self.assertTrue(first["clusters"])
+        node_ids = {node["id"] for node in first["nodes"]}
+        covered = set()
+        for cluster in first["clusters"]:
+            self.assertIn("id", cluster)
+            self.assertIn("name", cluster)
+            self.assertIn("node_ids", cluster)
+            self.assertIn("color", cluster)
+            covered.update(cluster["node_ids"])
+        self.assertEqual(node_ids, covered)
+        self.assertTrue(all("cluster" in node for node in first["nodes"]))
+
+    def test_spectral_and_magnitude_are_present(self):
+        field = build_field("spectral seed", mood="ember", density=80)
+        classes = {node["spectral"] for node in field["nodes"]}
+        self.assertTrue(classes.issubset({"O", "B", "A", "F", "G", "K", "M"}))
+        self.assertTrue(all("magnitude" in node for node in field["nodes"]))
+        node = field["nodes"][0]
+        self.assertEqual(node["magnitude"], round(node["mass"] / max(node["r"], 0.01), 4))
+        again = build_field("spectral seed", mood="ember", density=80)
+        self.assertEqual(
+            [item["spectral"] for item in field["nodes"]],
+            [item["spectral"] for item in again["nodes"]],
+        )
+
+    def test_physics_drift_matches_default_geometry(self):
+        default = build_field("physics check", mood="aurora", density=96)
+        drift = build_field("physics check", mood="aurora", density=96, physics="drift")
+        geometry = lambda nodes: [(node["x"], node["y"], node["r"], node["phase"], node["drift"], node["mass"]) for node in nodes]
+        self.assertEqual(default["checksum"], drift["checksum"])
+        self.assertEqual(geometry(default["nodes"]), geometry(drift["nodes"]))
+        self.assertEqual(default["links"], drift["links"])
+        self.assertEqual(default["rings"], drift["rings"])
+
+    def test_physics_wells_moves_nodes(self):
+        drift = build_field("well seed", mood="tide", density=72, physics="drift")
+        wells = build_field("well seed", mood="tide", density=72, physics="wells")
+        self.assertNotEqual(
+            [(node["x"], node["y"]) for node in drift["nodes"]],
+            [(node["x"], node["y"]) for node in wells["nodes"]],
+        )
+        self.assertEqual(wells["physics"], "wells")
+
+    def test_identicon_svg_contains_svg(self):
+        svg = identicon_svg("identicon seed", "nebula")
+        self.assertIn("<svg", svg)
+        self.assertEqual(svg, identicon_svg("identicon seed", "nebula"))
+
+    def test_audio_map_has_bpm_and_root_hz(self):
+        field = build_field("audio seed", mood="frost")
+        mapped = audio_map(field)
+        self.assertIn("bpm", mapped)
+        self.assertIn("root_hz", mapped)
+        self.assertIn("intervals", mapped)
+        self.assertIn("lfo_hz", mapped)
+        self.assertIn("scale", mapped)
+        self.assertEqual(mapped, audio_map(field))
+        self.assertEqual(field["audio"]["bpm"], mapped["bpm"])
+
+    def test_palettes_cvd_transforms_colors(self):
+        none = palettes_for_cvd("none")
+        deut = palettes_for_cvd("deuteranopia")
+        self.assertEqual(none["aurora"]["primary"], PALETTES["aurora"]["primary"])
+        self.assertNotEqual(deut["aurora"]["primary"], PALETTES["aurora"]["primary"])
+        self.assertEqual(deut, palettes_for_cvd("deuteranopia"))
+
+    def test_validate_field_payload(self):
+        field = build_field("validate seed")
+        ok = validate_field(field)
+        self.assertTrue(ok["valid"])
+        self.assertEqual(ok["checksum"], field["checksum"])
+        missing = validate_field({"seed": "nope"})
+        self.assertFalse(missing["valid"])
+        self.assertIn("nodes", missing["missing"])
+
+    def test_sky_catalog_has_eight_asterisms(self):
+        catalog = sky_catalog()
+        self.assertEqual(len(catalog), 8)
+        self.assertTrue(all("points" in item and len(item["points"]) >= 2 for item in catalog))
+        self.assertEqual(catalog, sky_catalog())
 
 
 if __name__ == "__main__":

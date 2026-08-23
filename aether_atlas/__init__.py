@@ -11,6 +11,36 @@ def build_field(*args: Any, **kwargs: Any) -> dict[str, Any]:
     return _build_field(*args, **kwargs)
 
 
+def identicon_svg(*args: Any, **kwargs: Any) -> str:
+    from .field import identicon_svg as _identicon_svg
+
+    return _identicon_svg(*args, **kwargs)
+
+
+def audio_map(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    from .field import audio_map as _audio_map
+
+    return _audio_map(*args, **kwargs)
+
+
+def palettes_for_cvd(*args: Any, **kwargs: Any) -> dict[str, dict[str, str]]:
+    from .field import palettes_for_cvd as _palettes_for_cvd
+
+    return _palettes_for_cvd(*args, **kwargs)
+
+
+def sky_catalog(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
+    from .field import sky_catalog as _sky_catalog
+
+    return _sky_catalog(*args, **kwargs)
+
+
+def validate_field(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    from .field import validate_field as _validate_field
+
+    return _validate_field(*args, **kwargs)
+
+
 def list_presets() -> list[dict[str, Any]]:
     from .field import list_presets as _list_presets
 
@@ -60,13 +90,18 @@ def generate_share_code(*args: Any, **kwargs: Any) -> str:
 
 
 __all__ = [
+    "audio_map",
     "batch_fields",
     "build_field",
     "evolve_seed",
     "generate_share_code",
+    "identicon_svg",
     "list_presets",
     "lookup_lore",
+    "palettes_for_cvd",
     "remix_fields",
     "search_constellations",
+    "sky_catalog",
     "suggest_mood_for_hour",
+    "validate_field",
 ]
