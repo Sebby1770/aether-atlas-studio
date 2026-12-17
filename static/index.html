@@ -1,274 +1,326 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#080b0f" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <title>Aether Atlas Studio</title>
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/styles.css" />
-  </head>
-  <body>
-    <div class="canvas-stage" id="canvas-stage">
-      <canvas id="atlas" aria-label="Animated procedural constellation map"></canvas>
-      <canvas id="atlas-compare" aria-label="Compare constellation map" hidden></canvas>
-      <div class="film-grain" aria-hidden="true"></div>
-    </div>
-
-    <div class="hud" aria-label="Constellation HUD">
-      <div class="hud-top">
-        <div class="hud-brand">
-          <span class="brand-mark" id="identicon" aria-hidden="true"></span>
-          <div>
-            <p>Aether Atlas</p>
-            <h1 id="field-title">Signal Studio</h1>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0e1017" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Aether Atlas Studio</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/icon.svg" alt="" width="39" height="39">Aether Atlas <small>Studio</small></div>
+    <nav aria-label="Studio actions">
+      <button type="button" id="play-sky" data-icon="audio" title="Play sky (P)" disabled><span>Play sky</span></button>
+      <span class="divider"></span>
+      <button type="button" id="undo" class="icon" data-icon="undo" title="Undo field change (⌘/Ctrl+Z)" disabled></button>
+      <button type="button" id="redo" class="icon" data-icon="redo" title="Redo field change (⌘/Ctrl+Shift+Z)" disabled></button>
+      <button type="button" id="command-palette-btn" title="Commands (K)"><kbd>⌘ K</kbd></button>
+      <span class="divider"></span>
+      <button type="button" id="share-url" data-icon="link" title="Copy field URL"><span>Share</span></button>
+      <button type="button" id="save-gallery" class="outline" data-icon="bookmark" title="Save to gallery (S)"><span>Save</span></button>
+      <button type="button" id="export" class="primary" data-icon="download" aria-haspopup="dialog" title="Export field">Export</button>
+    </nav>
+  </header>
+  <main>
+    <section class="stage" id="canvas-stage" aria-label="Constellation map">
+      <canvas id="atlas" aria-label="Animated constellation. Select any named star in the Stars tab for details."></canvas>
+      <canvas id="atlas-compare" aria-label="Comparison map" hidden></canvas>
+      <div class="caption">
+        <p class="eyebrow"><span class="ornament" aria-hidden="true">✧</span> Constellation <span id="map-code"></span></p>
+        <h1 id="field-title">Aether Atlas</h1>
+        <p class="metrics"><span><b id="glyph-count">0</b> stars</span><span><b id="arc-count">0</b> links</span><span><b id="ring-count">0</b> orbits</span></p>
+      </div>
+      <div class="status"><i id="status-dot"></i><span id="status" role="status">Generating</span></div>
+      <div class="compare-caption" hidden></div>
+      <aside class="inspector" id="inspector" hidden aria-label="Star inspector">
+        <div class="row">
+          <h2 id="star-name">Star details</h2>
+          <button type="button" id="inspector-close" class="icon" data-icon="close" title="Close inspector"></button>
+        </div>
+        <dl id="inspector-body"></dl>
+      </aside>
+      <div id="music-monitor" hidden>
+        <button id="score-transport" class="icon primary" data-icon="play" title="Play score (P)"></button>
+        <div><span id="note-title"></span><small id="note-counter"></small></div>
+        <span id="note-pitch"></span>
+      </div>
+      <div class="toolbar">
+        <div class="toolgroup">
+          <button type="button" id="play-pause" class="icon" data-icon="pause" title="Pause (Space)"></button>
+          <label class="timeline"><span class="sr-only">Phase</span>
+            <input id="phase" type="range" min="0" max="360" value="0" step="1">
+            <span id="phase-value">0°</span>
+          </label>
+          <button type="button" id="phase-reset" class="icon" data-icon="reset" title="Reset phase"></button>
+          <span class="divider"></span>
+          <button type="button" id="score-toggle" class="icon" data-icon="audio" title="Toggle soundtrack (M)" aria-pressed="false"></button>
+        </div>
+        <div class="toolgroup">
+          <button type="button" id="layers-toggle" class="icon" data-icon="layers" title="Map layers" aria-expanded="false" aria-controls="map-layers"></button>
+          <button type="button" id="sphere-mode" class="icon" data-icon="globe" title="Celestial sphere (3)" aria-pressed="false"></button>
+          <button type="button" id="compare-mode" class="icon" data-icon="compare" title="Compare maps" aria-pressed="false"></button>
+          <span class="divider"></span>
+          <button type="button" id="fullscreen" class="icon" data-icon="expand" title="Full screen (F)"></button>
+        </div>
+        <section id="map-layers" hidden aria-label="Map layers">
+          <h2>Map layers</h2>
+          <label><input type="checkbox" checked data-layer="paths">Constellation</label>
+          <label><input type="checkbox" checked data-layer="labels">Star names</label>
+          <label><input type="checkbox" checked data-layer="guides">Compass</label>
+          <label><input type="checkbox" checked data-layer="links">Minor links</label>
+          <label><input type="checkbox" checked data-layer="orbits">Orbits</label>
+          <label><input type="checkbox" checked data-layer="nebula">Nebula</label>
+        </section>
+      </div>
+    </section>
+    <aside class="studio" aria-label="Studio controls">
+      <div class="tabs" role="tablist" aria-label="Studio sections">
+        <button id="compose-tab" role="tab" aria-selected="true" aria-controls="compose" data-icon="sliders">Map</button>
+        <button id="score-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="score" data-icon="music">Score</button>
+        <button id="stars-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="stars" data-icon="stars">Stars</button>
+        <button id="library-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="library" data-icon="book">Library</button>
+      </div>
+      <div class="panels">
+        <section id="compare-panel" hidden aria-label="Compare constellation controls">
+          <div class="row"><h2>Comparison map</h2>
+            <button type="button" id="compare-close" class="icon" data-icon="close" title="Exit compare mode"></button>
           </div>
-        </div>
-        <div class="hud-status">
-          <span id="status-dot" class="status-dot"></span>
-          <span id="status">Calibrating</span>
-        </div>
+          <form id="compare-form" class="stack">
+            <label>Second seed<input id="compare-seed" value="copper bloom relay" autocomplete="off" maxlength="80"></label>
+            <label>Palette<select id="compare-mood"></select></label>
+            <label><span>Stars <strong id="compare-density-value">132</strong></span>
+              <input id="compare-density" type="range" min="48" max="220" value="132">
+            </label>
+            <label><span>Turbulence <strong id="compare-turbulence-value">72%</strong></span>
+              <input id="compare-turbulence" type="range" min="5" max="100" value="72">
+            </label>
+            <button type="submit" class="outline">Update comparison</button>
+          </form>
+        </section>
+        <section id="compose" role="tabpanel" aria-labelledby="compose-tab">
+          <form id="field-form">
+            <section class="stack compact">
+              <div class="row">
+                <label for="seed" class="eyebrow">Seed phrase</label>
+                <select id="preset-select" aria-label="Load a preset"><option value="">Presets…</option></select>
+              </div>
+              <div class="seed-control">
+                <input id="seed" name="seed" value="Midnight Relay" autocomplete="off" maxlength="80" required>
+                <button type="button" id="shuffle" class="icon" data-icon="shuffle" title="Shuffle seed"></button>
+              </div>
+              <button class="primary" type="submit" data-icon="spark" title="Generate (Enter)">Generate map</button>
+            </section>
+
+            <section class="stack">
+              <div class="row"><h2>Palette</h2><span id="palette-name"></span></div>
+              <div id="mood-picker" role="radiogroup" aria-label="Palette"></div>
+              <select id="mood" name="mood" hidden aria-label="Primary palette"></select>
+            </section>
+
+            <section class="stack">
+              <h2>Star field</h2>
+              <label><span>Density <strong id="density-value">118</strong></span>
+                <input id="density" type="range" min="48" max="220" value="118">
+              </label>
+              <label><span>Turbulence <strong id="turbulence-value">72%</strong></span>
+                <input id="turbulence" type="range" min="5" max="100" value="72">
+              </label>
+              <label><span>Gravity <strong id="gravity-value">54%</strong></span>
+                <input id="gravity" type="range" min="0" max="100" value="54">
+              </label>
+              <label><span>Orbit layers <strong id="layers-value">2</strong></span>
+                <input id="layers" type="range" min="0" max="6" value="2">
+              </label>
+              <div class="columns">
+                <label>Physics<select id="physics">
+                  <option value="drift">Drift</option><option value="wells">Wells</option>
+                  <option value="flock">Flock</option><option value="lattice">Lattice</option>
+                </select></label>
+                <label>Symmetry<select id="symmetry">
+                  <option value="0">None</option><option value="1">Vertical</option>
+                  <option value="2">Horizontal</option><option value="3">Quad</option>
+                </select></label>
+              </div>
+            </section>
+
+            <details>
+              <summary>Remix &amp; blend</summary>
+              <div class="stack">
+                <label>Second palette<select id="mood-b"></select></label>
+                <label><span>Palette blend <strong id="blend-value">0%</strong></span>
+                  <input id="blend" type="range" min="0" max="100" value="0">
+                </label>
+                <label>Second seed<input id="remix-with" placeholder="Enter a phrase" autocomplete="off" maxlength="80"></label>
+                <label><span>Seed mix <strong id="mix-value">0%</strong></span>
+                  <input id="mix" type="range" min="0" max="100" value="0">
+                </label>
+              </div>
+            </details>
+            <details>
+              <summary>Motion &amp; effects</summary>
+              <div class="stack">
+                <label><span>Speed <strong id="speed-value">1.0×</strong></span>
+                  <input id="speed" type="range" min="10" max="300" value="100">
+                </label>
+                <div class="columns">
+                  <button type="button" id="audio-react" aria-pressed="false" title="Microphone reactivity">Microphone</button>
+                  <button type="button" id="trails" aria-pressed="false">Star trails</button>
+                  <button type="button" id="sky-overlay" aria-pressed="false" title="Asterisms">Sky overlay</button>
+                  <button type="button" id="gyro-tilt" aria-pressed="false">Gyro tilt</button>
+                </div>
+                <label>Color vision<select id="cvd">
+                  <option value="none">None</option><option value="deuteranopia">Deuteranopia</option>
+                  <option value="protanopia">Protanopia</option><option value="tritanopia">Tritanopia</option>
+                </select></label>
+                <button type="button" id="mood-suggest" class="outline">Match palette to local time</button>
+              </div>
+            </details>
+            <details>
+              <summary>Seed evolution</summary>
+              <div class="stack">
+                <p>Generate five variations and load the one with the highest fitness score.</p>
+                <button type="button" id="evolve-seed" class="outline">Evolve seed</button>
+                <div id="evolution-tree"></div>
+              </div>
+            </details>
+          </form>
+        </section>
+        <section id="score" role="tabpanel" aria-labelledby="score-tab" hidden>
+          <section class="stack">
+            <div class="row"><h2>Star sequence</h2><span id="score-length"></span></div>
+            <div id="roll-wrap">
+              <div id="note-roll" role="group" aria-label="Score timeline"></div>
+              <span id="note-head"></span>
+            </div>
+            <div class="score-actions">
+              <button type="button" id="score-play" class="primary" data-icon="play">Play loop</button>
+              <button type="button" id="score-back" class="icon outline" data-icon="undo" title="Undo score change"></button>
+              <button type="button" id="score-forward" class="icon outline" data-icon="redo" title="Redo score change"></button>
+            </div>
+            <p>Tap stars to add notes. Higher stars play higher pitches. Select a beat above to move or remove it.</p>
+            <div class="row" id="selected-beat">
+              <span id="beat-label"></span>
+              <button id="step-left" class="icon" data-icon="left" title="Move selected note earlier"></button>
+              <button id="step-right" class="icon" data-icon="right" title="Move selected note later"></button>
+              <button id="step-delete" class="icon" data-icon="trash" title="Remove selected note"></button>
+            </div>
+            <div class="score-actions">
+              <select id="star-choice" aria-label="Star to add"></select>
+              <button id="step-add" class="outline" title="Add selected star">+ Add</button>
+            </div>
+            <div class="row">
+              <select id="score-pattern" aria-label="Generate a pattern">
+                <option value="">Patterns…</option>
+                <option value="orbit">Orbit</option>
+                <option value="weave">Weave</option>
+                <option value="mass">Brightness</option>
+              </select>
+              <button id="score-reverse">Reverse</button>
+              <button id="score-clear">Clear</button>
+            </div>
+          </section>
+          <section class="stack">
+            <h2>Sound</h2>
+            <label><span>Tempo <strong id="score-bpm"></strong></span>
+              <input type="range" id="score-tempo" min="48" max="180" value="100">
+            </label>
+            <div class="columns">
+              <label>Key<select id="score-key"></select></label>
+              <label>Scale<select id="score-scale">
+                <option value="pentatonic">Pentatonic</option>
+                <option value="dorian">Dorian</option>
+                <option value="lydian">Lydian</option>
+                <option value="minor">Minor</option>
+                <option value="major">Major</option>
+                <option value="whole">Whole tone</option>
+              </select></label>
+            </div>
+            <div class="voices" role="group" aria-label="Instrument">
+              <button data-voice="glass">Glass</button><button data-voice="harp">Harp</button><button data-voice="halo">Halo</button>
+            </div>
+          </section>
+          <section class="stack">
+            <div class="row"><h2>Export score</h2><span id="score-duration"></span></div>
+            <div class="columns">
+              <button class="outline" id="score-wav" data-icon="download">WAV</button>
+              <button class="outline" id="score-midi" data-icon="download">MIDI</button>
+            </div>
+            <button id="score-share" class="outline" data-icon="link">Copy score URL</button>
+            <p>Save keeps the latest score for this map in your Library.</p>
+          </section>
+        </section>
+        <section id="stars" role="tabpanel" aria-labelledby="stars-tab" hidden>
+          <section class="stack">
+            <div class="row"><h2>Star catalogue</h2><span id="star-count"></span></div>
+            <p>Select a star to locate it on the map.</p>
+            <div id="star-list"></div>
+          </section>
+          <details><summary>Clusters</summary><div id="cluster-legend"></div></details>
+          <details>
+            <summary>Field notes</summary>
+            <div class="stack">
+              <p id="lore"></p><div id="notes"></div>
+              <div class="row"><span>Stability <b id="stability"></b></span><span id="identicon"></span></div>
+              <p id="checksum"></p>
+            </div>
+          </details>
+        </section>
+        <section id="library" role="tabpanel" aria-labelledby="library-tab" hidden>
+          <section class="stack">
+            <div class="row"><h2>Gallery</h2>
+              <button type="button" id="gallery-refresh" class="icon" data-icon="reset" title="Refresh gallery"></button>
+            </div>
+            <input id="constellation-search" type="search" placeholder="Search saves and presets" aria-label="Search by title, seed, checksum, or code" autocomplete="off">
+            <div id="search-results" hidden></div>
+            <div id="gallery-list"></div>
+            <div class="columns">
+              <button type="button" id="import-json" class="outline">Import JSON</button>
+              <a href="/api/gallery/export" class="outline" download>Export gallery</a>
+            </div>
+          </section>
+          <section class="stack"><h2>Recent seeds</h2><div id="seed-history"></div></section>
+        </section>
       </div>
+    </aside>
+  </main>
 
-      <dl class="hud-metrics">
-        <div>
-          <dt>Glyphs</dt>
-          <dd id="glyph-count">0</dd>
-        </div>
-        <div>
-          <dt>Arcs</dt>
-          <dd id="arc-count">0</dd>
-        </div>
-        <div>
-          <dt>Stability</dt>
-          <dd id="stability">0</dd>
-        </div>
-        <div>
-          <dt>Rings</dt>
-          <dd id="ring-count">0</dd>
-        </div>
-      </dl>
-
-      <div class="hud-notes" id="notes"></div>
-      <p class="hud-lore" id="lore"></p>
-      <p class="checksum" id="checksum"></p>
+  <input id="json-file" type="file" accept="application/json,.json" hidden>
+  <dialog id="export-panel" aria-labelledby="export-label">
+    <div class="row"><h2 id="export-label">Export map</h2>
+      <button class="icon" title="Close export" data-icon="close" data-close></button>
     </div>
-
-    <aside class="star-panel" aria-label="Star catalog">
-      <div class="panel-head">
-        <h2>Stars</h2>
-        <span class="panel-badge" id="star-count">0</span>
+    <p id="export-size"></p>
+    <div class="stack">
+      <div class="columns" id="sound-exports" hidden>
+        <button id="export-wav" data-icon="download">WAV loop</button>
+        <button id="export-midi" data-icon="download">MIDI score</button>
       </div>
-      <div class="cluster-legend" id="cluster-legend" aria-label="Cluster legend"></div>
-      <div class="star-list" id="star-list"></div>
-    </aside>
-
-    <aside class="gallery-panel" aria-label="Saved constellations gallery">
-      <div class="panel-head">
-        <h2>Gallery</h2>
-        <button type="button" id="gallery-refresh" class="icon-btn" title="Refresh gallery">↻</button>
+      <button id="save-png" class="primary" data-icon="download">Download PNG</button>
+      <div class="columns">
+        <button id="save-poster-2x">2× poster</button><button id="save-poster-4x">4× poster</button>
+        <button id="save-svg">Vector SVG</button><button id="export-json">Field JSON</button>
+        <button id="record-3s">3s video</button><button id="record-8s">8s video</button>
       </div>
-      <label class="search-field">
-        <span>Search</span>
-        <input id="constellation-search" type="search" placeholder="seed, checksum, or code" autocomplete="off" />
-      </label>
-      <div class="search-results" id="search-results" hidden></div>
-      <div class="gallery-list" id="gallery-list"></div>
-    </aside>
-
-    <aside class="compare-panel" id="compare-panel" hidden aria-label="Compare constellation controls">
-      <div class="panel-head">
-        <h2>Compare B</h2>
-        <button type="button" id="compare-close" class="icon-btn" title="Exit compare mode">×</button>
+      <div class="columns">
+        <button id="share-code">Copy gallery code</button>
+        <button id="export-share">Copy map URL</button>
       </div>
-      <form id="compare-form" class="compare-form">
-        <label>
-          <span>Seed B</span>
-          <input id="compare-seed" name="seed" value="copper bloom relay" autocomplete="off" maxlength="80" />
-        </label>
-        <label>
-          <span>Mood B</span>
-          <select id="compare-mood" name="mood"></select>
-        </label>
-        <label>
-          <span>Glyphs <strong id="compare-density-value">132</strong></span>
-          <input id="compare-density" name="density" type="range" min="48" max="220" value="132" />
-        </label>
-        <label>
-          <span>Turbulence <strong id="compare-turbulence-value">72%</strong></span>
-          <input id="compare-turbulence" name="turbulence" type="range" min="5" max="100" value="72" />
-        </label>
-        <button type="submit" class="primary">Refresh B</button>
-      </form>
-    </aside>
-
-    <aside class="inspector" id="inspector" hidden aria-label="Glyph inspector">
-      <div class="panel-head">
-        <h2>Inspector</h2>
-        <button type="button" id="inspector-close" class="icon-btn" title="Close inspector">×</button>
-      </div>
-      <dl class="inspector-grid" id="inspector-body"></dl>
-    </aside>
-
-    <footer class="dock" aria-label="Aether Atlas controls">
-      <form class="dock-form" id="field-form">
-        <div class="dock-row dock-row-primary">
-          <label class="seed-field">
-            <span>Seed</span>
-            <input id="seed" name="seed" value="Sebby's midnight relay" autocomplete="off" maxlength="80" />
-          </label>
-          <div class="dock-actions">
-            <button class="primary" type="submit" title="Generate (Enter)">Generate</button>
-            <button type="button" id="shuffle" title="Shuffle seed">Shuffle</button>
-            <button type="button" id="regenerate" title="Regenerate (R)">↻</button>
-          </div>
-        </div>
-
-        <div class="dock-row">
-          <div class="mood-picker" id="mood-picker" role="radiogroup" aria-label="Mood palette"></div>
-          <select id="mood" name="mood" hidden></select>
-        </div>
-
-        <div class="dock-row dock-row-blend">
-          <label class="blend-field">
-            <span>Blend mood B</span>
-            <select id="mood-b" name="mood_b"></select>
-          </label>
-          <label>
-            <span>Blend <strong id="blend-value">0%</strong></span>
-            <input id="blend" name="blend" type="range" min="0" max="100" value="0" />
-          </label>
-        </div>
-
-        <div class="dock-row dock-row-remix">
-          <label class="remix-field">
-            <span>Remix with</span>
-            <input id="remix-with" name="remix_with" placeholder="second seed phrase" autocomplete="off" maxlength="80" />
-          </label>
-          <label>
-            <span>Mix <strong id="mix-value">0%</strong></span>
-            <input id="mix" name="mix" type="range" min="0" max="100" value="0" />
-          </label>
-        </div>
-
-        <div class="seed-history" aria-label="Seed history">
-          <span class="dock-label">History</span>
-          <div class="seed-carousel" id="seed-history"></div>
-        </div>
-
-        <div class="dock-grid">
-          <label>
-            <span>Glyphs <strong id="density-value">132</strong></span>
-            <input id="density" name="density" type="range" min="48" max="220" value="132" />
-          </label>
-          <label>
-            <span>Turbulence <strong id="turbulence-value">72%</strong></span>
-            <input id="turbulence" name="turbulence" type="range" min="5" max="100" value="72" />
-          </label>
-          <label>
-            <span>Gravity <strong id="gravity-value">54%</strong></span>
-            <input id="gravity" name="gravity" type="range" min="0" max="100" value="54" />
-          </label>
-          <label>
-            <span>Layers <strong id="layers-value">2</strong></span>
-            <input id="layers" name="layers" type="range" min="0" max="6" value="2" />
-          </label>
-          <label>
-            <span>Symmetry</span>
-            <select id="symmetry" name="symmetry">
-              <option value="0">None</option>
-              <option value="1">Vertical</option>
-              <option value="2">Horizontal</option>
-              <option value="3">Quad</option>
-            </select>
-          </label>
-          <label>
-            <span>Speed <strong id="speed-value">1.0×</strong></span>
-            <input id="speed" name="speed" type="range" min="10" max="300" value="100" />
-          </label>
-          <label>
-            <span>Physics</span>
-            <select id="physics" name="physics">
-              <option value="drift">Drift</option>
-              <option value="wells">Wells</option>
-              <option value="flock">Flock</option>
-              <option value="lattice">Lattice</option>
-            </select>
-          </label>
-          <label>
-            <span>Color vision</span>
-            <select id="cvd" name="cvd">
-              <option value="none">None</option>
-              <option value="deuteranopia">Deuteranopia</option>
-              <option value="protanopia">Protanopia</option>
-              <option value="tritanopia">Tritanopia</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="dock-row dock-row-timeline">
-          <label class="timeline-field">
-            <span>Phase <strong id="phase-value">0°</strong></span>
-            <input id="phase" name="phase" type="range" min="0" max="360" value="0" step="1" />
-          </label>
-          <button type="button" id="phase-reset" class="tool-btn" title="Reset phase to 0°">0°</button>
-        </div>
-
-        <div class="evolution-panel" id="evolution-panel" aria-label="Seed evolution family tree">
-          <div class="evolution-head">
-            <span class="dock-label">Seed Evolution</span>
-            <button type="button" id="evolve-seed" class="tool-btn" title="Evolve seed over 5 generations">Evolve</button>
-          </div>
-          <div class="evolution-tree" id="evolution-tree"></div>
-        </div>
-
-        <div class="dock-row dock-row-tools">
-          <button type="button" id="play-pause" class="tool-btn" title="Play/Pause (Space)">⏸</button>
-          <button type="button" id="audio-react" class="tool-btn" title="Audio reactivity (mic)">Mic</button>
-          <button type="button" id="score-toggle" class="tool-btn" title="Procedural soundtrack (M)">Score</button>
-          <button type="button" id="trails" class="tool-btn" title="Particle trails">Trails</button>
-          <button type="button" id="sphere-mode" class="tool-btn" title="Celestial sphere (3)">Sphere</button>
-          <button type="button" id="sky-overlay" class="tool-btn" title="IAU sky overlay">Sky</button>
-          <button type="button" id="compare-mode" class="tool-btn" title="Compare mode">Compare</button>
-          <button type="button" id="gyro-tilt" class="tool-btn" title="Gyroscope tilt (mobile)">Gyro</button>
-          <button type="button" id="mood-suggest" class="tool-btn" title="Time-of-day mood">Mood</button>
-          <button type="button" id="save-png" class="tool-btn" title="Save PNG">PNG</button>
-          <button type="button" id="save-poster-2x" class="tool-btn" title="Poster export 2×">2×</button>
-          <button type="button" id="save-poster-4x" class="tool-btn" title="Poster export 4×">4×</button>
-          <button type="button" id="save-svg" class="tool-btn" title="Export SVG">SVG</button>
-          <button type="button" id="export-json" class="tool-btn" title="Export field JSON">JSON</button>
-          <button type="button" id="import-json" class="tool-btn" title="Import field JSON">Import</button>
-          <button type="button" id="record-3s" class="tool-btn" title="Record 3s video (V)">Rec 3s</button>
-          <button type="button" id="record-8s" class="tool-btn" title="Record 8s video">Rec 8s</button>
-          <button type="button" id="save-gallery" class="tool-btn" title="Save to gallery (S)">Save</button>
-          <button type="button" id="share-url" class="tool-btn" title="Copy share URL">Share</button>
-          <button type="button" id="share-code" class="tool-btn" title="Copy gallery share code">Code</button>
-          <button type="button" id="command-palette-btn" class="tool-btn" title="Command palette (K)">⌘K</button>
-          <button type="button" id="fullscreen" class="tool-btn" title="Fullscreen (F)">⛶</button>
-          <select id="preset-select" title="Load preset">
-            <option value="">Presets…</option>
-          </select>
-        </div>
-      </form>
-    </footer>
-
-    <input id="json-file" type="file" accept="application/json,.json" hidden />
-
-    <div class="command-palette" id="command-palette" hidden>
-      <div class="command-card" role="dialog" aria-modal="true" aria-labelledby="command-label">
-        <label class="command-filter">
-          <span id="command-label">Command</span>
-          <input id="command-filter" type="search" placeholder="Regenerate, sphere, score, record…" autocomplete="off" />
-        </label>
-        <ul class="command-list" id="command-list"></ul>
-      </div>
+      <p>Find a saved map by its code in this server’s Library.</p>
     </div>
-
-    <p class="toast" id="toast" role="status" aria-live="polite"></p>
-
-    <script src="/app.js"></script>
-  </body>
+  </dialog>
+  <dialog id="command-palette" aria-labelledby="command-label">
+    <div class="row"><h2 id="command-label">Studio commands</h2><button class="icon" title="Close commands" data-icon="close" data-close></button></div>
+    <input id="command-filter" type="search" placeholder="Sphere, score, record…" aria-label="Filter commands">
+    <ul id="command-list"></ul>
+  </dialog>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <script src="/chart.js"></script>
+  <script src="/music.js"></script>
+  <script src="/sequencer.js"></script>
+  <script src="/app.js"></script>
+</body>
 </html>

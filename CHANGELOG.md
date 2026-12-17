@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Added **Play sky**, an editable 24-beat star sequencer with a synchronized chart, piano roll and audio clock. Each field starts with a deterministic 12-star orbit.
+- Added local stereo synthesis in a web worker, MIDI and WAV downloads, score URLs, score-aware gallery and JSON round trips, and WebM recording with the playing score.
+
+- Added a responsive chart studio with a seeded nebula, graduated compass, named-star paths, adjustable layers, star selection and field undo/redo.
+- Added exact field recipes and path previews to gallery metadata. New URLs restore the selected map layers and sphere rotation.
+- Made time-based palette suggestions opt-in. The initial map uses the Midnight Relay seed, Umbra palette and density 118.
+- Accelerated link discovery and community detection using spatial cells and a priority queue. Remix generation skips redundant clustering.
+- Fixed gallery restores for mirrored fields, remixes, blends and zero gravity. Ring and palette variations now receive distinct codes.
+- Made gallery writes atomic, validated imported drawing data, bounded JSON bodies at 2 MiB and coalesced animation updates into one loop.
+- Improved keyboard navigation, reduced-motion startup, paused redraws and high-resolution poster scaling.
+
 ## 5.0.0 — 2026-08-23
 
 ### Added

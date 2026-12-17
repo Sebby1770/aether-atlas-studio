@@ -10,3 +10,6 @@ build/
 coverage.xml
 .coverage
 data/gallery.json
+
+.playwright-cli/
+output/playwright/

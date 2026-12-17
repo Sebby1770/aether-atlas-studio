@@ -1,6 +1,8 @@
 # Aether Atlas Studio
 
-Aether Atlas Studio is a Python-powered generative art lab. Type a seed phrase, tune the field, and it renders a living constellation map with deterministic geometry, animated orbital rings, signal arcs, and exportable snapshots.
+Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
+
+![Violet Current, a gold and indigo star chart generated from Midnight Relay, with the Compose controls open](docs/studio.jpg)
 
 The project uses only the Python standard library on the backend and plain HTML/CSS/JavaScript on the frontend.
 
@@ -15,6 +17,34 @@ Open the URL printed in the terminal. The default is:
 ```text
 http://127.0.0.1:8765
 ```
+
+### Play the stars
+
+Choose **Play sky** or press **P**. A point of light follows a twelve-note orbit, time-locked to the audio loop. The piano roll and outer compass show the same beat. Open **Score** to edit quietly before starting playback.
+
+![The Score tab traces an editable star sequence across the chart with a synchronized piano roll](docs/score.jpg)
+
+- **Compose a loop.** Choose **Clear** and tap stars in the order you want to hear them. The star list and **+ Add** offer a keyboard alternative. A loop holds up to 24 beats. Repeating a star repeats its pitch.
+- **Explore the mapping.** Vertical position sets pitch over two octaves. Horizontal position places the sound in stereo. Radius controls attack strength and mass controls decay. Try **Weave** to alternate between opposite sides of the chart.
+- **Edit the phrasing.** Select a beat to move or remove it. Use the arrow keys on the piano roll, then Backspace to delete. Undo and redo retain up to 50 score edits. Choose a key, one of six scales, a tempo from 48 to 180 BPM, and a Glass, Harp or Halo sound.
+- **Share the performance.** Copy the score URL while the editor is open. Recipients choose when to start playback. Save keeps the latest score for each map. Export separate JSON files or URLs to keep several arrangements of the same sky.
+- **Take it into a music app.** WAV exports a single seamless stereo loop at 32 kHz, 16-bit PCM. MIDI exports note timing, tempo, velocity, stereo pan and an instrument program. The receiving synthesizer supplies the sound. With a score playing, supported WebM recordings also include its audio.
+
+Try [Violet Current at 90 BPM](http://127.0.0.1:8765/?seed=Midnight+Relay&mood=umbra&density=118&score=90.52.major.glass.93.117.70.52.31.73.34.8.58.24.82.69) on the default server. Press **Play loop** for an eight-second circuit in E major.
+
+### Make a chart
+
+1. **Map** opens on *Violet Current*. Enter a phrase and choose **Generate map**, or shuffle for a different seed. Use the arrow keys to browse palettes. Adjust the sliders or open **Remix & blend** for a second palette and seed.
+2. **Stars** lists the twelve brightest stars. Select one to inspect its position, spectral class and cluster. In sphere mode the atlas rotates to center that star. The compass and star positions describe a fictional sky.
+3. Use **Map layers** at the bottom right to hide the constellation, star names, compass, minor links, orbits or nebula. Scrub the phase to pause at a frame. A reduced-motion preference starts the map paused.
+4. **Save** keeps the generation settings on the server. Look up a title, phrase, checksum or six-character code in **Library**. Undo and redo keep up to 30 field changes in memory until the page reloads.
+
+### Keep or share your work
+
+- **Share** copies the map URL with the seed, field settings, layer visibility, sphere orientation and color vision setting. A localhost link only works on a computer running the studio at that address. URLs include your seed text.
+- **Export** offers the canvas PNG, 2× and 4× PNG posters, simplified vector SVG, field JSON and WebM videos in supported browsers. SVG includes the projected stars and visible connections, with optional labels. Choose PNG for the nebula and compass.
+- **Library → Import JSON** opens an individual field export up to 2 MiB, including exports from the earlier studio. Use JSON to exchange custom geometry or independent two-payload remixes. Gallery exports contain metadata for the 24 most recent maps.
+- Gallery data lives in `data/gallery.json` and is shared by everyone using that server. Older saves lack some parameters, so the studio infers their settings when possible. Local seed history stays in browser storage.
 
 ### Docker
 
@@ -49,12 +79,20 @@ python3 -m aether_atlas.field "ion lattice" --mood ion --physics lattice --json-
 | `/api/gallery/{code}` | DELETE | Remove one gallery save |
 | `/api/gallery/save` | POST | Save current field metadata |
 | `/api/gallery/export` | GET | Download the gallery JSON file |
-| `/api/validate` | POST | Check a field payload has nodes, links, and checksum |
+| `/api/validate` | POST | Validate atlas structure, geometry, indices and colors |
 | `/api/identicon` | GET | Compact 5×5 identicon SVG for seed + mood |
 | `/api/audio-map` | GET | Deterministic soundtrack map (bpm, root_hz, intervals) |
 | `/api/palettes` | GET | Palettes, optionally CVD-transformed (`cvd` = none, deuteranopia, protanopia, tritanopia) |
 | `/api/sky-catalog` | GET | Eight IAU-inspired asterism polylines in 0–1 space |
 | `/api/health` | GET | `{ok, version: "5.0", uptime_s}` |
+
+### Field responses
+
+The generator builds a minimum spanning tree over the named stars. Longer edges can pass through additional, unnamed stars. Each entry of `paths` is an ordered list of node IDs. The finer `links` network is separate and determines cluster membership.
+
+`/api/field` returns an unrounded `recipe` object. Submit it directly to the same endpoint to regenerate a map, including the original density before mirroring. `/api/remix` instead returns the two input payloads and ratio under `remix`. The `generated_at` timestamp changes with every request.
+
+The `score` object stores the ordered node IDs in `route`, the MIDI root note in `key` (48–59), `bpm`, `scale` and `voice`. The browser encodes a shared sequence as `bpm.key.scale.voice.id.id…` in the URL. Only the browser interprets that URL parameter. The generator returns the default orbit for each field. Imported JSON and gallery entries can carry an edited score.
 
 ### Field query parameters
 
@@ -148,6 +186,12 @@ curl -X DELETE "http://127.0.0.1:8765/api/gallery/ABC123"
 python3 -m unittest discover -s tests -v
 ```
 
+To check the sequencer, audio synthesis and file encoders, run the optional JavaScript tests with Node.js 20 or newer.
+
+```bash
+node --test tests/test_score.cjs
+```
+
 ## What Makes It Fun
 
 - Deterministic procedural maps from any seed phrase
@@ -168,7 +212,7 @@ python3 -m unittest discover -s tests -v
 - **Poster export** — 2× and 4× PNG for print-ready posters
 - **Seed remix** — blend two seeds with a mix slider
 - **Mood blending** — crossfade between two palette moods
-- **Time-of-day mood** — dawn/day/dusk/night auto-suggests ember/aurora/dusk/nebula
+- **Time-of-day mood** — choose a palette for the local hour in Motion & effects
 - **Constellation lore** — auto-generated stories in the HUD
 - **Constellation search** — find gallery saves and presets by seed, checksum, or share code
 - Twelve moods with palette previews: aurora, ember, tide, orchid, nebula, dusk, frost, signal, magma, ion, umbra, solar
@@ -188,7 +232,12 @@ python3 -m unittest discover -s tests -v
 
 | Key | Action |
 |-----|--------|
-| `Space` | Play / pause animation |
+| `Space` | Play or pause the map animation, or the loop in Score |
+| `P` | Open the sequencer and play or pause the score |
+| `⌘/Ctrl+Z` | Undo a map change or a score edit in Score |
+| `⌘/Ctrl+Shift+Z` | Redo a map or score edit |
+| Arrow keys | Move between tabs or palettes while focused |
+| `Escape` | Dismiss a dialog, inspector or layer menu |
 | `R` | Regenerate field |
 | `S` | Save to gallery |
 | `F` | Toggle fullscreen |
@@ -212,10 +261,16 @@ aether-atlas-studio/
     index.html
     styles.css
     app.js
+    chart.js
+    music.js
+    audio-worker.js
+    sequencer.js
     manifest.json
     sw.js
     icon.svg
   tests/
     test_field.py
     test_server.py
+    test_studio.py
+    test_score.cjs
 ```

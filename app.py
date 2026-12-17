@@ -6,6 +6,7 @@ import argparse
 import json
 import mimetypes
 import socket
+import tempfile
 import threading
 import time
 from http import HTTPStatus
@@ -41,6 +42,7 @@ RATE_WINDOW = 60.0
 SERVER_VERSION = "5.0"
 _STARTED = time.monotonic()
 
+_gallery_lock = threading.RLock()
 _rate_lock = threading.Lock()
 _rate_buckets: dict[str, list[float]] = {}
 
@@ -64,29 +66,36 @@ def _rate_limited(ip: str) -> bool:
 
 
 def _ensure_gallery_file() -> None:
-    DATA.mkdir(parents=True, exist_ok=True)
-    if not GALLERY_FILE.exists():
-        GALLERY_FILE.write_text("[]", encoding="utf-8")
+    with _gallery_lock:
+        DATA.mkdir(parents=True, exist_ok=True)
+        if not GALLERY_FILE.exists():
+            _write_gallery([])
+
+
+def _write_gallery(items: list[dict[str, Any]]) -> None:
+    # Write in the same directory so readers see either complete revision.
+    with tempfile.NamedTemporaryFile(dir=DATA, delete=False, encoding="utf-8", mode="w") as handle:
+        temp_path = Path(handle.name)
+        try:
+            json.dump(items, handle, indent=2, allow_nan=False)
+            handle.close()
+            temp_path.replace(GALLERY_FILE)
+        finally:
+            temp_path.unlink(missing_ok=True)
 
 
 def _load_gallery() -> list[dict[str, Any]]:
     _ensure_gallery_file()
-    try:
-        payload = json.loads(GALLERY_FILE.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(payload, list):
-        return []
+    payload = json.loads(GALLERY_FILE.read_text(encoding="utf-8"))
+    if not isinstance(payload, list) or not all(isinstance(item, dict) for item in payload):
+        raise ValueError("Invalid gallery file")
     return payload[:GALLERY_LIMIT]
 
 
 def _save_gallery_entry(entry: dict[str, Any]) -> dict[str, Any]:
-    _ensure_gallery_file()
-    gallery = _load_gallery()
-    gallery = [item for item in gallery if item.get("checksum") != entry.get("checksum")]
-    gallery.insert(0, entry)
-    gallery = gallery[:GALLERY_LIMIT]
-    GALLERY_FILE.write_text(json.dumps(gallery, indent=2), encoding="utf-8")
+    with _gallery_lock:
+        others = [item for item in _load_gallery() if item.get("checksum") != entry["checksum"]]
+        _write_gallery([entry, *others][:GALLERY_LIMIT])
     return entry
 
 
@@ -131,6 +140,13 @@ def _gallery_entry_from_field(field: dict[str, Any]) -> dict[str, Any]:
         "palette": field["palette"],
         "metrics": field["metrics"],
         "notes": field.get("notes", [])[:2],
+        "recipe": field.get("recipe"),
+        "score": field.get("score"),
+        "remix": field.get("remix"),
+        "preview": [
+            [[field["nodes"][i]["x"], field["nodes"][i]["y"]] for i in path]
+            for path in field.get("paths", [])
+        ],
     }
 
 
@@ -148,19 +164,14 @@ def _delete_gallery_entry(code: str) -> dict[str, Any] | None:
     normalized = (code or "").strip().upper()
     if not normalized:
         return None
-    _ensure_gallery_file()
-    gallery = _load_gallery()
-    kept: list[dict[str, Any]] = []
-    removed: dict[str, Any] | None = None
-    for item in gallery:
-        if removed is None and str(item.get("share_code", "")).upper() == normalized:
-            removed = item
-            continue
-        kept.append(item)
-    if removed is None:
-        return None
-    GALLERY_FILE.write_text(json.dumps(kept, indent=2), encoding="utf-8")
-    return removed
+    with _gallery_lock:
+        gallery = _load_gallery()
+        for i, item in enumerate(gallery):
+            if str(item.get("share_code", "")).upper() == normalized:
+                removed = gallery.pop(i)
+                _write_gallery(gallery)
+                return removed
+    return None
 
 
 class AtlasHandler(BaseHTTPRequestHandler):
@@ -212,6 +223,13 @@ class AtlasHandler(BaseHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def _route(self, send_body: bool) -> None:
+        try:
+            self._get_resource(send_body)
+        except (ValueError, TypeError, OverflowError):
+            self._send_json({"error": "bad_request", "message": "Invalid atlas data or parameters"},
+                            status=HTTPStatus.BAD_REQUEST, send_body=send_body)
+
+    def _get_resource(self, send_body: bool) -> None:
         parsed = urlparse(self.path)
         api_paths = {
             "/api/field",
@@ -301,6 +319,8 @@ class AtlasHandler(BaseHTTPRequestHandler):
 
     def _read_json_body(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0") or 0)
+        if length > 2 * 1024 * 1024:
+            raise ValueError("JSON body exceeds 2 MiB")
         if length <= 0:
             return {}
         raw = self.rfile.read(length)
@@ -380,7 +400,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
             payload = self._read_json_body()
             field = _field_from_mapping(payload)
             self._send_json(field, send_body=send_body)
-        except ValueError as exc:
+        except (ValueError, TypeError, OverflowError) as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
     def _handle_remix_post(self, send_body: bool = True) -> None:
@@ -392,7 +412,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
                 raise ValueError("Provide 'a' and 'b' seed payloads")
             field = remix_fields(payload_a, payload_b, mix=payload.get("mix", 0.5))
             self._send_json(field, send_body=send_body)
-        except ValueError as exc:
+        except (ValueError, TypeError, OverflowError) as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
     def _handle_batch_post(self, send_body: bool = True) -> None:
@@ -411,7 +431,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
             }
             fields = batch_fields([str(seed) for seed in seeds], mood=mood, **common)
             self._send_json({"fields": fields, "count": len(fields)}, send_body=send_body)
-        except ValueError as exc:
+        except (ValueError, TypeError, OverflowError) as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
     def _health_payload(self) -> dict[str, object]:
@@ -458,7 +478,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
             result = validate_field(payload)
             status = HTTPStatus.OK if result.get("valid") else HTTPStatus.BAD_REQUEST
             self._send_json(result, send_body=send_body, status=status)
-        except ValueError as exc:
+        except (ValueError, TypeError, OverflowError) as exc:
             self._send_json({"valid": False, "error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
     def _handle_gallery_save(self, send_body: bool = True) -> None:
@@ -468,11 +488,14 @@ class AtlasHandler(BaseHTTPRequestHandler):
                 field = _field_from_mapping(payload)
             elif "field" in payload and isinstance(payload["field"], dict):
                 field = payload["field"]
+                result = validate_field(field)
+                if not result["valid"] or "nodes" not in field:
+                    raise ValueError(result.get("message", "Invalid field"))
             else:
                 raise ValueError("Provide field params or a field object")
             entry = _save_gallery_entry(_gallery_entry_from_field(field))
             self._send_json({"saved": entry, "items": _load_gallery()}, send_body=send_body)
-        except ValueError as exc:
+        except (ValueError, TypeError, OverflowError) as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
     def _apply_security_headers(self) -> None:

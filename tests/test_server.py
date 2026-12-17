@@ -29,6 +29,11 @@ class ServerApiTests(unittest.TestCase):
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
 
+    def setUp(self):
+        # Each test starts with its own request budget and empty gallery.
+        app._rate_buckets.clear()
+        self.gallery_file.write_text("[]", encoding="utf-8")
+
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
@@ -109,6 +114,49 @@ class ServerApiTests(unittest.TestCase):
         self.assertEqual(list_response.status, 200)
         gallery = json.loads(list_data.decode("utf-8"))
         self.assertEqual(gallery["items"][0]["seed"], "gallery seed")
+
+    def test_gallery_restores_the_latest_edited_score_for_a_map(self):
+        response, data = self._request("GET", "/api/field?seed=scored")
+        field = json.loads(data)
+        self.assertEqual(response.status, 200)
+        for route in ([1, 2, 3], [5, 4, 5, 7]):
+            field["score"].update({"route": route, "bpm": 109, "voice": "harp"})
+            response, data = self._request("POST", "/api/gallery/save", {"field": field})
+            self.assertEqual(response.status, 200)
+            self.assertEqual(len(json.loads(data)["items"]), 1)
+        response, data = self._request("GET", "/api/gallery/" + field["share_code"])
+        self.assertEqual(json.loads(data)["item"]["score"], field["score"])
+
+    def test_gallery_preserves_complete_recipe_and_preview(self):
+        recipe = {
+            "seed": "a & b", "mood": "nebula", "mood_b": "tide", "blend": .34,
+            "physics": "wells", "remix_with": "second", "mix": .63,
+            "symmetry": 3, "density": 71, "gravity": 0,
+        }
+        response, data = self._request("POST", "/api/field", recipe)
+        self.assertEqual(response.status, 200)
+        field = json.loads(data)
+        response, data = self._request("POST", "/api/gallery/save", {"field": field})
+        self.assertEqual(response.status, 200)
+        saved = json.loads(data)["saved"]
+        self.assertEqual(saved["recipe"], field["recipe"])
+        self.assertEqual(len(saved["preview"]), len(field["paths"]))
+        response, data = self._request("POST", "/api/field", saved["recipe"])
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(data)["nodes"], field["nodes"])
+
+    def test_invalid_input_returns_json_without_touching_gallery(self):
+        for method, path, body in [
+            ("GET", "/api/field?density=wrong", None),
+            ("GET", "/api/evolve?generations=wrong", None),
+            ("POST", "/api/field", {"gravity": []}),
+            ("POST", "/api/gallery/save", {"field": {"seed": "incomplete"}}),
+        ]:
+            with self.subTest(path=path):
+                response, data = self._request(method, path, body)
+                self.assertEqual(response.status, 400)
+                self.assertEqual(json.loads(data)["error"], "bad_request")
+        self.assertEqual(app._load_gallery(), [])
 
     def test_rate_limit_blocks_excess_requests(self):
         with patch.object(app, "RATE_LIMIT", 3), patch.object(app, "RATE_WINDOW", 60.0):

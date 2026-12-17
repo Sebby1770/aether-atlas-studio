@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import heapq
 import json
 import math
 import random
-from dataclasses import dataclass
+import re
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any
 
@@ -629,9 +631,22 @@ def _build_links(nodes: list[dict[str, Any]], gravity: float) -> list[dict[str, 
     links: list[dict[str, Any]] = []
     limit = 0.115 + gravity * 0.035
 
+    # A link with weight above 0.1 cannot leave the surrounding 3×3 cells.
+    cells: dict[tuple[int, int], list[int]] = {}
+    for index, node in enumerate(nodes):
+        key = int(node["x"] / limit), int(node["y"] / limit)
+        cells.setdefault(key, []).append(index)
     for index, node in enumerate(nodes):
         candidates: list[tuple[float, int]] = []
-        for other_index in range(index + 1, len(nodes)):
+        cx, cy = int(node["x"] / limit), int(node["y"] / limit)
+        nearby = (
+            other_index
+            for x in range(cx - 1, cx + 2)
+            for y in range(cy - 1, cy + 2)
+            for other_index in cells.get((x, y), ())
+            if other_index > index
+        )
+        for other_index in nearby:
             other = nodes[other_index]
             dist = _distance(node, other)
             same_family = node["family"] == other["family"]
@@ -639,7 +654,7 @@ def _build_links(nodes: list[dict[str, Any]], gravity: float) -> list[dict[str, 
             if dist < threshold:
                 candidates.append((dist, other_index))
 
-        candidates.sort(key=lambda item: item[0])
+        candidates.sort()
         for dist, other_index in candidates[:3]:
             weight = round(1.0 - dist / max(limit, 0.001), 4)
             if weight > 0.1:
@@ -692,7 +707,7 @@ def _fitness_score(metrics: dict[str, Any]) -> float:
 def mutate_seed(seed: str, generation: int = 1) -> str:
     """Return a deterministically mutated seed phrase for evolution."""
 
-    seed = (seed or "Sebby's signal").strip()[:80]
+    seed = (seed or "").strip()[:80] or "Sebby's signal"
     rng = random.Random(_hash_seed(f"{seed}::mutate::{generation}", "aurora"))
     words = [word for word in seed.split() if word]
     if not words:
@@ -723,7 +738,7 @@ def evolve_seed(
 
     generations = int(_clamp(float(generations), 1, 12))
     lineage: list[dict[str, Any]] = []
-    current_seed = (seed or "Sebby's signal").strip()[:80]
+    current_seed = (seed or "").strip()[:80] or "Sebby's signal"
 
     for generation in range(generations):
         if generation > 0:
@@ -783,6 +798,40 @@ def build_star_catalog(
     return catalog
 
 
+def _trace_constellation(nodes: list[dict[str, Any]], stars: list[dict[str, Any]]) -> list[list[int]]:
+    """Join named stars with a Euclidean minimum spanning tree.
+
+    Route longer edges through nearby unnamed stars. Each intermediate point
+    is used only once, keeping the finished figure a tree with no loops.
+    """
+
+    named = {star["id"] for star in stars}
+    if not named:
+        return []
+    connected = {stars[0]["id"]}
+    unused = set(range(len(nodes))) - named
+    paths = []
+    while connected != named:
+        distance, left, right = min(
+            (_distance(nodes[i], nodes[j]), i, j)
+            for i in connected for j in named - connected
+        )
+        connected.add(right)
+        path = [left]
+        steps = min(3, max(1, round(distance / 0.14)))
+        for step in range(1, steps):
+            point = {
+                axis: nodes[left][axis] + (nodes[right][axis] - nodes[left][axis]) * step / steps
+                for axis in ("x", "y")
+            }
+            nearest = min((_distance(point, nodes[i]), i) for i in unused) if unused else None
+            if nearest and nearest[0] < distance / steps * 0.55:
+                path.append(nearest[1])
+                unused.remove(nearest[1])
+        paths.append([*path, right])
+    return paths
+
+
 def suggest_mood_for_hour(hour: int | None = None) -> dict[str, str]:
     """Suggest a mood palette based on local hour of day."""
 
@@ -822,7 +871,7 @@ def generate_share_code(seed: str, checksum: str) -> str:
 def identicon_svg(seed: str, mood: str = "aurora") -> str:
     """Return a compact mirrored 5x5 identicon SVG for a seed and mood."""
 
-    seed = (seed or "Sebby's signal").strip()[:80]
+    seed = (seed or "").strip()[:80] or "Sebby's signal"
     mood = mood if mood in PALETTES else "aurora"
     palette = PALETTES[mood]
     digest = hashlib.sha256(f"{seed}::{mood}::identicon".encode("utf-8")).digest()
@@ -870,6 +919,33 @@ def audio_map(field: dict[str, Any] | None = None, seed: str | None = None, mood
     }
 
 
+def _orbit_score(stars: list[dict[str, Any]], audio: dict[str, Any]) -> dict[str, Any]:
+    """Start with a clockwise circuit of the named stars in chart coordinates."""
+    orbit = sorted(stars, key=lambda star: (math.atan2(star["y"] - .5, star["x"] - .5), star["id"]))
+    pitch = round(69 + 12 * math.log2(audio["root_hz"] / 440))
+    return {
+        "route": [star["id"] for star in orbit],
+        "bpm": audio["bpm"],
+        "scale": audio["scale"],
+        "key": 48 + pitch % 12,
+        "voice": "glass",
+    }
+
+
+def _valid_score(score: Any, count: int) -> bool:
+    if not isinstance(score, dict):
+        return False
+    route = score.get("route")
+    return (
+        isinstance(route, list) and len(route) <= 24
+        and all(type(step) is int and 0 <= step < count for step in route)
+        and type(score.get("bpm")) is int and 48 <= score["bpm"] <= 180
+        and type(score.get("key")) is int and 48 <= score["key"] <= 59
+        and isinstance(score.get("scale"), str) and score["scale"] in AUDIO_SCALES
+        and score.get("voice") in ("glass", "harp", "halo")
+    )
+
+
 def sky_catalog() -> list[dict[str, Any]]:
     """Return eight IAU-inspired asterisms as 0–1 polylines (seed-independent)."""
 
@@ -892,8 +968,78 @@ def palettes_for_cvd(cvd: str = "none") -> dict[str, dict[str, str]]:
     return transformed
 
 
+def _renderable(data: dict[str, Any]) -> bool:
+    """Check the bounded drawing data consumed by the canvas and SVG exporters."""
+
+    nodes, links = data["nodes"], data["links"]
+
+    def number(value: Any, low: float = -100, high: float = 100) -> bool:
+        return type(value) in (int, float) and low <= value <= high
+
+    def index(value: Any) -> bool:
+        return type(value) is int and 0 <= value < len(nodes)
+
+    def color(value: Any) -> bool:
+        return isinstance(value, str) and bool(re.fullmatch(r"#[0-9a-fA-F]{6}", value))
+
+    def collection(key: str, limit: int) -> bool:
+        values = data.get(key, [])
+        return isinstance(values, list) and len(values) <= limit and all(isinstance(v, dict) for v in values)
+
+    if not all(isinstance(data.get(key), str) for key in ("seed", "mood", "title", "slug", "generated_at")):
+        return False
+    if not isinstance(data.get("metrics"), dict) or not isinstance(data.get("palette"), dict):
+        return False
+    if not all(color(data["palette"].get(key)) for key in PALETTE_KEYS):
+        return False
+    if not isinstance(data.get("notes", []), list) or not isinstance(data.get("recipe", {}), dict):
+        return False
+    if not isinstance(data.get("share_code", ""), str):
+        return False
+    if "recipe" in data:
+        try:
+            if data["recipe"] != asdict(_normalize_params(**data["recipe"])):
+                return False
+        except (TypeError, ValueError, AttributeError, OverflowError):
+            return False
+    if not collection("nodes", 880) or not collection("links", 2000):
+        return False
+    if not collection("stars", 12) or not collection("clusters", 880) or not collection("rings", 19):
+        return False
+    for i, node in enumerate(nodes):
+        if not index(node.get("id")) or node["id"] != i or not number(node.get("r"), 0, 10):
+            return False
+        if not all(number(node.get(key)) for key in ("x", "y", "mass", "phase", "drift", "family")):
+            return False
+        if not number(node["x"], 0, 1) or not number(node["y"], 0, 1):
+            return False
+        if type(node["family"]) is not int or not 0 <= node["family"] <= 4:
+            return False
+    for link in links:
+        if not index(link.get("source")) or not index(link.get("target")) or not number(link.get("weight"), 0, 1):
+            return False
+    for ring in data.get("rings", []):
+        if not all(number(ring.get(k)) for k in ("x", "y", "tilt", "phase", "width", "layer")):
+            return False
+        if not number(ring.get("radius"), 0, 1):
+            return False
+    for cluster in data.get("clusters", []):
+        if not color(cluster.get("color")) or not isinstance(cluster.get("node_ids"), list):
+            return False
+    for star in data.get("stars", []):
+        if not index(star.get("id")) or not isinstance(star.get("name"), str) or not number(star.get("rank")):
+            return False
+    if "score" in data and not _valid_score(data["score"], len(nodes)):
+        return False
+    paths = data.get("paths", [])
+    return isinstance(paths, list) and len(paths) <= 11 and all(
+        isinstance(path, list) and 2 <= len(path) <= 4 and all(index(i) for i in path)
+        for path in paths
+    )
+
+
 def validate_field(payload: Any) -> dict[str, Any]:
-    """Check that a field payload includes nodes, links, and checksum."""
+    """Check that a studio export contains bounded, renderable atlas data."""
 
     if not isinstance(payload, dict):
         return {
@@ -925,6 +1071,8 @@ def validate_field(payload: Any) -> dict[str, Any]:
             "error": "invalid_checksum",
             "message": "checksum must be a non-empty string",
         }
+    if not _renderable(data):
+        return {"valid": False, "error": "invalid_geometry", "message": "Invalid atlas data, geometry or colors"}
     return {
         "valid": True,
         "checksum": checksum,
@@ -1024,39 +1172,40 @@ def _greedy_modularity(count: int, links: list[dict[str, Any]]) -> list[int]:
     if total <= 0.0:
         return community
 
-    comm_tot = {index: degree[index] for index in range(count)}
-    while True:
-        between: dict[tuple[int, int], float] = {}
-        for (source, target), weight in edges.items():
-            left = community[source]
-            right = community[target]
-            if left == right:
-                continue
-            pair = (left, right) if left < right else (right, left)
-            between[pair] = between.get(pair, 0.0) + weight
+    # Only gains touching a merged community can change. A version on each
+    # endpoint makes older entries in the priority queue harmless.
+    adjacency: list[dict[int, float]] = [{} for _ in range(count)]
+    versions = [0] * count
+    queue: list[tuple[float, int, int, int, int]] = []
 
-        best_pair: tuple[int, int] | None = None
-        best_gain = 0.0
-        for pair, edge_weight in between.items():
-            left, right = pair
-            gain = edge_weight / total - (comm_tot[left] * comm_tot[right]) / (2.0 * total * total)
-            score = round(gain, 12)
-            if score <= 0.0:
-                continue
-            if best_pair is None or score > best_gain or (score == best_gain and pair < best_pair):
-                best_gain = score
-                best_pair = pair
+    def schedule(a: int, b: int, weight: float) -> None:
+        left, right = sorted((a, b))
+        gain = weight / total - degree[left] * degree[right] / (2.0 * total * total)
+        score = round(gain, 12)
+        if score > 0:
+            heapq.heappush(queue, (-score, left, right, versions[left], versions[right]))
 
-        if best_pair is None or best_gain <= 0.0:
-            break
-
-        keep, drop = best_pair
+    for (a, b), weight in edges.items():
+        adjacency[a][b] = adjacency[b][a] = weight
+        schedule(a, b, weight)
+    while queue:
+        _, keep, drop, left_version, right_version = heapq.heappop(queue)
+        if left_version != versions[keep] or right_version != versions[drop]:
+            continue
+        versions[keep] += 1
+        versions[drop] += 1
         for node_id in members[drop]:
             community[node_id] = keep
-        members[keep].update(members[drop])
-        comm_tot[keep] += comm_tot[drop]
-        del members[drop]
-        del comm_tot[drop]
+        members[keep].update(members.pop(drop))
+        degree[keep] += degree[drop]
+        for other, weight in adjacency[drop].items():
+            del adjacency[other][drop]
+            if other != keep:
+                weight += adjacency[keep].get(other, 0.0)
+                adjacency[keep][other] = adjacency[other][keep] = weight
+        adjacency[drop].clear()
+        for other, weight in adjacency[keep].items():
+            schedule(keep, other, weight)
 
     remap: dict[int, int] = {}
     compacted: list[int] = []
@@ -1283,7 +1432,7 @@ def _build_lore(rng: random.Random, params: FieldParams, title: str) -> str:
 def lookup_lore(seed: str, mood: str = "aurora") -> dict[str, str]:
     """Return a quick lore lookup without building full geometry."""
 
-    seed = (seed or "Sebby's signal").strip()[:80]
+    seed = (seed or "").strip()[:80] or "Sebby's signal"
     mood = mood if mood in PALETTES else "aurora"
     rng = random.Random(_hash_seed(seed, mood))
     title = _make_name(rng)
@@ -1315,7 +1464,7 @@ def _normalize_params(
     mix: float | str = 0.0,
     physics: str | None = "drift",
 ) -> FieldParams:
-    seed = (seed or "Sebby's signal").strip()[:80]
+    seed = (seed or "").strip()[:80] or "Sebby's signal"
     mood = mood if mood in PALETTES else "aurora"
     mood_b = mood_b if mood_b in PALETTES else mood
     remix_with = (remix_with or "").strip()[:80]
@@ -1336,16 +1485,26 @@ def _normalize_params(
 
 
 def _assemble_field(params: FieldParams, nodes: list[dict[str, Any]], links: list[dict[str, Any]], rings: list[dict[str, Any]], rng: random.Random) -> dict[str, Any]:
+    stars = build_star_catalog(nodes, params.seed, params.mood)
+    # Keep historical identifiers for the default recipe. Changes to rings
+    # and palette blends must produce independent gallery entries as well.
+    variation = {}
+    if params.layers != 2:
+        variation["layers"] = params.layers
+    if params.blend and params.mood_b != params.mood:
+        variation.update(mood_b=params.mood_b, blend=params.blend)
     checksum_seed = json.dumps(
         {
             "seed": params.seed,
             "remix_with": params.remix_with,
             "mix": params.mix,
             "nodes": nodes[:12],
+            **variation,
         },
         sort_keys=True,
     ).encode("utf-8")
     checksum = hashlib.sha1(checksum_seed).hexdigest()[:10]
+    audio = audio_map({"seed": params.seed, "mood": params.mood, "checksum": checksum})
     stability = int(_clamp(100 - params.turbulence * 42 + params.gravity * 18 + len(links) / 20, 0, 100))
     title = _make_name(rng)
     palette = _blend_palettes(params.mood, params.mood_b, params.blend)
@@ -1385,9 +1544,12 @@ def _assemble_field(params: FieldParams, nodes: list[dict[str, Any]], links: lis
         "clusters": clusters,
         "notes": _build_notes(rng, params.symmetry),
         "lore": _build_lore(rng, params, title),
-        "stars": build_star_catalog(nodes, params.seed, params.mood),
+        "stars": stars,
+        "paths": _trace_constellation(nodes, stars),
+        "recipe": asdict(params),
         "share_code": generate_share_code(params.seed, checksum),
-        "audio": audio_map({"seed": params.seed, "mood": params.mood, "checksum": checksum}),
+        "audio": audio,
+        "score": _orbit_score(stars, audio),
     }
 
 
@@ -1424,36 +1586,16 @@ def build_field(
     rng = random.Random(_hash_seed(params.seed, params.mood))
 
     if params.remix_with and params.mix > 0.0:
-        primary = build_field(
-            seed=params.seed,
-            mood=params.mood,
-            density=params.density,
-            turbulence=params.turbulence,
-            gravity=params.gravity,
-            layers=params.layers,
-            symmetry=params.symmetry,
-            mood_b=params.mood_b,
-            blend=params.blend,
-            remix_with=None,
-            mix=0.0,
-            physics="drift",
+        # Only raw geometry is needed here. Clustering and star selection run
+        # once, after the blend and physics transform.
+        primary_rng = random.Random(_hash_seed(params.seed, params.mood))
+        secondary_rng = random.Random(_hash_seed(params.remix_with, params.mood))
+        nodes = _blend_nodes(_build_nodes(primary_rng, params), _build_nodes(secondary_rng, params), params.mix)
+        rings = _blend_rings(
+            _build_rings(primary_rng, params.gravity, params.layers),
+            _build_rings(secondary_rng, params.gravity, params.layers),
+            params.mix,
         )
-        secondary = build_field(
-            seed=params.remix_with,
-            mood=params.mood,
-            density=params.density,
-            turbulence=params.turbulence,
-            gravity=params.gravity,
-            layers=params.layers,
-            symmetry=params.symmetry,
-            mood_b=params.mood_b,
-            blend=params.blend,
-            remix_with=None,
-            mix=0.0,
-            physics="drift",
-        )
-        nodes = _blend_nodes(primary["nodes"], secondary["nodes"], params.mix)
-        rings = _blend_rings(primary["rings"], secondary["rings"], params.mix)
         links = _build_links(nodes, gravity=params.gravity)
         nodes, links = _apply_physics_mode(nodes, links, params)
         return _assemble_field(params, nodes, links, rings, rng)
@@ -1491,7 +1633,8 @@ def remix_fields(payload_a: dict[str, Any], payload_b: dict[str, Any], mix: floa
     nodes, links = _apply_physics_mode(nodes, links, params)
     blend_rng = random.Random(_hash_seed(f"{params.seed}::{params.remix_with}", params.mood))
     blended = _assemble_field(params, nodes, links, rings, blend_rng)
-    blended["remix"] = {"a": payload_a, "b": payload_b, "mix": round(ratio, 2)}
+    blended.pop("recipe")  # Two independent parameter sets require the remix endpoint.
+    blended["remix"] = {"a": payload_a, "b": payload_b, "mix": ratio}
     return blended
 
 

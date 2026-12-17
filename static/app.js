@@ -23,7 +23,21 @@ const speedInput = document.querySelector("#speed");
 const phaseInput = document.querySelector("#phase");
 const phaseResetButton = document.querySelector("#phase-reset");
 const shuffleButton = document.querySelector("#shuffle");
-const regenerateButton = document.querySelector("#regenerate");
+const undo = document.querySelector("#undo");
+const redo = document.querySelector("#redo");
+const layersToggle = document.querySelector("#layers-toggle");
+const mapLayers = document.querySelector("#map-layers");
+const exportPanel = document.querySelector("#export-panel");
+const layerState = Object.fromEntries([...mapLayers.querySelectorAll("input")].map(el => [el.dataset.layer, el.checked]));
+const previousFields = [];
+const nextFields = [];
+let requestId = 0;
+let compareRequest = 0;
+let compareDebounce = null;
+let fieldDebounce = null;
+let framePending = false;
+let imported = false;
+let gallery = [];
 const playPauseButton = document.querySelector("#play-pause");
 const audioReactButton = document.querySelector("#audio-react");
 const scoreToggleButton = document.querySelector("#score-toggle");
@@ -92,7 +106,7 @@ const mixValue = document.querySelector("#mix-value");
 const phaseValue = document.querySelector("#phase-value");
 const compareDensityValue = document.querySelector("#compare-density-value");
 const compareTurbulenceValue = document.querySelector("#compare-turbulence-value");
-const dock = document.querySelector(".dock");
+
 
 const MOODS = [
   { id: "aurora", name: "Aurora", colors: ["#54f0b2", "#f7c05f", "#ff6f91", "#7ba7ff"] },
@@ -156,7 +170,7 @@ let compareHeight = 0;
 let dpr = 1;
 let field = null;
 let compareField = null;
-let running = true;
+let running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let animationSpeed = 1;
 let animationTime = 0;
 let lastFrame = 0;
@@ -164,9 +178,6 @@ let selectedNode = null;
 let pointer = { x: 0.5, y: 0.5, active: false };
 let presets = [];
 let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let turbulenceDebounce = null;
-let remixDebounce = null;
-let blendDebounce = null;
 let phaseScrubbing = false;
 let trailsEnabled = false;
 let compareMode = false;
@@ -179,7 +190,6 @@ let audioData = null;
 let gyroEnabled = false;
 let gyroTilt = { beta: 0, gamma: 0 };
 let selectedStarId = null;
-let searchDebounce = null;
 let sphereMode = false;
 let sphereRot = { yaw: 0.35, pitch: 0.18 };
 let sphereDrag = null;
@@ -200,7 +210,7 @@ function resize() {
   const stageWidth = canvasStage?.clientWidth || window.innerWidth;
   const paneWidth = compareMode ? stageWidth / 2 : stageWidth;
   width = paneWidth;
-  height = window.innerHeight;
+  height = canvasStage.clientHeight;
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
   canvas.style.width = `${width}px`;
@@ -217,9 +227,18 @@ function resize() {
     compareCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  if (dock) {
-    document.documentElement.style.setProperty("--dock-height", `${dock.offsetHeight}px`);
-  }
+  invalidate();
+}
+
+// Coalesce UI redraws into a single animation loop, even during a drag.
+function invalidate() {
+  if (framePending) return;
+  framePending = true;
+  window.requestAnimationFrame(render);
+}
+
+function hexify(text) {
+  return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
 function hexToRgb(hex) {
@@ -265,7 +284,11 @@ function readHistory() {
 }
 
 function writeHistory(items) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
+  } catch {
+    // Seed history is optional when storage is unavailable.
+  }
 }
 
 function pushSeedHistory(seed) {
@@ -278,6 +301,10 @@ function pushSeedHistory(seed) {
 
 function renderSeedHistory() {
   const items = readHistory();
+  if (!items.length) {
+    seedHistoryEl.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Your recent phrases will appear here." }));
+    return;
+  }
   seedHistoryEl.replaceChildren(
     ...items.map((seed) => {
       const button = document.createElement("button");
@@ -307,7 +334,7 @@ function buildMoodOptions(selectEl, selected = "aurora") {
 }
 
 function buildMoodPicker() {
-  buildMoodOptions(moodInput, "aurora");
+  buildMoodOptions(moodInput, "umbra");
   buildMoodOptions(moodBInput, "ember");
   buildMoodOptions(compareMoodInput, "ember");
 
@@ -319,12 +346,10 @@ function buildMoodPicker() {
       button.setAttribute("role", "radio");
       button.setAttribute("aria-checked", mood.id === moodInput.value ? "true" : "false");
       button.dataset.mood = mood.id;
-      button.innerHTML = `
-        <span>${mood.name}</span>
-        <span class="mood-swatches" aria-hidden="true">
-          ${mood.colors.map((color) => `<i style="background:${color}"></i>`).join("")}
-        </span>
-      `;
+      button.title = mood.name;
+      button.setAttribute("aria-label", mood.name);
+      const [first, second, third] = mood.colors;
+      button.style.background = `linear-gradient(135deg, ${first} 15%, ${second} 58%, ${third})`;
       button.addEventListener("click", () => {
         moodInput.value = mood.id;
         syncMoodPicker();
@@ -336,12 +361,22 @@ function buildMoodPicker() {
 }
 
 function syncMoodPicker() {
-  moodPicker.querySelectorAll(".mood-option").forEach((button) => {
-    button.setAttribute("aria-checked", button.dataset.mood === moodInput.value ? "true" : "false");
+  const selected = MOODS.find(mood => mood.id === moodInput.value) || MOODS[0];
+  moodInput.value = selected.id;
+  document.querySelector("#palette-name").textContent = selected.name;
+  moodPicker.querySelectorAll(".mood-option").forEach(button => {
+    const active = button.dataset.mood === selected.id;
+    button.setAttribute("aria-checked", String(active));
+    button.tabIndex = active ? 0 : -1;
   });
 }
 
+function fillRange(input) {
+  input.style.setProperty("--progress", ((input.value - input.min) / (input.max - input.min) * 100) + "%");
+}
+
 function updateSliderLabels() {
+  document.querySelectorAll("input[type=range]").forEach(fillRange);
   densityValue.textContent = densityInput.value;
   turbulenceValue.textContent = `${turbulenceInput.value}%`;
   gravityValue.textContent = `${gravityInput.value}%`;
@@ -397,6 +432,18 @@ function params(overrides = {}) {
 function applyParamsFromUrl() {
   const query = new URLSearchParams(window.location.search);
   if (!query.size) return;
+  const hiddenLayers = (query.get("hide") || "").split(",");
+  for (const box of mapLayers.querySelectorAll("input")) {
+    layerState[box.dataset.layer] = box.checked = !hiddenLayers.includes(box.dataset.layer);
+  }
+  if (query.get("projection") === "sphere") {
+    sphereMode = true;
+    sphereModeButton.classList.add("active");
+    canvasStage.classList.add("rotating");
+    for (const key of ["yaw", "pitch"]) {
+      if (query.has(key) && Number.isFinite(Number(query.get(key)))) sphereRot[key] = Number(query.get(key));
+    }
+  }
   if (query.has("seed")) seedInput.value = query.get("seed");
   if (query.has("mood")) moodInput.value = query.get("mood");
   if (query.has("mood_b")) moodBInput.value = query.get("mood_b");
@@ -429,12 +476,26 @@ function timeFromPhase(degrees) {
 function syncPhaseFromTime() {
   if (phaseScrubbing) return;
   phaseInput.value = String(phaseFromTime(animationTime));
+  fillRange(phaseInput);
   phaseValue.textContent = `${phaseInput.value}°`;
 }
 
 function syncShareUrl() {
-  const next = `${window.location.pathname}?${params().toString()}`;
-  window.history.replaceState({}, "", next);
+  if (!field) return;
+  const query = new URLSearchParams(field.recipe || {});
+  if (!field.recipe && !field.remix && !imported) {
+    for (const [name, value] of params()) query.set(name, value);
+  }
+  if (cvdMode !== "none") query.set("cvd", cvdMode);
+  const hiddenLayers = Object.keys(layerState).filter(name => !layerState[name]);
+  if (hiddenLayers.length) query.set("hide", hiddenLayers.join(","));
+  if (sphereMode) {
+    query.set("projection", "sphere");
+    query.set("yaw", sphereRot.yaw.toFixed(5));
+    query.set("pitch", sphereRot.pitch.toFixed(5));
+  }
+  if (sequencer.open && field.score) query.set("score", Music.encode(field.score));
+  window.history.replaceState({}, "", window.location.pathname + (query.size ? "?" + query : ""));
 }
 
 function effectiveTurbulence(fieldData) {
@@ -476,10 +537,11 @@ function fieldPointToSphere(nx, ny) {
 
 function projectSphere(nx, ny, viewWidth, viewHeight) {
   const vec = fieldPointToSphere(nx, ny);
-  const radius = Math.min(viewWidth, viewHeight) * 0.42;
+  const frame = Chart.bounds(viewWidth, viewHeight);
+  const radius = frame.diameter * .47;
   return {
-    x: viewWidth * 0.5 + vec.x * radius,
-    y: viewHeight * 0.5 + vec.y * radius,
+    x: frame.x + vec.x * radius,
+    y: frame.y + vec.y * radius,
     z: vec.z,
     depth: (vec.z + 1) / 2,
     visible: vec.z > -0.12,
@@ -492,11 +554,11 @@ function project(node, time, fieldData, viewWidth, viewHeight) {
   const centerPull = fieldData.metrics.gravity * 0.018;
   const noise = Math.sin(time * node.drift * (1 + turbulence * 0.35) + node.phase);
   const eddy = Math.cos(time * (node.drift * 0.7) * (1 + turbulence * 0.2) + node.phase * 1.7);
-  const pointerPull = pointer.active && !sphereDrag ? 0.035 : 0.012;
+  const pointerPull = pointer.active && !sphereDrag && running && !reducedMotion ? .006 : 0;
   const px = pointer.x - node.x;
   const py = pointer.y - node.y;
   const dist = Math.hypot(px, py) + 0.001;
-  const wobble = 0.006 * motionScale * (0.75 + turbulence * 0.5);
+  const wobble = .003 * motionScale * (0.75 + turbulence * 0.5);
   const tilt = gyroOffset(viewWidth, viewHeight);
   const nx =
     node.x +
@@ -514,9 +576,10 @@ function project(node, time, fieldData, viewWidth, viewHeight) {
     return { ...projected, screenDist: 0 };
   }
 
+  const frame = Chart.bounds(viewWidth, viewHeight);
   return {
-    x: (0.5 + (nx - 0.5) * tilt.scaleX) * viewWidth + tilt.x,
-    y: (0.5 + (ny - 0.5) * tilt.scaleY) * viewHeight + tilt.y,
+    x: frame.x + (nx - .5) * tilt.scaleX * frame.diameter + tilt.x,
+    y: frame.y + (ny - .5) * tilt.scaleY * frame.diameter + tilt.y,
     z: 1,
     depth: 1,
     visible: true,
@@ -524,51 +587,16 @@ function project(node, time, fieldData, viewWidth, viewHeight) {
   };
 }
 
-function drawBackground(targetCtx, palette, time, viewWidth, viewHeight, fadeTrails = false) {
-  if (fadeTrails) {
-    targetCtx.fillStyle = rgba(palette.ink, 0.16);
-    targetCtx.fillRect(0, 0, viewWidth, viewHeight);
-    return;
-  }
-
-  const motion = reducedMotion ? 0 : time;
-  const glow = targetCtx.createRadialGradient(
-    viewWidth * (0.28 + Math.sin(motion * 0.13) * 0.05),
-    viewHeight * 0.28,
-    10,
-    viewWidth * 0.48,
-    viewHeight * 0.45,
-    Math.max(viewWidth, viewHeight) * 0.82,
-  );
-  glow.addColorStop(0, rgba(palette.primary, 0.2));
-  glow.addColorStop(0.42, rgba(palette.accent, 0.09));
-  glow.addColorStop(1, applyCvdHex(palette.ink));
-  targetCtx.fillStyle = glow;
-  targetCtx.fillRect(0, 0, viewWidth, viewHeight);
-
-  targetCtx.save();
-  targetCtx.globalAlpha = 0.13;
-  targetCtx.strokeStyle = rgba(palette.mist, 0.26);
-  targetCtx.lineWidth = 1;
-  const gap = Math.max(34, Math.min(viewWidth, viewHeight) / 18);
-  for (let x = (motion * 4) % gap; x < viewWidth; x += gap) {
-    targetCtx.beginPath();
-    targetCtx.moveTo(x, 0);
-    targetCtx.lineTo(x + viewHeight * 0.16, viewHeight);
-    targetCtx.stroke();
-  }
-  targetCtx.restore();
-}
-
 function drawRings(targetCtx, fieldData, time, viewWidth, viewHeight) {
   const motion = reducedMotion ? 0 : time;
   const rings = fieldData.rings || [];
+  const frame = Chart.bounds(viewWidth, viewHeight);
   if (sphereMode) {
-    const radius = Math.min(viewWidth, viewHeight) * 0.42;
+    const radius = frame.diameter * .48;
     rings.forEach((ring, index) => {
       const layerAlpha = 0.1 + (ring.layer || 0) * 0.025;
       targetCtx.save();
-      targetCtx.translate(viewWidth * 0.5, viewHeight * 0.5);
+      targetCtx.translate(frame.x, frame.y);
       targetCtx.rotate(sphereRot.yaw * 0.45 + ring.tilt + Math.sin(motion * 0.16 + index) * 0.05);
       targetCtx.scale(1, 0.28 + Math.abs(Math.sin(sphereRot.pitch + ring.phase)) * 0.55);
       targetCtx.beginPath();
@@ -582,9 +610,9 @@ function drawRings(targetCtx, fieldData, time, viewWidth, viewHeight) {
   }
 
   rings.forEach((ring, index) => {
-    const x = ring.x * viewWidth;
-    const y = ring.y * viewHeight;
-    const radius = ring.radius * Math.min(viewWidth, viewHeight);
+    const x = frame.x + (ring.x - .5) * frame.diameter * .36;
+    const y = frame.y + (ring.y - .5) * frame.diameter * .36;
+    const radius = (ring.radius + .16) * frame.diameter;
     const sweep = Math.PI * (1.1 + Math.sin(motion * 0.35 + ring.phase) * 0.38);
     const layerAlpha = 0.12 + (ring.layer || 0) * 0.03;
 
@@ -595,7 +623,7 @@ function drawRings(targetCtx, fieldData, time, viewWidth, viewHeight) {
     targetCtx.beginPath();
     targetCtx.arc(0, 0, radius, ring.phase + motion * 0.16, ring.phase + motion * 0.16 + sweep);
     targetCtx.strokeStyle = rgba(index % 2 ? fieldData.palette.secondary : fieldData.palette.quiet, layerAlpha);
-    targetCtx.lineWidth = ring.width;
+    targetCtx.lineWidth = .5 + ring.width * .34;
     targetCtx.stroke();
     targetCtx.restore();
   });
@@ -658,12 +686,9 @@ function drawLinks(targetCtx, fieldData, positions) {
     const b = positions[link.target];
     if (!a || !b || (sphereMode && (!a.visible || !b.visible))) return;
     const depth = sphereMode ? Math.min(a.depth, b.depth) : 1;
-    const alpha = (0.04 + link.weight * 0.19) * (0.35 + depth * 0.65);
-    const gradient = targetCtx.createLinearGradient(a.x, a.y, b.x, b.y);
-    gradient.addColorStop(0, rgba(fieldData.palette.primary, alpha));
-    gradient.addColorStop(1, rgba(fieldData.palette.accent, alpha * 0.9));
-    targetCtx.strokeStyle = gradient;
-    targetCtx.lineWidth = 0.45 + link.weight * 1.2;
+    const alpha = (.12 + link.weight * .35) * (.35 + depth * .65);
+    targetCtx.strokeStyle = rgba(fieldData.palette.quiet, alpha);
+    targetCtx.lineWidth = .62 + link.weight * .48;
     targetCtx.beginPath();
     targetCtx.moveTo(a.x, a.y);
     targetCtx.lineTo(b.x, b.y);
@@ -674,6 +699,7 @@ function drawLinks(targetCtx, fieldData, positions) {
 
 function drawNodes(targetCtx, fieldData, positions, time, selected = null, selectedStarId = null) {
   const motion = reducedMotion ? 0 : time;
+  const shrink = Math.min(1, Math.max(.35, Chart.bounds(width, height).diameter / Math.max(280, Math.sqrt(fieldData.nodes.length) * 20)));
   targetCtx.save();
   targetCtx.globalCompositeOperation = "lighter";
   (fieldData.nodes || []).forEach((node, index) => {
@@ -684,18 +710,27 @@ function drawNodes(targetCtx, fieldData, positions, time, selected = null, selec
     const depth = pos?.depth ?? 1;
     const isSelected = selected && selected.id === node.id;
     const isStar = selectedStarId !== null && selectedStarId === node.id;
-    const trailAlpha = (trailsEnabled ? 0.42 : isSelected || isStar ? 1 : 0.86) * (0.4 + depth * 0.6);
-    const size = (sphereMode ? 0.7 + depth * 0.55 : 1) * (node.r * (reducedMotion ? 1 : pulse));
-
+    const size = shrink * (sphereMode ? .7 + depth * .55 : 1) * node.r * (.42 + pulse * .18);
     targetCtx.beginPath();
-    targetCtx.fillStyle = rgba(color, isSelected || isStar ? 0.28 : trailsEnabled ? 0.1 : 0.17);
-    targetCtx.arc(pos.x, pos.y, size * 3.8, 0, Math.PI * 2);
+    targetCtx.fillStyle = rgba(color, .13);
+    targetCtx.arc(pos.x, pos.y, size * 2.5, 0, Math.PI * 2);
     targetCtx.fill();
-
     targetCtx.beginPath();
-    targetCtx.fillStyle = rgba(color, trailAlpha);
+    targetCtx.fillStyle = rgba(color, .7 + pulse * .3);
     targetCtx.arc(pos.x, pos.y, size, 0, Math.PI * 2);
     targetCtx.fill();
+    if (trailsEnabled) {
+      targetCtx.strokeStyle = rgba(color, .33);
+      targetCtx.lineWidth = size * .7;
+      targetCtx.beginPath();
+      targetCtx.moveTo(pos.x, pos.y);
+      for (let n = 1; n <= 6; n++) {
+        const prior = project(node, time - n * .42, fieldData, targetCtx.canvas === compareCanvas ? compareWidth : width, height);
+        if (!prior.visible) break;
+        targetCtx.lineTo(prior.x, prior.y);
+      }
+      targetCtx.stroke();
+    }
 
     if (isSelected || isStar) {
       targetCtx.strokeStyle = rgba(isStar ? fieldData.palette.secondary : fieldData.palette.mist, 0.9);
@@ -708,34 +743,20 @@ function drawNodes(targetCtx, fieldData, positions, time, selected = null, selec
   targetCtx.restore();
 }
 
-function drawComets(targetCtx, fieldData, time, viewWidth, viewHeight) {
-  if (reducedMotion) return;
-  targetCtx.save();
-  targetCtx.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 9; i += 1) {
-    const angle = time * (0.11 + i * 0.006) + i * 0.76;
-    const radius = Math.min(viewWidth, viewHeight) * (0.12 + (i % 5) * 0.07);
-    const x = viewWidth * 0.5 + Math.cos(angle) * radius;
-    const y = viewHeight * 0.5 + Math.sin(angle * 1.17) * radius * 0.72;
-    targetCtx.strokeStyle = rgba(i % 2 ? fieldData.palette.secondary : fieldData.palette.primary, 0.22);
-    targetCtx.lineWidth = 1.1;
-    targetCtx.beginPath();
-    targetCtx.moveTo(x, y);
-    targetCtx.lineTo(x - Math.cos(angle) * 34, y - Math.sin(angle * 1.17) * 24);
-    targetCtx.stroke();
-  }
-  targetCtx.restore();
-}
-
 function drawField(targetCtx, fieldData, time, viewWidth, viewHeight, options = {}) {
   if (!fieldData) return [];
-  drawBackground(targetCtx, fieldData.palette, time, viewWidth, viewHeight, options.fadeTrails);
-  drawRings(targetCtx, fieldData, time, viewWidth, viewHeight);
+  Chart.sky(targetCtx, fieldData, viewWidth, viewHeight, layerState, cvdMode);
+  if (layerState.orbits) drawRings(targetCtx, fieldData, time, viewWidth, viewHeight);
   drawSkyOverlay(targetCtx, viewWidth, viewHeight, fieldData.palette);
-  const positions = (fieldData.nodes || []).map((node) => project(node, time, fieldData, viewWidth, viewHeight));
-  drawLinks(targetCtx, fieldData, positions);
-  drawComets(targetCtx, fieldData, time, viewWidth, viewHeight);
+  const positions = fieldData.nodes.map(node => project(node, time, fieldData, viewWidth, viewHeight));
+  if (layerState.links) drawLinks(targetCtx, fieldData, positions);
   drawNodes(targetCtx, fieldData, positions, time, options.selected, options.selectedStarId);
+  if (sequencer.open && fieldData === field) {
+    Chart.figure(targetCtx, fieldData, positions, { ...layerState, paths: false, labels: false }, null, viewWidth, viewHeight);
+    sequencer.draw(targetCtx, positions, viewWidth, viewHeight);
+  } else {
+    Chart.figure(targetCtx, fieldData, positions, layerState, options.selected, viewWidth, viewHeight);
+  }
   return positions;
 }
 
@@ -747,19 +768,19 @@ function updateAudioLevel() {
 }
 
 function render(now) {
+  framePending = false;
   if (!lastFrame) lastFrame = now;
-  const delta = (now - lastFrame) / 1000;
+  const delta = Math.min(.1, (now - lastFrame) / 1000);
   lastFrame = now;
   if (audioReactEnabled) updateAudioLevel();
   if (scoreEnabled) updateScoreModulation();
-  if (running && !reducedMotion && !phaseScrubbing) {
+  if (running && !phaseScrubbing) {
     animationTime += delta * animationSpeed;
     syncPhaseFromTime();
   }
 
   if (field) {
     const positions = drawField(ctx, field, animationTime, width, height, {
-      fadeTrails: trailsEnabled,
       selected: selectedNode,
       selectedStarId,
     });
@@ -767,19 +788,17 @@ function render(now) {
   }
 
   if (compareMode && compareField) {
-    drawField(compareCtx, compareField, animationTime, compareWidth, compareHeight, {
-      fadeTrails: trailsEnabled,
-    });
+    drawField(compareCtx, compareField, animationTime, compareWidth, compareHeight);
   }
 
-  if (running || phaseScrubbing || trailsEnabled || audioReactEnabled || scoreEnabled || recording || sphereMode) {
-    requestAnimationFrame(render);
+  if (running || audioReactEnabled || recording || sequencer.playing) {
+    invalidate();
   }
 }
 
 function updateReadout(payload) {
   const metrics = payload.metrics || {};
-  const palette = payload.palette || {};
+  document.querySelector("#map-code").textContent = payload.share_code || "";
   title.textContent = payload.title || payload.seed || "Imported field";
   glyphCount.textContent = metrics.glyphs ?? payload.nodes?.length ?? 0;
   arcCount.textContent = metrics.arcs ?? payload.links?.length ?? 0;
@@ -796,24 +815,9 @@ function updateReadout(payload) {
   );
   loreEl.textContent = payload.lore || "";
   renderClusterLegend(payload.clusters || []);
-  if (payload.seed) loadIdenticon(payload.seed, payload.mood || "aurora");
-  statusText.textContent = running
-    ? audioReactEnabled
-      ? "Audio live"
-      : scoreEnabled
-        ? "Score live"
-        : "Live field"
-    : phaseScrubbing
-      ? "Scrubbing"
-      : "Paused";
-  if (palette.secondary) {
-    statusDot.style.background = applyCvdHex(palette.secondary);
-    statusDot.style.boxShadow = `0 0 22px ${applyCvdHex(palette.secondary)}`;
-  }
-  if (palette.accent) document.documentElement.style.setProperty("--hot", applyCvdHex(palette.accent));
-  if (palette.primary) document.documentElement.style.setProperty("--leaf", applyCvdHex(palette.primary));
-  if (palette.secondary) document.documentElement.style.setProperty("--gold", applyCvdHex(palette.secondary));
-  if (palette.quiet) document.documentElement.style.setProperty("--blue", applyCvdHex(palette.quiet));
+  identiconEl.replaceChildren();
+  if (!document.querySelector("#stars").hidden) loadIdenticon(payload.seed, payload.mood);
+  refreshPlayback();
 }
 
 function renderStarCatalog(stars = []) {
@@ -824,18 +828,23 @@ function renderStarCatalog(stars = []) {
       button.type = "button";
       button.className = `star-item${selectedStarId === star.id ? " active" : ""}`;
       button.innerHTML = `
-        <span class="star-rank">${star.rank}</span>
+        <span class="star-rank">${hexify(star.rank)}</span>
         <span class="star-meta">
-          <strong>${star.name}</strong>
-          <span>mass ${star.mass}</span>
+          <strong>${hexify(star.name)}</strong>
+          <span>mass ${hexify(star.mass)}</span>
         </span>
       `;
       button.addEventListener("click", () => {
         selectedStarId = star.id;
         selectedNode = field?.nodes.find((node) => node.id === star.id) || null;
-        renderStarCatalog(stars);
+        if (sphereMode) {
+          sphereRot.yaw = (.5 - selectedNode.x) * Math.PI * 2;
+          sphereRot.pitch = (selectedNode.y - .5) * Math.PI;
+        }
+        if (sphereMode) syncShareUrl();
+        starList.querySelectorAll("button").forEach(item => item.classList.toggle("active", item === button));
         updateInspector(selectedNode, star.name);
-        requestAnimationFrame(render);
+        invalidate();
       });
       return button;
     }),
@@ -849,8 +858,8 @@ function updateInspector(node, starName = null) {
     return;
   }
   inspector.hidden = false;
+  document.querySelector("#star-name").textContent = starName || "Star " + node.id;
   const rows = [
-    ["Star", starName || "—"],
     ["ID", String(node.id)],
     ["Family", String(node.family)],
     ["Radius", String(node.r)],
@@ -867,28 +876,109 @@ function updateInspector(node, starName = null) {
   inspectorBody.replaceChildren(
     ...rows.map(([label, value]) => {
       const wrap = document.createElement("div");
-      wrap.innerHTML = `<dt>${label}</dt><dd>${value}</dd>`;
+      wrap.innerHTML = `<dt>${label}</dt><dd>${hexify(value)}</dd>`;
       return wrap;
     }),
   );
 }
 
-async function loadField({ pushHistory = true } = {}) {
-  statusText.textContent = "Generating";
-  const response = await fetch(`/api/field?${params().toString()}`);
-  if (!response.ok) {
-    const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.message || "Field generation failed");
+function recipeOf(item) {
+  if (item.recipe) return item.recipe;
+  // Older exports only recorded the mirrored count and rounded sliders.
+  const metrics = item.metrics || {};
+  const symmetry = Number(item.symmetry ?? metrics.symmetry ?? 0);
+  const factor = [1, 2, 2, 4][symmetry] || 1;
+  return {
+    seed: item.seed, mood: item.mood, symmetry,
+    density: item.density ?? (metrics.glyphs || 132) / factor,
+    turbulence: item.turbulence ?? metrics.turbulence ?? .72,
+    gravity: item.gravity ?? metrics.gravity ?? .54,
+    layers: item.layers ?? metrics.layers ?? 2, physics: item.physics ?? metrics.physics ?? "drift",
+    mood_b: item.mood_b ?? "ember", blend: item.blend ?? 0,
+    remix_with: item.remix_with ?? "", mix: item.mix ?? 0,
+  };
+}
+
+function setRecipe(recipe) {
+  seedInput.value = recipe.seed;
+  moodInput.value = recipe.mood;
+  densityInput.value = recipe.density;
+  turbulenceInput.value = Math.round(recipe.turbulence * 100);
+  gravityInput.value = Math.round(recipe.gravity * 100);
+  layersInput.value = recipe.layers;
+  symmetryInput.value = recipe.symmetry;
+  physicsInput.value = recipe.physics || "drift";
+  moodBInput.value = recipe.mood_b || "ember";
+  blendInput.value = Math.round((recipe.blend || 0) * 100);
+  remixWithInput.value = recipe.remix_with || "";
+  mixInput.value = Math.round((recipe.mix || 0) * 100);
+  updateSliderLabels();
+  syncMoodPicker();
+}
+
+function displayField(next, { pushHistory = true, restoring = false, fromFile = false } = {}) {
+  clearTimeout(fieldDebounce);
+  requestId++;
+  if (field && !restoring && (field.checksum !== next.checksum || fromFile || imported ||
+      JSON.stringify(field.recipe) !== JSON.stringify(next.recipe))) {
+    previousFields.push({ field, imported });
+    if (previousFields.length > 30) previousFields.shift();
+    nextFields.length = 0;
   }
-  field = await response.json();
+  if (field) Chart.forget(field);
+  field = next;
+  imported = fromFile;
+  undo.disabled = !previousFields.length;
+  redo.disabled = !nextFields.length;
+  setRecipe(recipeOf(field));
   selectedNode = null;
   selectedStarId = null;
   updateInspector(null);
   renderStarCatalog(field.stars || []);
   updateReadout(field);
-  syncShareUrl();
+  sequencer.load(field);
   if (pushHistory) pushSeedHistory(field.seed);
-  resize();
+  canvas.__positions = null;
+  if (scoreEnabled) {
+    stopScore();
+    toggleScore().catch(handleError);
+  }
+  invalidate();
+}
+
+function travel(source, target) {
+  if (!source.length) return;
+  const snapshot = source.pop();
+  target.push({ field, imported });
+  displayField(snapshot.field, { pushHistory: false, restoring: true, fromFile: snapshot.imported });
+}
+
+async function loadField({ pushHistory = true, recipe, remix, score } = {}) {
+  clearTimeout(fieldDebounce);
+  const id = ++requestId;
+  const typedSeed = seedInput.value;
+  statusText.textContent = "Generating";
+  const response = remix
+    ? await fetch("/api/remix", { method: "POST", body: JSON.stringify(remix), headers: { "Content-Type": "application/json" } })
+    : await fetch("/api/field?" + (recipe ? new URLSearchParams(recipe) : params()));
+  const payload = await response.json().catch(() => ({}));
+  if (id !== requestId) return;
+  if (!response.ok) throw new Error(payload.message || "Field generation failed");
+  const draft = seedInput.value;
+  if (field?.checksum === payload.checksum && pushHistory && JSON.stringify(field.recipe) === JSON.stringify(payload.recipe) && !recipe && !remix) {
+    showToast("Same map. Shuffle the seed to try a new constellation.");
+  }
+  if (Music.valid(score, payload.nodes.length)) payload.score = score;
+  else if (!recipe && field?.checksum === payload.checksum) payload.score = field.score;
+  displayField(payload, { pushHistory });
+  if (draft !== typedSeed) seedInput.value = draft;
+}
+
+function scheduleGeneration() {
+  updateSliderLabels();
+  requestId++;
+  clearTimeout(fieldDebounce);
+  fieldDebounce = setTimeout(() => loadField().catch(handleError), 220);
 }
 
 function compareParams() {
@@ -905,13 +995,17 @@ function compareParams() {
 
 async function loadCompareField() {
   if (!compareMode) return;
-  statusText.textContent = "Generating compare";
+  const id = ++compareRequest;
   const response = await fetch(`/api/field?${compareParams().toString()}`);
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
     throw new Error(payload.message || "Compare field generation failed");
   }
-  compareField = await response.json();
+  const result = await response.json();
+  if (!compareMode || id !== compareRequest) return;
+  compareField = result;
+  document.querySelector(".compare-caption").textContent = result.title;
+  invalidate();
   statusText.textContent = running ? "Compare live" : "Compare paused";
 }
 
@@ -940,6 +1034,7 @@ async function toggleAudioReact() {
     audioData = new Uint8Array(audioAnalyser.frequencyBinCount);
     source.connect(audioAnalyser);
     audioReactEnabled = true;
+    invalidate();
     audioReactButton.classList.add("active");
     statusText.textContent = "Audio live";
     showToast("Mic listening — turbulence reacts");
@@ -950,6 +1045,11 @@ async function toggleAudioReact() {
 
 function setCompareMode(enabled) {
   compareMode = enabled;
+  compareRequest++;
+  clearTimeout(compareDebounce);
+  document.querySelector(".compare-caption").hidden = !enabled;
+  document.querySelector(".panels").scrollTop = 0;
+  if (!enabled) document.querySelector(".compare-caption").textContent = "";
   document.body.classList.toggle("compare-active", compareMode);
   compareCanvas.hidden = !compareMode;
   comparePanel.hidden = !compareMode;
@@ -982,80 +1082,89 @@ async function loadPresets() {
 function applyPreset(presetId) {
   const preset = presets.find((item) => item.id === presetId);
   if (!preset) return;
-  seedInput.value = preset.seed;
-  moodInput.value = preset.mood;
-  densityInput.value = String(preset.density);
-  turbulenceInput.value = String(Math.round(preset.turbulence * 100));
-  gravityInput.value = String(Math.round(preset.gravity * 100));
-  layersInput.value = String(preset.layers);
-  symmetryInput.value = String(preset.symmetry);
-  syncMoodPicker();
-  updateSliderLabels();
+  setRecipe(recipeOf(preset));
   loadField().catch(handleError);
 }
 
 function drawMiniThumb(canvasEl, item) {
   const context = canvasEl.getContext("2d");
   const size = canvasEl.width;
-  const palette = item.palette;
-  const gradient = context.createRadialGradient(size * 0.35, size * 0.35, 2, size * 0.5, size * 0.5, size * 0.72);
-  gradient.addColorStop(0, palette.primary);
-  gradient.addColorStop(1, palette.ink);
-  context.fillStyle = gradient;
+  const glow = context.createRadialGradient(size * .5, size * .5, 1, size * .5, size * .5, size * .65);
+  glow.addColorStop(0, item.palette.secondary);
+  glow.addColorStop(1, item.palette.ink);
+  context.fillStyle = glow;
   context.fillRect(0, 0, size, size);
-
-  const seed = item.seed.length;
-  for (let i = 0; i < 10; i += 1) {
-    const angle = ((seed + i * 17) % 360) * (Math.PI / 180);
-    const radius = size * (0.12 + (i % 4) * 0.05);
-    const x = size * 0.5 + Math.cos(angle) * radius;
-    const y = size * 0.5 + Math.sin(angle * 1.1) * radius;
+  context.fillStyle = "#080b16aa";
+  context.fillRect(0, 0, size, size);
+  context.strokeStyle = context.fillStyle = item.palette.mist;
+  context.lineWidth = 1.4;
+  for (const path of item.preview || []) {
     context.beginPath();
-    context.fillStyle = [palette.primary, palette.secondary, palette.accent, palette.quiet][i % 4];
-    context.arc(x, y, 2 + (i % 3), 0, Math.PI * 2);
-    context.fill();
+    path.forEach(([x, y], i) => {
+      x = size * (.08 + x * .84);
+      y = size * (.08 + y * .84);
+      if (i) context.lineTo(x, y);
+      else context.moveTo(x, y);
+      context.fillRect(x - 2, y - 2, 4, 4);
+    });
+    context.stroke();
   }
 }
 
 async function loadGallery() {
   const response = await fetch("/api/gallery");
-  if (!response.ok) return;
+  if (!response.ok) throw new Error("Cannot read the gallery");
   const payload = await response.json();
-  const items = payload.items || [];
-  galleryList.replaceChildren(
-    ...(items.length
-      ? items.map((item) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "gallery-item";
-          const thumb = document.createElement("canvas");
-          thumb.className = "gallery-thumb";
-          thumb.width = 64;
-          thumb.height = 64;
-          drawMiniThumb(thumb, item);
-          const meta = document.createElement("div");
-          meta.className = "gallery-meta";
-          const code = item.share_code ? ` · ${item.share_code}` : "";
-          meta.innerHTML = `<strong>${item.title}</strong><span>${item.seed}${code}</span>`;
-          button.append(thumb, meta);
-          button.addEventListener("click", () => {
-            seedInput.value = item.seed;
-            moodInput.value = item.mood;
-            if (item.metrics) {
-              densityInput.value = String(item.metrics.glyphs <= 220 ? Math.min(item.metrics.glyphs, 220) : 132);
-              turbulenceInput.value = String(Math.round((item.metrics.turbulence || 0.72) * 100));
-              gravityInput.value = String(Math.round((item.metrics.gravity || 0.54) * 100));
-              layersInput.value = String(item.metrics.layers ?? 2);
-              symmetryInput.value = String(item.metrics.symmetry ?? 0);
-            }
-            syncMoodPicker();
-            updateSliderLabels();
-            loadField().catch(handleError);
-          });
-          return button;
-        })
-      : [Object.assign(document.createElement("p"), { className: "gallery-meta", textContent: "No saves yet." })]),
-  );
+  displayGallery(payload.items);
+}
+
+async function removeSave(item) {
+  if (!window.confirm("Delete “" + item.title + "” from the gallery?")) return;
+  const response = await fetch("/api/gallery/" + encodeURIComponent(item.share_code), { method: "DELETE" });
+  if (!response.ok) throw new Error("Could not delete the save. Refresh the gallery and retry.");
+  const payload = await response.json();
+  displayGallery(payload.items);
+  showToast("Removed from gallery");
+}
+
+function displayGallery(items = []) {
+  gallery = items;
+  galleryList.replaceChildren();
+  if (!items.length) {
+    galleryList.append(Object.assign(document.createElement("p"), { textContent: "Save a map to keep its seed, palette, and field settings here." }));
+  }
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.className = "gallery-row";
+    const button = document.createElement("button");
+    button.className = "gallery-item";
+    const thumb = document.createElement("canvas");
+    thumb.className = "gallery-thumb";
+    thumb.width = thumb.height = 112;
+    drawMiniThumb(thumb, item);
+    const meta = document.createElement("div");
+    meta.className = "gallery-meta";
+    meta.append(Object.assign(document.createElement("strong"), { textContent: item.title }),
+      Object.assign(document.createElement("span"), { textContent: item.seed + " · " + item.share_code }));
+    button.append(thumb, meta);
+    button.addEventListener("click", () => restoreItem(item));
+    const remove = document.createElement("button");
+    remove.className = "icon";
+    setIcon(remove, "trash", "Delete " + item.title);
+    remove.addEventListener("click", () => removeSave(item).catch(handleError));
+    row.append(button, remove);
+    galleryList.append(row);
+  }
+  runSearch(constellationSearchInput.value);
+}
+
+function restoreItem(item) {
+  const recipe = recipeOf(item);
+  setRecipe(recipe);
+  loadField({ recipe, remix: item.remix, score: item.score }).catch(handleError);
+  if (item.metrics && !item.recipe && !item.remix) showToast("Older save restored from available settings");
+  constellationSearchInput.value = "";
+  runSearch("");
 }
 
 async function saveToGallery() {
@@ -1069,76 +1178,78 @@ async function saveToGallery() {
     const payload = await response.json().catch(() => ({}));
     throw new Error(payload.message || "Gallery save failed");
   }
-  showToast("Saved to gallery");
-  await loadGallery();
+  const result = await response.json();
+  displayGallery(result.items);
+  showToast("Saved to Library · " + result.saved.share_code);
+}
+
+function download(blob, filename) {
+  if (!blob) {
+    showToast("Image too large for this browser. Try a smaller size.");
+    return;
+  }
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
 function exportPng() {
-  const link = document.createElement("a");
-  link.download = `${field?.slug || "aether-atlas"}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-  showToast("PNG exported");
+  if (!field) return;
+  const filename = field.slug + ".png";
+  canvas.toBlob(blob => download(blob, filename));
 }
 
 function exportPoster(scale = 2) {
   if (!field) return;
   const poster = document.createElement("canvas");
-  const posterWidth = Math.floor(width * scale);
-  const posterHeight = Math.floor(height * scale);
-  poster.width = posterWidth;
-  poster.height = posterHeight;
+  poster.width = Math.round(width * scale);
+  poster.height = Math.round(height * scale);
   const posterCtx = poster.getContext("2d");
-  drawField(posterCtx, field, animationTime, posterWidth, posterHeight, {
-    selected: selectedNode,
-    selectedStarId,
-  });
-
-  const link = document.createElement("a");
-  link.download = `${field.slug}-poster-${scale}x.png`;
-  link.href = poster.toDataURL("image/png");
-  link.click();
-  showToast(`Poster exported at ${scale}×`);
+  posterCtx.scale(scale, scale);
+  drawField(posterCtx, field, animationTime, width, height);
+  const filename = field.slug + "-poster-" + scale + "x.png";
+  poster.toBlob(blob => download(blob, filename));
 }
 
 function exportSvg() {
   if (!field) return;
-  const positions = canvas.__positions || field.nodes.map((node) => ({
-    x: node.x * width,
-    y: node.y * height,
-  }));
+  const positions = canvas.__positions || field.nodes.map(node => project(node, animationTime, field, width, height));
   const palette = field.palette;
   const svgParts = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`,
-    `<rect width="100%" height="100%" fill="${palette.ink}"/>`,
+    `<title>${hexify(field.title)}</title><rect width="100%" height="100%" fill="${applyCvdHex(palette.ink)}"/>`,
   ];
-
-  field.links.forEach((link) => {
-    const a = positions[link.source];
-    const b = positions[link.target];
-    svgParts.push(
-      `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${palette.primary}" stroke-opacity="${0.08 + link.weight * 0.25}" stroke-width="${0.5 + link.weight}" />`,
+  function segment(i, j, color, opacity) {
+    const a = positions[i], b = positions[j];
+    if (a.visible && b.visible) svgParts.push(
+      `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${applyCvdHex(color)}" stroke-opacity="${opacity}"/>`,
     );
-  });
-
+  }
+  if (layerState.links) field.links.forEach(link => segment(link.source, link.target, palette.quiet, .12 + link.weight * .35));
+  if (sequencer.open && layerState.paths) {
+    const ids = sequencer.score.route;
+    ids.forEach((id, i) => segment(id, ids[(i + 1) % ids.length], palette.primary, .95));
+  } else if (layerState.paths) for (const path of field.paths || []) {
+    path.slice(1).forEach((id, i) => segment(path[i], id, palette.mist, .9));
+  }
   field.nodes.forEach((node, index) => {
     const pos = positions[index];
-    const color = [palette.primary, palette.secondary, palette.accent, palette.quiet][node.family % 4];
-    svgParts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${node.r * 2.4}" fill="${color}" fill-opacity="0.85"/>`);
+    if (pos.visible) svgParts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${node.r * .7}" fill="${applyCvdHex(clusterColor(field, node))}"/>`);
   });
-
+  const labels = sequencer.open ? sequencer.notes.map(note => ({ id: note.id, name: note.label })) : field.stars;
+  if (layerState.labels) for (const star of labels || []) {
+    const pos = positions[star.id];
+    if (pos.visible) svgParts.push(`<text x="${pos.x + 9}" y="${pos.y - 9}" fill="${palette.mist}" font-size="12" font-style="italic">${hexify(star.name)}</text>`);
+  }
   svgParts.push("</svg>");
-  const blob = new Blob([svgParts.join("")], { type: "image/svg+xml" });
-  const link = document.createElement("a");
-  link.download = `${field.slug}.svg`;
-  link.href = URL.createObjectURL(blob);
-  link.click();
-  URL.revokeObjectURL(link.href);
-  showToast("SVG exported");
+  download(new Blob([svgParts.join("")], { type: "image/svg+xml" }), field.slug + ".svg");
 }
 
 async function copyShareUrl() {
-  const url = `${window.location.origin}${window.location.pathname}?${params().toString()}`;
+  if (!field || field.remix || !field.recipe) return showToast("Export this custom field as JSON to share it.");
+  const url = window.location.href;
   try {
     await navigator.clipboard.writeText(url);
     showToast("Share URL copied");
@@ -1163,7 +1274,7 @@ async function loadIdenticon(seed, mood) {
     const response = await fetch(`/api/identicon?seed=${encodeURIComponent(seed)}&mood=${encodeURIComponent(mood)}`);
     if (!response.ok) return;
     const payload = await response.json();
-    identiconEl.innerHTML = payload.svg || "";
+    if (field?.seed === seed && field?.mood === mood) identiconEl.innerHTML = payload.svg || "";
   } catch {
     identiconEl.innerHTML = "";
   }
@@ -1172,10 +1283,10 @@ async function loadIdenticon(seed, mood) {
 function renderClusterLegend(clusters = []) {
   if (!clusterLegend) return;
   clusterLegend.replaceChildren(
-    ...clusters.slice(0, 10).map((cluster) => {
+    ...clusters.map((cluster) => {
       const row = document.createElement("div");
       row.className = "cluster-chip";
-      row.innerHTML = `<i style="background:${applyCvdHex(cluster.color)};color:${applyCvdHex(cluster.color)}"></i><span>${cluster.name}</span><em>${cluster.node_ids.length}</em>`;
+      row.innerHTML = `<i style="background:${applyCvdHex(cluster.color)};color:${applyCvdHex(cluster.color)}"></i><span>${hexify(cluster.name)}</span><em>${cluster.node_ids.length}</em>`;
       return row;
     }),
   );
@@ -1187,23 +1298,30 @@ async function loadSkyCatalog() {
     if (!response.ok) return;
     const payload = await response.json();
     skyCatalog = payload.asterisms || payload.items || [];
+    invalidate();
   } catch {
     skyCatalog = [];
   }
 }
 
 function toggleSphereMode(force) {
+  if (sequencer.open && force !== false) {
+    showPanel(document.querySelector("#compose-tab"));
+    if (sphereMode) return;
+  }
   sphereMode = typeof force === "boolean" ? force : !sphereMode;
   sphereModeButton?.classList.toggle("active", sphereMode);
+  canvasStage.classList.toggle("rotating", sphereMode);
+  syncShareUrl();
   showToast(sphereMode ? "Celestial sphere on — drag to rotate" : "Celestial sphere off");
-  requestAnimationFrame(render);
+  invalidate();
 }
 
 function toggleSkyOverlay(force) {
   skyOverlayEnabled = typeof force === "boolean" ? force : !skyOverlayEnabled;
   skyOverlayButton?.classList.toggle("active", skyOverlayEnabled);
   showToast(skyOverlayEnabled ? "Sky overlay on" : "Sky overlay off");
-  requestAnimationFrame(render);
+  invalidate();
 }
 
 function clientAudioMap(fieldData) {
@@ -1254,13 +1372,14 @@ function updateScoreModulation() {
 }
 
 async function toggleScore() {
+  if (sequencer.open) showPanel(document.querySelector("#compose-tab"));
   if (scoreEnabled) {
     stopScore();
     showToast("Score off");
     statusText.textContent = running ? (audioReactEnabled ? "Audio live" : "Live field") : "Paused";
     return;
   }
-  const map = await fetchAudioMap();
+  const map = (!imported && field?.audio) || await fetchAudioMap();
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) {
     showToast("Web Audio is not supported");
@@ -1309,7 +1428,7 @@ async function toggleScore() {
   scoreToggleButton?.classList.add("active");
   statusText.textContent = "Score live";
   showToast(`Score · ${map.scale} · ${map.bpm} bpm`);
-  requestAnimationFrame(render);
+  invalidate();
 }
 
 function pickRecorderMime() {
@@ -1333,6 +1452,10 @@ async function recordCanvas(seconds = 3) {
     return;
   }
   const stream = canvas.captureStream(30);
+  if (sequencer.playing && sequencer.recordBus) {
+    const audioTrack = sequencer.recordBus.stream.getAudioTracks()[0];
+    if (audioTrack) stream.addTrack(audioTrack.clone());
+  }
   const recorder = new MediaRecorder(stream, { mimeType: mime });
   const chunks = [];
   recorder.ondataavailable = (event) => {
@@ -1343,6 +1466,7 @@ async function recordCanvas(seconds = 3) {
     showToast("Recording failed");
   };
   recorder.onstop = () => {
+    stream.getTracks().forEach(track => track.stop());
     recording = false;
     record3sButton?.classList.remove("active");
     record8sButton?.classList.remove("active");
@@ -1364,7 +1488,7 @@ async function recordCanvas(seconds = 3) {
   if (!running) togglePlayback();
   recorder.start();
   showToast(`Recording ${seconds}s…`);
-  requestAnimationFrame(render);
+  invalidate();
   window.setTimeout(() => {
     if (recorder.state !== "inactive") recorder.stop();
   }, seconds * 1000);
@@ -1382,31 +1506,19 @@ function exportFieldJson() {
 }
 
 async function importFieldJson(file) {
-  const text = await file.text();
-  const payload = JSON.parse(text);
+  if (file.size > 2 * 1024 * 1024) throw new Error("Choose an atlas JSON file under 2 MiB");
+  const payload = JSON.parse(await file.text());
   const response = await fetch("/api/validate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
   });
-  const result = await response.json().catch(() => ({}));
+  const result = await response.json();
   if (!result.valid) throw new Error(result.message || "Invalid field JSON");
-  const next = payload.field && payload.nodes == null ? payload.field : payload;
-  field = next;
-  if (next.seed) seedInput.value = next.seed;
-  if (next.mood) moodInput.value = next.mood;
-  if (next.physics && physicsInput) physicsInput.value = next.physics;
-  syncMoodPicker();
-  selectedNode = null;
-  selectedStarId = null;
-  updateInspector(null);
-  renderStarCatalog(field.stars || []);
-  updateReadout(field);
+  displayField(payload.field && payload.nodes == null ? payload.field : payload, { fromFile: true });
   showToast("Field JSON imported");
-  requestAnimationFrame(render);
 }
 
 const COMMANDS = [
+  { id: "play-sky", label: "Play or pause star sequence", shortcut: "P", run: () => sequencer.toggle() },
   { id: "generate", label: "Regenerate field", shortcut: "R", run: () => loadField().catch(handleError) },
   { id: "save", label: "Save to gallery", shortcut: "S", run: () => saveToGallery().catch(handleError) },
   { id: "export-png", label: "Export PNG", run: exportPng },
@@ -1452,11 +1564,13 @@ function renderCommandList() {
       return item;
     }),
   );
+  commandList.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  if (!items.length) commandList.append("No matching commands.");
 }
 
 function openCommandPalette() {
   commandOpen = true;
-  commandPalette.hidden = false;
+  commandPalette.showModal();
   commandFilter.value = "";
   commandIndex = 0;
   renderCommandList();
@@ -1465,7 +1579,7 @@ function openCommandPalette() {
 
 function closeCommandPalette() {
   commandOpen = false;
-  commandPalette.hidden = true;
+  commandPalette.close();
 }
 
 function runCommand(command) {
@@ -1478,45 +1592,24 @@ function registerServiceWorker() {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
-async function runSearch(query) {
-  const trimmed = query.trim();
-  if (!trimmed) {
-    searchResultsEl.hidden = true;
-    searchResultsEl.replaceChildren();
-    return;
+function runSearch(query) {
+  const search = query.trim().toLowerCase();
+  searchResultsEl.hidden = !search;
+  galleryList.hidden = !!search;
+  searchResultsEl.replaceChildren();
+  if (!search) return;
+  const results = [...gallery, ...presets].filter(item =>
+    [item.title, item.name, item.seed, item.share_code, item.checksum, item.id]
+      .some(value => value?.toLowerCase().includes(search)));
+  for (const item of results) {
+    const button = document.createElement("button");
+    button.className = "search-item";
+    button.append(Object.assign(document.createElement("strong"), { textContent: item.title || item.name }),
+      Object.assign(document.createElement("span"), { textContent: (item.share_code || "Preset") + " · " + item.seed }));
+    button.addEventListener("click", () => restoreItem(item));
+    searchResultsEl.append(button);
   }
-  const response = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
-  if (!response.ok) return;
-  const payload = await response.json();
-  const results = payload.results || [];
-  searchResultsEl.hidden = false;
-  searchResultsEl.replaceChildren(
-    ...results.slice(0, 8).map((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "search-item";
-      const label = item.source === "preset" ? item.name : item.title;
-      const detail = item.source === "preset" ? item.seed : `${item.seed} · ${item.checksum}`;
-      button.innerHTML = `<strong>${label}</strong><span>${item.source} · ${detail}</span>`;
-      button.addEventListener("click", () => {
-        seedInput.value = item.seed;
-        moodInput.value = item.mood || moodInput.value;
-        if (item.metrics) {
-          densityInput.value = String(Math.min(item.metrics.glyphs || 132, 220));
-          turbulenceInput.value = String(Math.round((item.metrics.turbulence || 0.72) * 100));
-          gravityInput.value = String(Math.round((item.metrics.gravity || 0.54) * 100));
-          layersInput.value = String(item.metrics.layers ?? 2);
-          symmetryInput.value = String(item.metrics.symmetry ?? 0);
-        }
-        syncMoodPicker();
-        updateSliderLabels();
-        constellationSearchInput.value = "";
-        searchResultsEl.hidden = true;
-        loadField().catch(handleError);
-      });
-      return button;
-    }),
-  );
+  if (!results.length) searchResultsEl.append("No matching maps or presets.");
 }
 
 async function evolveSeed() {
@@ -1535,7 +1628,7 @@ async function evolveSeed() {
       card.className = `evolution-node${node.seed === bestSeed ? " best" : ""}`;
       card.innerHTML = `
         <span class="gen">Gen ${node.generation}</span>
-        <span class="seed">${node.seed}</span>
+        <span class="seed">${hexify(node.seed)}</span>
         <span class="fitness">fitness ${node.fitness}</span>
       `;
       card.addEventListener("click", () => {
@@ -1553,7 +1646,7 @@ async function evolveSeed() {
 }
 
 async function fetchMoodSuggestion() {
-  const response = await fetch("/api/mood-suggest");
+  const response = await fetch("/api/mood-suggest?hour=" + new Date().getHours());
   if (!response.ok) return null;
   return response.json();
 }
@@ -1568,15 +1661,6 @@ async function applyMoodSuggestion({ reload = true } = {}) {
   showToast(`${payload.period} mood → ${payload.name}`);
 }
 
-async function suggestMoodOnLoad() {
-  if (new URLSearchParams(window.location.search).has("mood")) return;
-  const payload = await fetchMoodSuggestion();
-  if (!payload) return;
-  moodInput.value = payload.mood;
-  syncMoodPicker();
-  updateSliderLabels();
-}
-
 function toggleGyroTilt() {
   if (gyroEnabled) {
     gyroEnabled = false;
@@ -1584,7 +1668,7 @@ function toggleGyroTilt() {
     gyroTiltButton.classList.remove("active");
     window.removeEventListener("deviceorientation", handleDeviceOrientation);
     showToast("Gyroscope tilt off");
-    requestAnimationFrame(render);
+    invalidate();
     return;
   }
 
@@ -1605,42 +1689,50 @@ function enableGyro() {
   gyroTiltButton.classList.add("active");
   window.addEventListener("deviceorientation", handleDeviceOrientation);
   showToast("Gyroscope tilt on");
-  requestAnimationFrame(render);
+  invalidate();
 }
 
 function handleDeviceOrientation(event) {
   gyroTilt = { beta: event.beta || 0, gamma: event.gamma || 0 };
 }
 
+function refreshPlayback() {
+  setIcon(playPauseButton, running ? "pause" : "play", running ? "Pause (Space)" : "Play (Space)");
+  statusDot.parentElement.classList.toggle("paused", !running);
+  statusText.textContent = running ? audioReactEnabled ? "Audio live" : scoreEnabled ? "Score live" : "Live field" : "Paused";
+  lastFrame = 0;
+  invalidate();
+}
+
 function togglePlayback() {
   running = !running;
-  playPauseButton.textContent = running ? "⏸" : "▶";
   if (running) phaseScrubbing = false;
-  statusText.textContent = running ? (audioReactEnabled ? "Audio live" : "Live field") : "Paused";
-  lastFrame = 0;
-  requestAnimationFrame(render);
+  refreshPlayback();
 }
 
 function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen?.();
+  if (!document.body.classList.contains("fullscreen-ui")) {
     document.body.classList.add("fullscreen-ui");
+    document.documentElement.requestFullscreen?.().catch(() => {});
   } else {
-    document.exitFullscreen?.();
     document.body.classList.remove("fullscreen-ui");
+    if (document.fullscreenElement) document.exitFullscreen?.();
   }
+  resize();
 }
 
 function findNodeAt(clientX, clientY) {
   if (!field || !canvas.__positions) return null;
+  const rect = canvas.getBoundingClientRect();
   let closest = null;
   let closestDist = Infinity;
   field.nodes.forEach((node, index) => {
     const pos = canvas.__positions[index];
-    const dx = pos.x - clientX;
-    const dy = pos.y - clientY;
+    if (!pos?.visible) return;
+    const dx = pos.x - clientX + rect.left;
+    const dy = pos.y - clientY + rect.top;
     const dist = Math.hypot(dx, dy);
-    if (dist < node.r * 4.5 && dist < closestDist) {
+    if (dist < Math.max(sequencer.open ? 17 : 8, node.r * 4.5) && dist < closestDist) {
       closest = node;
       closestDist = dist;
     }
@@ -1649,7 +1741,7 @@ function findNodeAt(clientX, clientY) {
 }
 
 function handleError(error) {
-  statusText.textContent = error.message;
+  statusText.textContent = "Check input";
   showToast(error.message);
 }
 
@@ -1658,74 +1750,26 @@ form.addEventListener("submit", (event) => {
   loadField().catch(handleError);
 });
 
-[moodInput, moodBInput, densityInput, gravityInput, layersInput, symmetryInput, physicsInput].forEach((control) => {
-  control.addEventListener("input", () => {
-    updateSliderLabels();
-    if (!control) return;
-    if (control === moodInput) syncMoodPicker();
-    if (control === moodBInput) {
-      window.clearTimeout(blendDebounce);
-      blendDebounce = window.setTimeout(() => loadField().catch(handleError), 220);
-      return;
-    }
-    loadField().catch(handleError);
-  });
-});
-
-blendInput.addEventListener("input", () => {
-  updateSliderLabels();
-  window.clearTimeout(blendDebounce);
-  blendDebounce = window.setTimeout(() => loadField().catch(handleError), 220);
-});
-
-mixInput.addEventListener("input", () => {
-  updateSliderLabels();
-  window.clearTimeout(remixDebounce);
-  remixDebounce = window.setTimeout(() => loadField().catch(handleError), 280);
-});
-
-remixWithInput.addEventListener("input", () => {
-  window.clearTimeout(remixDebounce);
-  remixDebounce = window.setTimeout(() => loadField().catch(handleError), 420);
-});
-
-turbulenceInput.addEventListener("input", () => {
-  updateSliderLabels();
-  if (field) {
-    field.metrics.turbulence = Number(turbulenceInput.value) / 100;
-    statusText.textContent = "Turbulence live";
-  }
-  window.clearTimeout(turbulenceDebounce);
-  turbulenceDebounce = window.setTimeout(() => loadField().catch(handleError), 280);
+[moodBInput, densityInput, gravityInput, layersInput, symmetryInput, physicsInput,
+  blendInput, mixInput, remixWithInput, turbulenceInput].forEach(control => {
+  control.addEventListener("input", scheduleGeneration);
 });
 
 speedInput.addEventListener("input", updateSliderLabels);
 
-phaseInput.addEventListener("pointerdown", () => {
-  phaseScrubbing = true;
-  running = false;
-  playPauseButton.textContent = "▶";
-});
-
 phaseInput.addEventListener("input", () => {
   phaseScrubbing = true;
   running = false;
-  playPauseButton.textContent = "▶";
   animationTime = timeFromPhase(phaseInput.value);
   updateSliderLabels();
-  statusText.textContent = "Scrubbing";
-  requestAnimationFrame(render);
-});
-
-phaseInput.addEventListener("pointerup", () => {
-  phaseScrubbing = true;
+  refreshPlayback();
 });
 
 phaseResetButton.addEventListener("click", () => {
   phaseInput.value = "0";
   animationTime = 0;
   updateSliderLabels();
-  requestAnimationFrame(render);
+  invalidate();
 });
 
 shuffleButton.addEventListener("click", () => {
@@ -1734,7 +1778,7 @@ shuffleButton.addEventListener("click", () => {
   loadField().catch(handleError);
 });
 
-regenerateButton.addEventListener("click", () => loadField().catch(handleError));
+
 playPauseButton.addEventListener("click", togglePlayback);
 audioReactButton.addEventListener("click", () => toggleAudioReact().catch(handleError));
 scoreToggleButton?.addEventListener("click", () => toggleScore().catch(handleError));
@@ -1760,16 +1804,16 @@ commandPalette?.addEventListener("click", (event) => {
 cvdInput?.addEventListener("change", () => {
   cvdMode = cvdInput.value || "none";
   if (field) {
-    renderClusterLegend(field.clusters || []);
+    syncShareUrl();
     updateReadout(field);
-    requestAnimationFrame(render);
+    invalidate();
   }
 });
 trailsButton.addEventListener("click", () => {
   trailsEnabled = !trailsEnabled;
   trailsButton.classList.toggle("active", trailsEnabled);
   showToast(trailsEnabled ? "Particle trails on" : "Particle trails off");
-  requestAnimationFrame(render);
+  invalidate();
 });
 compareModeButton.addEventListener("click", () => setCompareMode(!compareMode));
 compareClose.addEventListener("click", () => setCompareMode(false));
@@ -1780,7 +1824,8 @@ compareForm.addEventListener("submit", (event) => {
 [compareDensityInput, compareTurbulenceInput, compareMoodInput].forEach((control) => {
   control.addEventListener("input", () => {
     updateSliderLabels();
-    loadCompareField().catch(handleError);
+    clearTimeout(compareDebounce);
+    compareDebounce = setTimeout(() => loadCompareField().catch(handleError), 200);
   });
 });
 savePngButton.addEventListener("click", exportPng);
@@ -1789,14 +1834,12 @@ savePoster4xButton.addEventListener("click", () => exportPoster(4));
 saveSvgButton.addEventListener("click", exportSvg);
 saveGalleryButton.addEventListener("click", () => saveToGallery().catch(handleError));
 shareUrlButton.addEventListener("click", () => copyShareUrl().catch(handleError));
+document.querySelector("#export-share").addEventListener("click", () => copyShareUrl().catch(handleError));
 shareCodeButton.addEventListener("click", () => copyShareCode().catch(handleError));
 evolveSeedButton.addEventListener("click", () => evolveSeed().catch(handleError));
 gyroTiltButton.addEventListener("click", toggleGyroTilt);
 moodSuggestButton.addEventListener("click", () => applyMoodSuggestion().catch(handleError));
-constellationSearchInput.addEventListener("input", () => {
-  window.clearTimeout(searchDebounce);
-  searchDebounce = window.setTimeout(() => runSearch(constellationSearchInput.value).catch(handleError), 240);
-});
+constellationSearchInput.addEventListener("input", () => runSearch(constellationSearchInput.value));
 fullscreenButton.addEventListener("click", toggleFullscreen);
 galleryRefreshButton.addEventListener("click", () => loadGallery().catch(handleError));
 inspectorClose.addEventListener("click", () => {
@@ -1804,7 +1847,7 @@ inspectorClose.addEventListener("click", () => {
   selectedStarId = null;
   renderStarCatalog(field?.stars || []);
   updateInspector(null);
-  requestAnimationFrame(render);
+  invalidate();
 });
 
 presetSelect.addEventListener("change", () => {
@@ -1832,11 +1875,13 @@ canvas.addEventListener("pointermove", (event) => {
     if (Math.hypot(dx, dy) > 3) sphereDrag.moved = true;
     sphereRot.yaw = sphereDrag.yaw + dx * 0.008;
     sphereRot.pitch = Math.max(-1.2, Math.min(1.2, sphereDrag.pitch + dy * 0.008));
-    requestAnimationFrame(render);
+    invalidate();
   }
+  const rect = canvas.getBoundingClientRect();
+  const frame = Chart.bounds(width, height);
   pointer = {
-    x: event.clientX / Math.max(width, 1),
-    y: event.clientY / Math.max(height, 1),
+    x: .5 + (event.clientX - rect.left - frame.x) / frame.diameter,
+    y: .5 + (event.clientY - rect.top - frame.y) / frame.diameter,
     active: !sphereDrag,
   };
 });
@@ -1847,6 +1892,7 @@ canvas.addEventListener("pointerleave", () => {
 
 canvas.addEventListener("pointerup", () => {
   const dragged = sphereDrag?.moved;
+  if (dragged) syncShareUrl();
   sphereDrag = dragged ? { moved: true } : null;
   window.setTimeout(() => {
     if (sphereDrag?.moved) sphereDrag = null;
@@ -1859,20 +1905,27 @@ canvas.addEventListener("click", (event) => {
     return;
   }
   const node = findNodeAt(event.clientX, event.clientY);
+  if (sequencer.open) {
+    if (node) sequencer.add(node.id);
+    else showToast("Choose a bright star or use the star list.");
+    return;
+  }
   selectedNode = node;
   const star = field?.stars?.find((item) => item.id === node?.id);
   selectedStarId = star?.id ?? null;
   renderStarCatalog(field?.stars || []);
   updateInspector(node, star?.name);
-  requestAnimationFrame(render);
+  invalidate();
 });
 
+new ResizeObserver(resize).observe(canvasStage);
 window.addEventListener("resize", resize);
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement) document.body.classList.remove("fullscreen-ui");
 });
 
 window.addEventListener("keydown", (event) => {
+  if (exportPanel.open) return;
   if (commandOpen) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -1891,7 +1944,7 @@ window.addEventListener("keydown", (event) => {
       renderCommandList();
       return;
     }
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && event.target === commandFilter) {
       event.preventDefault();
       const items = visibleCommands();
       if (items[commandIndex]) runCommand(items[commandIndex]);
@@ -1906,11 +1959,29 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (event.target.matches("input, textarea, select")) return;
+  if (event.key === "Escape") {
+    if (!inspector.hidden) inspectorClose.click();
+    else if (!mapLayers.hidden) layersToggle.click();
+    else if (document.body.classList.contains("fullscreen-ui") && !document.fullscreenElement) toggleFullscreen();
+    return;
+  }
+  if (event.target.matches("input, textarea, select") || commandOpen) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    if (sequencer.open) (event.shiftKey ? sequencer.controls.redo : sequencer.controls.undo).click();
+    else if (event.shiftKey) redo.click();
+    else undo.click();
+    return;
+  }
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (event.key === " " && event.target.matches("button, summary, a")) return;
   const key = event.key.toLowerCase();
   if (key === " ") {
     event.preventDefault();
-    togglePlayback();
+    if (sequencer.open) sequencer.toggle();
+    else togglePlayback();
+  } else if (key === "p") {
+    sequencer.toggle();
   } else if (key === "r") {
     loadField().catch(handleError);
   } else if (key === "s") {
@@ -1931,19 +2002,117 @@ window.addEventListener("keydown", (event) => {
 
 window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
   reducedMotion = event.matches;
-  if (reducedMotion) animationTime = 0;
+  if (reducedMotion && running) togglePlayback();
 });
 
+const ICONS = {
+  left: "m15 6-6 6 6 6",
+  right: "m9 6 6 6-6 6",
+  music: "M9 17V5l11-2v12M9 17c0 4-7 5-7 1 0-3 7-5 7-1m11-2c0 4-7 5-7 1 0-3 7-5 7-1",
+  undo: "M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3",
+  redo: "m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3",
+  bookmark: "M6 3h12v18l-6-4-6 4z",
+  link: "m10 14 4-4m-2-3 3-3a4 4 0 0 1 6 6l-3 3m-6 4-3 3a4 4 0 0 1-6-6l3-3",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  pause: "M8 5v14h1V5zm7 0v14h1V5z",
+  play: "M7 4v16l12-8z",
+  reset: "M4 4v6h6M4 10a8 8 0 1 1 1 7",
+  audio: "M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4",
+  layers: "m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5m-20 4 10 5 10-5",
+  globe: "M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0m0 0h18m-9-9c-5 5-5 13 0 18 5-5 5-13 0-18",
+  compare: "M3 4h18v16H3zm9 0v16m-6-4V8m3 0v8",
+  expand: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  sliders: "M3 7h7m4 0h7m-18 10h3m4 0h11M10 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  stars: "M5 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0m17 2a2 2 0 1 1-4 0 2 2 0 1 1 4 0m-9 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M4 7l6 10m2 0 7-8M5 5l13 2",
+  book: "M3 4v16M7 4v16M11 4v16m4-15 5 15",
+  shuffle: "M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3",
+  spark: "M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3M19 2v6m-3-3h6",
+  close: "M5 5l14 14M5 19 19 5",
+  trash: "M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7",
+};
+
+function setIcon(button, name, title) {
+  if (title) {
+    button.title = title;
+    button.setAttribute("aria-label", title);
+  }
+  button.querySelector("svg")?.remove();
+  button.insertAdjacentHTML("afterbegin",
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);
+}
+
+document.querySelectorAll("[data-icon]").forEach(button => setIcon(button, button.dataset.icon, button.title));
+undo.addEventListener("click", () => travel(previousFields, nextFields));
+redo.addEventListener("click", () => travel(nextFields, previousFields));
+
+const tabs = [...document.querySelectorAll("[role=tab]")];
+const sequencer = new StarSequencer();
+function showPanel(active) {
+  tabs.forEach(tab => {
+    const selected = tab === active;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  });
+  document.querySelector(".panels").scrollTop = 0;
+  sequencer.setOpen(active.id === "score-tab");
+  if (active.id === "stars-tab" && field && !identiconEl.childElementCount) loadIdenticon(field.seed, field.mood);
+}
+tabs.forEach(tab => tab.addEventListener("click", () => showPanel(tab)));
+
+function navigateChoices(container, elements, row) {
+  container.addEventListener("keydown", event => {
+    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row };
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    const index = (elements.indexOf(event.target) + moves[event.key] + elements.length) % elements.length;
+    elements[index].focus();
+    elements[index].click();
+  });
+}
+
+layersToggle.addEventListener("click", () => {
+  mapLayers.hidden = !mapLayers.hidden;
+  layersToggle.setAttribute("aria-expanded", String(!mapLayers.hidden));
+});
+mapLayers.addEventListener("change", event => {
+  layerState[event.target.dataset.layer] = event.target.checked;
+  syncShareUrl();
+  invalidate();
+});
+document.addEventListener("pointerdown", event => {
+  if (!mapLayers.hidden && !mapLayers.contains(event.target) && !layersToggle.contains(event.target)) layersToggle.click();
+});
+document.querySelectorAll("button[aria-pressed]").forEach(button => {
+  new MutationObserver(() => button.setAttribute("aria-pressed", String(button.classList.contains("active"))))
+    .observe(button, { attributes: true, attributeFilter: ["class"] });
+});
+
+document.getElementById("export-midi").onclick = () => sequencer.controls.midi.click();
+document.getElementById("export-wav").onclick = () => sequencer.controls.wav.click();
+document.querySelector("#export").addEventListener("click", () => {
+  if (!field) return;
+  document.querySelector("#export-size").textContent = field.title + " · " + canvas.width + " × " + canvas.height + " px";
+  document.getElementById("sound-exports").hidden = !sequencer.open || !sequencer.notes.length;
+  if (sequencer.playing && sequencer.recordBus) document.getElementById("export-size").textContent += " · Video with audio";
+  exportPanel.showModal();
+});
+exportPanel.addEventListener("click", event => {
+  if (event.target.closest("button") || event.target === exportPanel) exportPanel.close();
+});
+commandPalette.addEventListener("close", () => { commandOpen = false; });
+commandPalette.querySelector("[data-close]").addEventListener("click", closeCommandPalette);
+
 buildMoodPicker();
+syncMoodPicker();
 updateSliderLabels();
 applyParamsFromUrl();
+navigateChoices(moodPicker, [...moodPicker.querySelectorAll("button")], 6);
+navigateChoices(document.querySelector(".tabs"), tabs, 1);
 renderSeedHistory();
 registerServiceWorker();
 loadSkyCatalog().catch(() => {});
-loadPresets().catch(() => {});
-loadGallery().catch(() => {});
-suggestMoodOnLoad()
-  .then(() => loadField({ pushHistory: false }))
-  .catch(handleError);
+loadPresets().catch(handleError);
+loadGallery().catch(handleError);
+loadField({ pushHistory: false }).catch(handleError);
 resize();
-requestAnimationFrame(render);
