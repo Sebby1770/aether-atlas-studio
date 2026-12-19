@@ -2,11 +2,36 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
+**[Download Sky Concert](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/sky-concert.html)** · Open the downloaded HTML in a browser, press **Play concert** or tap a star. The whole performance runs offline.
+
+![Sky Concert opens on Violet Current, one of five playable worlds with rings, a twelve-star melody and a synchronized audio transport](docs/concert.jpg)
+
+## Sky Concert
+
+Five fictional worlds form a 75-second stereo concert. Each movement draws its twelve brightest stars from the same Python engine as the full editor. The first pass plays their melody. On the second pass, a lower voice answers from the opposite side of the stereo field. The browser shades each planet, builds its rings and synthesizes both voices from scratch.
+
+- **Explore.** Select a movement or drag the timeline. Tap a star to start from its note. Tab to the stars, move between them with the left and right arrows and press Enter to play. Away from the stars and sliders, the arrow keys change movements. The motion control respects your system preference.
+- **Remix.** Change the order and set a tempo from 60 to 144 BPM. Choose Glass, Harp or Halo for each world. Orbit follows the stars clockwise, Weave alternates between opposite sides, and Mass starts with the heaviest stars. Apply the remix to return to the beginning.
+- **Keep or share.** Save the complete interactive HTML or a 16-bit, 32 kHz stereo WAV. Share links preserve the arrangement in the URL fragment. Links to a file or local server need the same local path or server, so send the HTML itself to a friend.
+- **Edit a movement.** When running Studio locally, open **Concert** and choose **Save concert → Open this movement in Studio**. The original twelve-star route, tempo, key, scale and instrument reopen in the score editor. The answering voice belongs to the concert arrangement.
+
+### Build the standalone player
+
+```bash
+python3 -m aether_atlas.concert --output dist/index.html
+```
+
+Open `dist/index.html` directly or host that one file under any static URL. It contains the five curated fields and the complete player, with no network requests or third-party runtime. The Python editor below supports arbitrary seeds, gallery management and the full API.
+
+After changing the concert or shared music code, refresh the download with `python3 -m aether_atlas.concert --output docs/sky-concert.html`. The [build workflow](.github/workflows/pages.yml) runs both test suites on pushes to main and pull requests, then compares that download with a fresh build. To publish the player, configure GitHub Pages to use GitHub Actions and manually run **Test and build Sky Concert** from main with **Publish Sky Concert to GitHub Pages** checked. The deployment artifact contains only the generated player.
+
+## Studio
+
 ![Violet Current, a gold and indigo star chart generated from Midnight Relay, with the Compose controls open](docs/studio.jpg)
 
 The project uses only the Python standard library on the backend and plain HTML/CSS/JavaScript on the frontend.
 
-## Run
+### Run
 
 ```bash
 python3 app.py
@@ -186,10 +211,10 @@ curl -X DELETE "http://127.0.0.1:8765/api/gallery/ABC123"
 python3 -m unittest discover -s tests -v
 ```
 
-To check the sequencer, audio synthesis and file encoders, run the optional JavaScript tests with Node.js 20 or newer.
+To check the concert build, sequencer, audio synthesis and file encoders, run the JavaScript tests with Node.js 20 or newer and Python available as `python3`.
 
 ```bash
-node --test tests/test_score.cjs
+node --test tests/*.cjs
 ```
 
 ## What Makes It Fun
@@ -255,6 +280,10 @@ aether-atlas-studio/
   CHANGELOG.md
   aether_atlas/
     field.py
+    concert.py
+    concert.html
+  docs/
+    sky-concert.html (generated download)
   data/
     gallery.json (runtime, gitignored)
   static/
@@ -262,6 +291,10 @@ aether-atlas-studio/
     styles.css
     app.js
     chart.js
+    concert.css
+    concert.js
+    concert-model.js
+    planet.js
     music.js
     audio-worker.js
     sequencer.js
@@ -273,4 +306,6 @@ aether-atlas-studio/
     test_server.py
     test_studio.py
     test_score.cjs
+    test_concert.py
+    test_concert.cjs
 ```

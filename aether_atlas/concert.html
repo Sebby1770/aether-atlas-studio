@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-plan="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070810">
+  <title>Aether Atlas · Sky Concert</title>
+  <meta name="description" content="Play five constellations as a stereo concert. Rearrange the music and keep your own offline edition.">
+  <link rel="icon" href="data:image/svg+xml;base64,{{icon}}">
+  <style>{{styles}}</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="frame">
+  <header>
+    <div class="identity">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="24" cy="24" r="16.5" opacity=".65"/>
+        <ellipse cx="24" cy="24" rx="10" ry="24.5" transform="rotate(48 24 24)"/>
+        <path fill="currentColor" stroke="none" d="M24 1Q25 23 41 24Q25 25 24 47Q23 25 7 24Q23 23 24 1"/>
+        <circle cx="38" cy="10" r="2" fill="currentColor"/>
+      </svg>
+      Aether Atlas <span class="caps">Sky concert</span>
+    </div>
+    <nav aria-label="Concert actions">
+      <button id="remix" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Remix</button>
+      <button id="share" aria-label="Share concert" title="Share concert" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 1 0-5.6-5.7L12 6.2M14 11a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.6 5.7l2.4-2.4"/></svg><span>Share</span></button>
+      <button id="save" class="outline" aria-label="Save concert" title="Save concert" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Save concert</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="orbit" role="group" aria-label="Play from a star. Use the left and right arrows to move between notes."></div>
+    <div class="intro">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="caps chapter"><span id="movement"></span><span class="line"></span><span id="key"></span></div>
+        <h1><span id="first"></span> <i id="second"></i></h1>
+      </div>
+      <p id="story"></p>
+      <div class="transport">
+        <button id="play" class="gold" aria-keyshortcuts="Space">
+          <svg id="triangle" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l15-9z"/></svg>
+          <svg id="pause" viewBox="0 0 24 24" hidden><path stroke-width="5" d="M7 5v14M17 5v14"/></svg>
+          <span>Play concert</span>
+        </button>
+        <button id="prev" aria-label="Previous movement" title="Previous movement (Left)" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 5v14L7 12z"/><path d="M5 5v14"/></svg></button>
+        <button id="next" aria-label="Next movement" title="Next movement (Right)" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5v14l11-7z"/><path d="M19 5v14"/></svg></button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="readout">
+      <div class="caps live"><b id="note"></b><span id="star"></span></div>
+      <div class="levels">
+        <span id="instrument" class="caps"></span>
+        <button id="mute" title="Mute" aria-label="Mute" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path id="cross" hidden d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <input id="volume" type="range" min="0" max="100" value="74" aria-label="Volume">
+        <button id="motion" title="Reduce motion" aria-label="Reduce motion" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
+        </button>
+        <button id="full" title="Full screen" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+    </div>
+    <div class="timeline">
+      <span id="current">0:00</span>
+      <input type="range" min="0" max="120" step=".1" value="0" id="seek" aria-label="Seek within concert">
+      <span id="duration"></span>
+    </div>
+    <nav aria-label="Movements" id="chapters"></nav>
+  </footer>
+</div>
+<dialog id="mix-panel" aria-labelledby="mix-title">
+  <button class="close" aria-label="Close remix">×</button>
+  <h2 id="mix-title">Remix the sky</h2>
+  <p>Arrange the movements and choose how each melody travels between its stars.</p>
+  <label class="tempo" for="bpm">Tempo <input id="bpm" type="range" min="60" max="144"><output for="bpm"></output></label>
+  <div id="mix-rows"></div>
+  <div class="actions">
+    <button id="reset">Original</button>
+    <button id="shuffle">Shuffle</button>
+    <button class="gold" id="apply">Apply remix</button>
+  </div>
+</dialog>
+<dialog id="save-panel" aria-labelledby="save-title">
+  <button class="close" aria-label="Close save">×</button>
+  <h2 id="save-title">Take it with you</h2>
+  <p>Keep your current arrangement. Both files are created directly on this device.</p>
+  <button class="file" id="html"><span>Offline concert<small>Interactive player with all five worlds</small></span><b>HTML ↓</b></button>
+  <button class="file" id="wav"><span>Stereo soundtrack<small>Full concert · 32 kHz · 16-bit</small></span><b>WAV ↓</b></button>
+  <a id="studio" hidden>Open this movement in Studio ↗</a>
+</dialog>
+<dialog id="share-panel" aria-labelledby="share-title">
+  <button class="close" aria-label="Close share">×</button>
+  <h2 id="share-title">Share the concert</h2>
+  <p id="explain"></p>
+  <input id="link" type="text" readonly aria-label="Concert link">
+  <button class="gold" id="copy">Copy link</button>
+</dialog>
+<div id="message" role="status"></div>
+<noscript>This concert needs JavaScript to draw the sky and synthesize music.</noscript>
+<script type="application/json" id="catalogue">{{catalogue}}</script>
+<script>{{scripts}}</script>
+</body>
+</html>

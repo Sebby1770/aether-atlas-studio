@@ -31,6 +31,7 @@ from aether_atlas import (
     suggest_mood_for_hour,
     validate_field,
 )
+from aether_atlas.concert import compile_concert
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -498,7 +499,7 @@ class AtlasHandler(BaseHTTPRequestHandler):
         except (ValueError, TypeError, OverflowError) as exc:
             self._send_json({"error": "bad_request", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
-    def _apply_security_headers(self) -> None:
+    def _apply_security_headers(self, script_hash: str = "") -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -507,10 +508,11 @@ class AtlasHandler(BaseHTTPRequestHandler):
             "camera=(), microphone=(self), geolocation=(), accelerometer=(self), gyroscope=(self)",
         )
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        scripts = f"'self' {script_hash}".rstrip()
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; "
+            f"script-src {scripts}; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; "
             "worker-src 'self'; frame-ancestors 'none'",
         )
 
@@ -538,15 +540,19 @@ class AtlasHandler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.FORBIDDEN)
             return
 
-        if not target.is_file():
-            target = STATIC / "index.html"
-
-        content = target.read_bytes()
-        mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        script_hash = ""
+        if request_path == "/concert":
+            content, script_hash = compile_concert()
+            mime = "text/html; charset=utf-8"
+        else:
+            if not target.is_file():
+                target = STATIC / "index.html"
+            content = target.read_bytes()
+            mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(content)))
-        self._apply_security_headers()
+        self._apply_security_headers(script_hash)
         self.end_headers()
         if send_body:
             self.wfile.write(content)

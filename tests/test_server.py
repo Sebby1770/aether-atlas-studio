@@ -64,6 +64,20 @@ class ServerApiTests(unittest.TestCase):
         connection.close()
         return response, data
 
+    def test_concert_policy_is_limited_to_the_bundled_player(self):
+        expected, script_hash = app.compile_concert()
+        get, html = self._request("GET", "/concert")
+        head, empty = self._request("HEAD", "/concert")
+        studio, index = self._request("GET", "/")
+        self.assertEqual(get.status, 200)
+        self.assertEqual(html, expected)
+        self.assertIn(script_hash, get.getheader("Content-Security-Policy"))
+        self.assertNotIn(script_hash, studio.getheader("Content-Security-Policy"))
+        self.assertIn(b'href="/concert"', index)
+        self.assertEqual(head.status, 200)
+        self.assertEqual(empty, b"")
+        self.assertEqual(int(head.getheader("Content-Length")), len(html))
+
     def test_get_field_returns_json(self):
         response, data = self._request("GET", "/api/field?seed=test-signal&mood=signal&layers=3&symmetry=1")
         self.assertEqual(response.status, 200)

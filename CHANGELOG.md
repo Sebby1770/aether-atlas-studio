@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added **Sky Concert**, a five-movement interactive performance with procedural planets, playable stars, synchronized stereo synthesis and a second voice on each return.
+- Added arrangement editing, share links, standalone HTML and WAV downloads, and a path from the local player back to the Studio score editor.
+- Added a reproducible single-file build, a checked-in offline edition and a manually gated Pages deployment workflow.
+
 - Added **Play sky**, an editable 24-beat star sequencer with a synchronized chart, piano roll and audio clock. Each field starts with a deterministic 12-star orbit.
 - Added local stereo synthesis in a web worker, MIDI and WAV downloads, score URLs, score-aware gallery and JSON round trips, and WebM recording with the playing score.
 

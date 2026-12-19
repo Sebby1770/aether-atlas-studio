@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="en" data-plan="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070810">
+  <title>Aether Atlas · Sky Concert</title>
+  <meta name="description" content="Play five constellations as a stereo concert. Rearrange the music and keep your own offline edition.">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTdjMThiIj4KICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxNi41IiBzdHJva2Utb3BhY2l0eT0iLjYiLz4KICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNCIgcng9IjEwIiByeT0iMjQuNSIgdHJhbnNmb3JtPSJyb3RhdGUoNDggMjQgMjQpIi8+CiAgPHBhdGggZmlsbD0iI2U3YzE4YiIgc3Ryb2tlPSJub25lIiBkPSJNMjQgMVEyNSAyMyA0MSAyNFEyNSAyNSAyNCA0N1EyMyAyNSA3IDI0UTIzIDIzIDI0IDEiLz4KICA8Y2lyY2xlIGN4PSIzOCIgY3k9IjEwIiByPSIyIiBmaWxsPSIjZTdjMThiIi8+Cjwvc3ZnPgo=">
+  <style>:root {
+  color-scheme: dark;
+  --gold: #efc88f;
+  --paper: #fff8eb;
+  --line: #f2e9ff30;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --gutter: clamp(28px, 5vw, 108px);
+  color: var(--paper);
+  background: #07080f;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+body { position: relative }
+button, input, select, a { font: inherit; color: inherit; min-width: 0 }
+button, select, a, input[type=range] { cursor: pointer }
+button, nav, header, .identity, .chapter, .transport, .timeline, .readout, .live, .levels, .tempo, .actions {
+  display: flex;
+  align-items: center;
+}
+button {
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  padding: 0 16px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 520;
+  min-height: 42px;
+  justify-content: center;
+}
+button svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+button:hover:not(:disabled) { background-color: #f2ecff14 }
+button:disabled { opacity: .35; cursor: default }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+button.outline { border-color: #f2e9ff4d }
+button.gold { background: var(--gold); color: #261c14; font-weight: 620; padding-inline: 21px }
+button.gold:hover:not(:disabled) { background: #ffddad }
+.caps { font: 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--gold) }
+#sky { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none }
+.frame {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(480px, 1fr) auto;
+  padding: 0 var(--gutter);
+  background: linear-gradient(90deg, #06070ed6, #06070e9c 25%, transparent 55%),
+    linear-gradient(#06070e99, transparent 23%, transparent 65%, #06070edb 88%, #06070e);
+}
+header, .readout, .actions { justify-content: space-between }
+header { padding-top: clamp(18px, 3.6vh, 52px); gap: 10px }
+.identity { font: 29px var(--serif); letter-spacing: -1px; gap: 12px; white-space: nowrap }
+.identity svg { color: var(--gold) }
+.identity span { margin-left: 9px; padding-left: 22px; border-left: 1px solid var(--line); letter-spacing: .2em }
+#save { margin-left: 12px; padding-inline: 20px }
+main { display: grid; grid-template-columns: 39% 61%; align-items: center; padding: 30px 0 }
+#orbit { grid-area: 1 / 2; align-self: stretch }
+.intro { grid-area: 1 / 1; padding-left: 1.6vw; position: relative }
+.chapter { gap: 16px; white-space: nowrap }
+.line { width: 34px; height: 1px; background: var(--gold); opacity: .56 }
+#key { color: #d5d1dc }
+h1 { font: normal clamp(78px, min(8.6vw, 13vh), 155px)/.88 var(--serif); letter-spacing: -.058em; margin: 30px 0 21px }
+h1 i { display: block; font-weight: 400; color: #eedbc4; padding-right: 6px }
+#story { max-width: 345px; font-size: clamp(15px, 1.15vw, 19px); line-height: 1.64; color: #d1d1dd }
+.transport { margin-top: 30px; gap: 10px }
+.transport button { width: 46px; height: 46px; padding: 0; border-color: var(--line); background-color: #11132156 }
+.transport button:hover { border-color: var(--gold) }
+#play { width: 178px; height: 52px; background: var(--gold); font-size: 15px; margin-right: 8px }
+#play:hover { background: #ffddad }
+footer { padding: 0 0 clamp(20px, 4vh, 56px) }
+.readout { gap: 10px }
+.live { gap: 12px; color: #d7d5e2; letter-spacing: .1em }
+.live b { font-size: 13px; min-width: 35px; color: var(--gold); border-right: 1px solid var(--line); padding-right: 11px }
+.levels { gap: 6px }
+.levels .caps { color: #d7d5e2; margin-right: 10px }
+.levels button { width: 36px; min-height: 36px }
+#motion[aria-pressed=true] { color: var(--gold); border-color: var(--gold) }
+.timeline { gap: 18px; font: 12px var(--mono); color: #dbd6e1; margin: 0 0 clamp(14px, 2vh, 30px) }
+input[type=range] {
+  --progress: 0%;
+  --bar: linear-gradient(to right, var(--gold) var(--progress), #ffffff40 var(--progress));
+  flex: 1;
+  margin: 0;
+  appearance: none;
+  background: var(--bar) center / 100% 3px no-repeat;
+  height: 30px;
+}
+input[type=range]::-webkit-slider-thumb { appearance: none; background: var(--gold); border-radius: 50%; width: 11px; height: 11px }
+input[type=range]::-moz-range-thumb { background: var(--gold); border-radius: 50%; border: 0; width: 11px; height: 11px }
+#volume { width: 80px; margin-right: 8px }
+#chapters { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1vw, 22px) }
+#chapters button {
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 15% 100%, var(--tint), transparent 80%), #10111b90;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 12px .6vw;
+  gap: .5vw;
+  min-height: 84px;
+}
+#chapters button[aria-current=true] { border-color: var(--gold); background-color: #efc88f0e }
+#chapters button:hover { border-color: #fce8cd88; background-color: #191a28 }
+#chapters canvas { width: clamp(55px, 5.7vw, 100px); height: auto; flex: none }
+#chapters strong { display: block; font: clamp(16px, 1.36vw, 24px) var(--serif); letter-spacing: -.02em; margin-top: 3px }
+#chapters .caps { font-size: 10px; color: #b9b5c4 }
+#chapters [aria-current] .caps { color: var(--gold) }
+dialog { padding: 34px; width: min(92vw, 480px); border-radius: 18px; border: 1px solid var(--line); background: #12131f; color: var(--paper) }
+dialog::backdrop { background: #040411ab; backdrop-filter: blur(12px) }
+.close { position: absolute; right: 13px; top: 12px; width: 40px; font: 29px var(--serif) }
+h2 { font: 35px/1.2 var(--serif); letter-spacing: -.03em; margin: 0 24px 8px 0 }
+dialog p { color: #c5c3d1; margin-bottom: 22px }
+#mix-panel { width: min(94vw, 620px) }
+.tempo { gap: 19px; margin-bottom: 12px }
+.tempo output { font: 13px var(--mono); color: var(--gold) }
+.mix-row { padding: 11px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 95px 95px 36px 36px; gap: 8px; align-items: center }
+.mix-row strong { font: 19px var(--serif) }
+.mix-row button { border: 1px solid var(--line); font-size: 18px; min-height: 36px }
+select, #link { background: #1b1d2c; border-radius: 8px; border: 1px solid var(--line); height: 38px; padding-inline: 8px; font-size: 14px }
+#link { width: 100%; margin-bottom: 14px }
+.actions { margin-top: 19px }
+#apply { margin-left: auto }
+.file { justify-content: space-between; text-align: left; width: 100%; padding: 16px; border-radius: 10px; border-color: var(--line); margin-top: 12px; font-size: 16px }
+.file small { display: block; font-weight: 400; color: #c2c1cf }
+.file b, #studio { color: var(--gold); font: 14px var(--mono); white-space: nowrap }
+#studio { display: inline-block; margin-top: 22px }
+#message:not(:empty), noscript { position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%); background: #201e2d; border: 1px solid var(--line); padding: 12px 18px; border-radius: 8px }
+@media (max-width: 1080px) {
+  :root { --gutter: 3.5vw }
+  .intro { padding-left: 0 }
+  #chapters canvas { width: 5vw }
+  #chapters button { gap: 3px }
+  #chapters strong { font-size: 1.68vw }
+}
+@media (max-width: 860px) {
+  .identity span, #share span, #save span, #instrument { display: none }
+  #save, #share { margin-left: 0; padding: 0; width: 42px }
+  #play { width: 160px }
+  .transport { gap: 6px }
+  #story { max-width: 287px }
+  .chapter { gap: 9px }
+  #chapters canvas { width: 7vw }
+  #chapters button { flex-direction: column; align-items: center; text-align: center; padding: 8px 2px }
+  #chapters .caps { display: none }
+  #chapters strong { font-size: 15px }
+}
+@media (max-width: 700px) {
+  :root { --gutter: 5vw }
+  .frame {
+    grid-template-rows: auto 1fr auto;
+    background: linear-gradient(#06070e99, transparent 15%, transparent 36%, #06070ea3 55%, #06070ee0 95%);
+  }
+  header { padding-top: 14px; gap: 0 }
+  .identity { font-size: 22px; gap: 6px }
+  .identity svg { width: 31px; height: 31px }
+  #share, #save { width: 36px; min-height: 38px }
+  #remix { font-size: 13px; padding-inline: 6px; gap: 5px }
+  main { grid-template-columns: 100%; grid-template-rows: minmax(min(74vw, 39vh), 1fr) auto; padding: 10px 0 20px }
+  #orbit { grid-area: 1 / 1 }
+  .intro { grid-area: 2 / 1; text-align: center; padding-top: 12px }
+  h1 { font-size: min(12.4vw, 67px); margin: 14px auto 13px; letter-spacing: -.055em }
+  h1 i { display: inline; padding: 0 }
+  #story { margin: auto; max-width: 350px; font-size: 14px; line-height: 1.52; min-height: 3.04em }
+  .chapter, .transport { justify-content: center }
+  .chapter { font-size: 10px }
+  .transport { margin-top: 20px; gap: 10px }
+  .transport button { width: 42px; height: 42px }
+  #play { order: 1; height: 46px; margin-right: 0; font-size: 14px }
+  #next { order: 2 }
+  footer { padding-bottom: 15px }
+  .timeline { gap: 10px; margin-bottom: 10px; font-size: 11px }
+  .levels { gap: 0 }
+  #volume { display: none }
+  .live { font-size: 10px; gap: 8px; letter-spacing: .04em }
+  .live b { font-size: 12px; padding-right: 6px }
+  #chapters { gap: 5px }
+  #chapters canvas { width: min(14vw, 75px) }
+  #chapters strong { font: min(3.35vw, 16px)/1.07 var(--serif); max-width: 7ch; margin: 0 auto }
+  #chapters button { padding: 5px 1px 8px; border-radius: 9px; height: 100%; min-height: 76px }
+}
+@media (max-width: 560px) {
+  dialog { padding: 22px 16px }
+  h2 { font-size: 29px }
+  .mix-row { grid-template-columns: 1fr 1fr 36px 36px; gap: 6px; padding: 8px 0 }
+  .mix-row strong { grid-column: 1 / -1; font-size: 16px }
+  .mix-row select { font-size: 14px }
+  .actions button { padding-inline: 9px; font-size: 13px }
+  .actions { margin-top: 12px }
+}
+@media (max-width: 375px) {
+  .identity { font-size: 19px }
+  #remix svg { display: none }
+}
+
+#orbit { position: relative; z-index: 1 }
+#orbit button { width: 32px; min-height: 32px; position: absolute; transform: translate(-50%, -50%); padding: 0 }
+#orbit button span {
+  pointer-events: none;
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(47vw, 240px);
+  background: #11121de6;
+  color: var(--paper);
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: 12px/1.4 var(--mono);
+  display: none;
+}
+#orbit button.align-right span { right: 0; left: auto }
+#orbit button:focus-visible { z-index: 2 }
+#orbit button:focus-visible span { display: block }
+@media (hover: hover) {
+  #orbit button:hover { border-color: var(--gold) }
+  #orbit button:hover span { display: block }
+}
+@media (max-width: 700px) {
+  #orbit button { width: 25px; min-height: 25px }
+}
+
+@media (max-width: 390px) and (max-height: 725px) {
+  main { grid-template-rows: minmax(63vw, 1fr) auto; padding-bottom: 10px }
+  .transport { margin-top: 14px }
+  .timeline { margin-bottom: 5px }
+  footer { padding-bottom: 9px }
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="frame">
+  <header>
+    <div class="identity">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="24" cy="24" r="16.5" opacity=".65"/>
+        <ellipse cx="24" cy="24" rx="10" ry="24.5" transform="rotate(48 24 24)"/>
+        <path fill="currentColor" stroke="none" d="M24 1Q25 23 41 24Q25 25 24 47Q23 25 7 24Q23 23 24 1"/>
+        <circle cx="38" cy="10" r="2" fill="currentColor"/>
+      </svg>
+      Aether Atlas <span class="caps">Sky concert</span>
+    </div>
+    <nav aria-label="Concert actions">
+      <button id="remix" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Remix</button>
+      <button id="share" aria-label="Share concert" title="Share concert" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 1 0-5.6-5.7L12 6.2M14 11a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.6 5.7l2.4-2.4"/></svg><span>Share</span></button>
+      <button id="save" class="outline" aria-label="Save concert" title="Save concert" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Save concert</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="orbit" role="group" aria-label="Play from a star. Use the left and right arrows to move between notes."></div>
+    <div class="intro">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="caps chapter"><span id="movement"></span><span class="line"></span><span id="key"></span></div>
+        <h1><span id="first"></span> <i id="second"></i></h1>
+      </div>
+      <p id="story"></p>
+      <div class="transport">
+        <button id="play" class="gold" aria-keyshortcuts="Space">
+          <svg id="triangle" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l15-9z"/></svg>
+          <svg id="pause" viewBox="0 0 24 24" hidden><path stroke-width="5" d="M7 5v14M17 5v14"/></svg>
+          <span>Play concert</span>
+        </button>
+        <button id="prev" aria-label="Previous movement" title="Previous movement (Left)" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 5v14L7 12z"/><path d="M5 5v14"/></svg></button>
+        <button id="next" aria-label="Next movement" title="Next movement (Right)" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5v14l11-7z"/><path d="M19 5v14"/></svg></button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="readout">
+      <div class="caps live"><b id="note"></b><span id="star"></span></div>
+      <div class="levels">
+        <span id="instrument" class="caps"></span>
+        <button id="mute" title="Mute" aria-label="Mute" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path id="cross" hidden d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <input id="volume" type="range" min="0" max="100" value="74" aria-label="Volume">
+        <button id="motion" title="Reduce motion" aria-label="Reduce motion" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
+        </button>
+        <button id="full" title="Full screen" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+    </div>
+    <div class="timeline">
+      <span id="current">0:00</span>
+      <input type="range" min="0" max="120" step=".1" value="0" id="seek" aria-label="Seek within concert">
+      <span id="duration"></span>
+    </div>
+    <nav aria-label="Movements" id="chapters"></nav>
+  </footer>
+</div>
+<dialog id="mix-panel" aria-labelledby="mix-title">
+  <button class="close" aria-label="Close remix">×</button>
+  <h2 id="mix-title">Remix the sky</h2>
+  <p>Arrange the movements and choose how each melody travels between its stars.</p>
+  <label class="tempo" for="bpm">Tempo <input id="bpm" type="range" min="60" max="144"><output for="bpm"></output></label>
+  <div id="mix-rows"></div>
+  <div class="actions">
+    <button id="reset">Original</button>
+    <button id="shuffle">Shuffle</button>
+    <button class="gold" id="apply">Apply remix</button>
+  </div>
+</dialog>
+<dialog id="save-panel" aria-labelledby="save-title">
+  <button class="close" aria-label="Close save">×</button>
+  <h2 id="save-title">Take it with you</h2>
+  <p>Keep your current arrangement. Both files are created directly on this device.</p>
+  <button class="file" id="html"><span>Offline concert<small>Interactive player with all five worlds</small></span><b>HTML ↓</b></button>
+  <button class="file" id="wav"><span>Stereo soundtrack<small>Full concert · 32 kHz · 16-bit</small></span><b>WAV ↓</b></button>
+  <a id="studio" hidden>Open this movement in Studio ↗</a>
+</dialog>
+<dialog id="share-panel" aria-labelledby="share-title">
+  <button class="close" aria-label="Close share">×</button>
+  <h2 id="share-title">Share the concert</h2>
+  <p id="explain"></p>
+  <input id="link" type="text" readonly aria-label="Concert link">
+  <button class="gold" id="copy">Copy link</button>
+</dialog>
+<div id="message" role="status"></div>
+<noscript>This concert needs JavaScript to draw the sky and synthesize music.</noscript>
+<script type="application/json" id="catalogue">[{"title":"Violet Current","recipe":{"seed":"Midnight Relay","mood":"umbra","density":118,"turbulence":0.72,"gravity":0.54,"layers":2,"symmetry":0,"mood_b":"umbra","blend":0.0,"remix_with":"","mix":0.0,"physics":"drift"},"score":{"route":[93,117,70,52,31,73,34,8,58,24,82,69],"bpm":118,"scale":"major","key":52,"voice":"glass"},"stars":[{"rank":1,"id":69,"name":"Epsilon Crown Nova","x":0.26348,"y":0.77375,"mass":2.1342,"r":4.189},{"rank":2,"id":58,"name":"Epsilon Vale Nova","x":0.6537,"y":0.78043,"mass":2.1061,"r":4.136},{"rank":3,"id":8,"name":"Alpha Haven Prime","x":0.60113,"y":0.52606,"mass":2.0944,"r":4.113},{"rank":4,"id":34,"name":"Kappa Haven Major","x":0.73721,"y":0.46807,"mass":2.0933,"r":4.111},{"rank":5,"id":31,"name":"Delta Spire Fold","x":0.63985,"y":0.31397,"mass":2.0853,"r":4.096},{"rank":6,"id":73,"name":"Alpha Astrum Relay","x":0.80665,"y":0.28505,"mass":2.0815,"r":4.089},{"rank":7,"id":93,"name":"Theta Nexus Nova","x":0.06699,"y":0.43893,"mass":2.072,"r":4.071},{"rank":8,"id":70,"name":"Eta Drift Bloom","x":0.50786,"y":0.1166,"mass":1.9685,"r":3.875},{"rank":9,"id":117,"name":"Lambda Pulse Minor","x":0.31168,"y":0.05436,"mass":1.9433,"r":3.827},{"rank":10,"id":24,"name":"Epsilon Pulse Fold","x":0.6033,"y":0.69369,"mass":1.9364,"r":3.814},{"rank":11,"id":52,"name":"Beta Pulse Echo","x":0.66557,"y":0.22304,"mass":1.9361,"r":3.813},{"rank":12,"id":82,"name":"Mu Crown Bloom","x":0.36207,"y":0.8649,"mass":1.9316,"r":3.805}],"color":"#9574ff","tilt":-21,"description":"Tap a star to start from its note, or play all five worlds in a single concert."},{"title":"Salt Lantern","recipe":{"seed":"Sunset","mood":"umbra","density":118,"turbulence":0.72,"gravity":0.54,"layers":2,"symmetry":0,"mood_b":"umbra","blend":0.0,"remix_with":"","mix":0.0,"physics":"drift"},"score":{"route":[38,101,46,75,88,36,97,16,113,87,95,103],"bpm":112,"scale":"pentatonic","key":49,"voice":"glass"},"stars":[{"rank":1,"id":95,"name":"Iota Crown Gate","x":0.42292,"y":0.89772,"mass":2.1305,"r":4.182},{"rank":2,"id":36,"name":"Theta Velorum Nova","x":0.45342,"y":0.26539,"mass":2.1222,"r":4.166},{"rank":3,"id":75,"name":"Mu Astrum Bloom","x":0.21068,"y":0.25699,"mass":2.1082,"r":4.14},{"rank":4,"id":103,"name":"Lambda Nexus Prime","x":0.2373,"y":0.85714,"mass":2.0432,"r":4.016},{"rank":5,"id":88,"name":"Lambda Crown Gate","x":0.25387,"y":0.16996,"mass":2.0368,"r":4.004},{"rank":6,"id":46,"name":"Iota Drift Minor","x":0.24174,"y":0.35359,"mass":2.0366,"r":4.004},{"rank":7,"id":87,"name":"Theta Reach Arc","x":0.5095,"y":0.91056,"mass":2.0182,"r":3.969},{"rank":8,"id":38,"name":"Alpha Haven Minor","x":0.20839,"y":0.47477,"mass":2.0077,"r":3.949},{"rank":9,"id":101,"name":"Zeta Spire Halo","x":0.11975,"y":0.29892,"mass":2.0061,"r":3.946},{"rank":10,"id":16,"name":"Alpha Pulse Prime","x":0.63876,"y":0.61027,"mass":2.0015,"r":3.937},{"rank":11,"id":97,"name":"Eta Pulse Minor","x":0.89434,"y":0.63622,"mass":1.9973,"r":3.929},{"rank":12,"id":113,"name":"Epsilon Vale Nova","x":0.79046,"y":0.86235,"mass":1.9864,"r":3.909}],"color":"#f59346","tilt":17,"description":"Two suns rise through amber dust. Notes glint along the bright edges of the rings."},{"title":"Echo Atrium","recipe":{"seed":"Moon","mood":"umbra","density":118,"turbulence":0.72,"gravity":0.54,"layers":2,"symmetry":0,"mood_b":"umbra","blend":0.0,"remix_with":"","mix":0.0,"physics":"drift"},"score":{"route":[109,49,96,70,39,94,29,84,58,87,56,30],"bpm":141,"scale":"minor","key":48,"voice":"glass"},"stars":[{"rank":1,"id":94,"name":"Alpha Nexus Bloom","x":0.90339,"y":0.33912,"mass":2.1237,"r":4.169},{"rank":2,"id":70,"name":"Delta Haven Echo","x":0.46222,"y":0.11524,"mass":2.11,"r":4.143},{"rank":3,"id":56,"name":"Eta Lumen Nova","x":0.25317,"y":0.71326,"mass":2.1096,"r":4.142},{"rank":4,"id":96,"name":"Gamma Spire Crown","x":0.35433,"y":0.09094,"mass":2.0922,"r":4.109},{"rank":5,"id":84,"name":"Epsilon Haven Prime","x":0.88393,"y":0.64769,"mass":2.088,"r":4.101},{"rank":6,"id":29,"name":"Epsilon Velorum Minor","x":0.73726,"y":0.58007,"mass":2.0231,"r":3.978},{"rank":7,"id":109,"name":"Lambda Pulse Major","x":0.17266,"y":0.19173,"mass":2.0135,"r":3.96},{"rank":8,"id":30,"name":"Kappa Velorum Prime","x":0.26666,"y":0.53366,"mass":2.0078,"r":3.949},{"rank":9,"id":39,"name":"Alpha Astrum Relay","x":0.67173,"y":0.28655,"mass":2.0026,"r":3.939},{"rank":10,"id":87,"name":"Beta Caeli Nova","x":0.48029,"y":0.89692,"mass":1.9869,"r":3.91},{"rank":11,"id":49,"name":"Epsilon Lumen Nova","x":0.39519,"y":0.21254,"mass":1.9859,"r":3.908},{"rank":12,"id":58,"name":"Alpha Astrum Prime","x":0.7466,"y":0.7211,"mass":1.9715,"r":3.88}],"color":"#23dfcb","tilt":-39,"description":"A sea of ice reflects the night sky. A second melody answers from below the ice."},{"title":"Bloom Circuit","recipe":{"seed":"Mirror","mood":"umbra","density":118,"turbulence":0.72,"gravity":0.54,"layers":2,"symmetry":0,"mood_b":"umbra","blend":0.0,"remix_with":"","mix":0.0,"physics":"drift"},"score":{"route":[46,57,81,13,84,63,11,87,111,30,98,51],"bpm":106,"scale":"pentatonic","key":52,"voice":"glass"},"stars":[{"rank":1,"id":51,"name":"Beta Nexus Fold","x":0.19809,"y":0.54345,"mass":2.0815,"r":4.089},{"rank":2,"id":111,"name":"Lambda Velorum Relay","x":0.15764,"y":0.80391,"mass":2.0639,"r":4.056},{"rank":3,"id":63,"name":"Alpha Nexus Prime","x":0.799,"y":0.67278,"mass":2.0566,"r":4.042},{"rank":4,"id":84,"name":"Kappa Astrum Halo","x":0.87194,"y":0.64162,"mass":2.048,"r":4.026},{"rank":5,"id":87,"name":"Mu Reach Gate","x":0.59594,"y":0.90028,"mass":2.0466,"r":4.023},{"rank":6,"id":98,"name":"Kappa Pulse Relay","x":0.09605,"y":0.61597,"mass":2.0089,"r":3.951},{"rank":7,"id":81,"name":"Alpha Haven Bloom","x":0.88066,"y":0.40331,"mass":1.9965,"r":3.928},{"rank":8,"id":57,"name":"Delta Haven Halo","x":0.51471,"y":0.14801,"mass":1.9924,"r":3.92},{"rank":9,"id":30,"name":"Alpha Astrum Gate","x":0.27998,"y":0.57217,"mass":1.9883,"r":3.912},{"rank":10,"id":13,"name":"Epsilon Lumen Gate","x":0.67739,"y":0.46506,"mass":1.976,"r":3.889},{"rank":11,"id":11,"name":"Theta Drift Crown","x":0.56238,"y":0.63221,"mass":1.9443,"r":3.829},{"rank":12,"id":46,"name":"Alpha Reach Minor","x":0.21651,"y":0.39693,"mass":1.9441,"r":3.828}],"color":"#ff6598","tilt":32,"description":"A rose storm spills over the equator. Light darts from one shore of the storm to the other."},{"title":"Glass Engine","recipe":{"seed":"Night","mood":"umbra","density":118,"turbulence":0.72,"gravity":0.54,"layers":2,"symmetry":0,"mood_b":"umbra","blend":0.0,"remix_with":"","mix":0.0,"physics":"drift"},"score":{"route":[109,28,117,36,99,65,39,13,81,89,66,93],"bpm":143,"scale":"dorian","key":52,"voice":"glass"},"stars":[{"rank":1,"id":66,"name":"Lambda Crown Prime","x":0.59385,"y":0.85305,"mass":2.0889,"r":4.103},{"rank":2,"id":81,"name":"Gamma Reach Major","x":0.89227,"y":0.38276,"mass":2.082,"r":4.09},{"rank":3,"id":89,"name":"Zeta Crown Minor","x":0.9126,"y":0.50027,"mass":2.0598,"r":4.048},{"rank":4,"id":93,"name":"Delta Drift Relay","x":0.10349,"y":0.50865,"mass":2.0522,"r":4.034},{"rank":5,"id":117,"name":"Alpha Spire Bloom","x":0.33597,"y":0.07083,"mass":2.0081,"r":3.95},{"rank":6,"id":65,"name":"Eta Crown Echo","x":0.69695,"y":0.20632,"mass":1.9911,"r":3.918},{"rank":7,"id":28,"name":"Zeta Astrum Bloom","x":0.40013,"y":0.28756,"mass":1.9856,"r":3.907},{"rank":8,"id":39,"name":"Zeta Velorum Fold","x":0.68857,"y":0.30838,"mass":1.9816,"r":3.9},{"rank":9,"id":109,"name":"Kappa Reach Bloom","x":0.23767,"y":0.13319,"mass":1.9429,"r":3.826},{"rank":10,"id":99,"name":"Eta Velorum Crown","x":0.62204,"y":0.09349,"mass":1.916,"r":3.775},{"rank":11,"id":13,"name":"Zeta Haven Nova","x":0.64779,"y":0.44299,"mass":1.9136,"r":3.771},{"rank":12,"id":36,"name":"Lambda Haven Crown","x":0.4821,"y":0.21452,"mass":1.9091,"r":3.762}],"color":"#669cff","tilt":-9,"description":"Beyond the last blue moon, a constellation sends its closing signal home."}]</script>
+<script>// Pure score model shared by the editor, audio renderer and export tests.
+const Music = (() => {
+  const scales = {
+    pentatonic: [0, 2, 4, 7, 9],
+    dorian: [0, 2, 3, 5, 7, 9, 10],
+    lydian: [0, 2, 4, 6, 7, 9, 11],
+    minor: [0, 2, 3, 5, 7, 8, 10],
+    major: [0, 2, 4, 5, 7, 9, 11],
+    whole: [0, 2, 4, 6, 8, 10],
+  };
+  const voices = {
+    glass: { program: 10, attack: .008, decay: .42, partials: [[1, .65], [2.003, .19], [3, .08], [4.01, .04], [.5, .12]] },
+    harp: { program: 46, attack: .004, decay: .24, partials: [[1, .59], [2, .26], [3, .15], [4, .08], [5, .05]] },
+    halo: { program: 89, attack: .075, decay: .56, partials: [[1, .46], [.996, .23], [1.004, .19], [.5, .27], [2, .07]] },
+  };
+  const sampleRate = 32000;
+  const maxSteps = 24;
+  const keys = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  const name = midi => keys[midi % 12] + (Math.floor(midi / 12) - 1);
+
+  function valid(score, count) {
+    return score && Number.isInteger(score.bpm) && score.bpm >= 48 && score.bpm <= 180
+      && Number.isInteger(score.key) && score.key >= 48 && score.key <= 59
+      && Object.hasOwn(voices, score.voice) && Object.hasOwn(scales, score.scale)
+      && Array.isArray(score.route) && score.route.length <= maxSteps
+      && score.route.every(id => Number.isInteger(id) && id >= 0 && id < count);
+  }
+
+  function encode(score) {
+    return [score.bpm, score.key, score.scale, score.voice, ...score.route].join(".");
+  }
+
+  function decode(text, count) {
+    const [tempo, key, scale, voice, ...route] = text.split(".");
+    if (!route.every(value => /^\d+$/.test(value))) return null;
+    const score = { bpm: Number(tempo), key: Number(key), scale, voice, route: route.map(Number) };
+    return valid(score, count) ? score : null;
+  }
+
+  function pattern(field, mode) {
+    const stars = field.stars?.length ? field.stars : field.nodes.slice(0, 12);
+    const theta = node => Math.atan2(node.y - .5, node.x - .5);
+    const orbit = stars.map(star => star.id)
+      .sort((a, b) => theta(field.nodes[a]) - theta(field.nodes[b]) || a - b);
+    if (mode === "weave") {
+      const half = Math.ceil(orbit.length / 2);
+      return orbit.slice(0, half).flatMap((id, i) => [id, orbit[i + half]]).filter(id => id != null);
+    }
+    if (mode === "mass") return stars.map(star => star.id);
+    return orbit;
+  }
+
+  function noteFor(node, score) {
+    // North is high. Two octaves span the map, with the root at both poles.
+    const scale = scales[score.scale];
+    const degree = Math.round((1 - node.y) * scale.length * 2);
+    const midi = score.key + scale[degree % scale.length] + 12 * Math.floor(degree / scale.length);
+    return {
+      id: node.id, midi, label: name(midi),
+      velocity: Math.round(52 + Math.min(node.r / 4.2, 1) * 56),
+      pan: .12 + node.x * .76,
+      sustain: .7 + Math.min(2.6, Math.max(0, node.mass)) * .24,
+    };
+  }
+
+  function notes(field, score) {
+    return score.route.map(id => noteFor(field.nodes[id], score));
+  }
+
+  // Mix a seamless loop. Each decaying tail and its stereo reflections wrap
+  // into the beginning of the buffer, including for a single-note motif.
+  function synthesize(notes, bpm, voice) {
+    const preset = voices[voice];
+    const beat = sampleRate * 60 / bpm;
+    const length = Math.round(beat * notes.length);
+    const left = new Float32Array(length);
+    const right = new Float32Array(length);
+    for (let index = 0; index < notes.length; index++) {
+      const note = notes[index];
+      const start = Math.round(index * beat);
+      const freq = 440 * 2 ** ((note.midi - 69) / 12);
+      const pan = note.pan * Math.PI / 2;
+      const amplitude = .46 * note.velocity / 127;
+      const l = amplitude * Math.cos(pan), r = amplitude * Math.sin(pan);
+      const decay = preset.decay * note.sustain;
+      const size = Math.ceil(Math.min(3.4, 6 * decay) * sampleRate);
+      const attack = preset.attack * sampleRate;
+      const mono = new Float32Array(size);
+      // An oscillator recurrence avoids per-sample trigonometry. The envelope
+      // decays a little faster for each upper partial.
+      for (const [ratio, weight] of preset.partials) {
+        const omega = 2 * Math.PI * freq * ratio / sampleRate;
+        const damp = Math.exp(-Math.max(1, ratio ** .73) / (decay * sampleRate));
+        const c = Math.cos(omega) * damp, s = Math.sin(omega) * damp;
+        let x = weight, y = 0;
+        for (let i = 0; i < size; i++) {
+          mono[i] += y;
+          const next = x * c - y * s;
+          y = x * s + y * c;
+          x = next;
+        }
+      }
+      const echo = Math.round(beat * .75);
+      for (let i = 0; i < size; i++) {
+        const signal = mono[i] * Math.min(1, i / attack, (size - i) / 400);
+        const j = (start + i) % length;
+        const k = (j + echo) % length;
+        const m = (k + echo) % length;
+        left[j] += signal * l;
+        right[j] += signal * r;
+        left[k] += signal * r * .22;
+        right[k] += signal * l * .22;
+        left[m] += signal * l * .085;
+        right[m] += signal * r * .085;
+      }
+    }
+    for (let i = 0; i < length; i++) {
+      left[i] = Math.tanh(left[i] * 1.38);
+      right[i] = Math.tanh(right[i] * 1.38);
+    }
+    return { left, right, sampleRate };
+  }
+
+  function wav({ left, right, sampleRate }) {
+    const bytes = new Uint8Array(44 + left.length * 4);
+    const view = new DataView(bytes.buffer);
+    const text = (at, value) => bytes.set(new TextEncoder().encode(value), at);
+    const u16 = (at, value) => view.setUint16(at, value, true);
+    const u32 = (at, value) => view.setUint32(at, value, true);
+    text(0, "RIFF"); u32(4, bytes.length - 8); text(8, "WAVEfmt ");
+    u32(16, 16); u16(20, 1); u16(22, 2); u32(24, sampleRate);
+    u32(28, sampleRate * 4); u16(32, 4); u16(34, 16);
+    text(36, "data"); u32(40, bytes.length - 44);
+    for (let i = 0; i < left.length; i++) {
+      view.setInt16(44 + i * 4, Math.round(left[i] * 32767), true);
+      view.setInt16(46 + i * 4, Math.round(right[i] * 32767), true);
+    }
+    return bytes;
+  }
+
+  function midi(notes, bpm, voice) {
+    // Format 0, one track, 96 ticks per quarter. Every delta fits a byte.
+    const tempo = Math.round(60000000 / bpm);
+    const events = [0, 0xff, 0x51, 3, tempo >> 16, tempo >> 8, tempo, 0, 0xc0, voices[voice].program];
+    for (const note of notes) {
+      events.push(0, 0xb0, 10, Math.round(note.pan * 127), 0, 0x90, note.midi, note.velocity, 96, 0x80, note.midi, 0);
+    }
+    events.push(0, 0xff, 0x2f, 0);
+    return Uint8Array.from([
+      77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96,
+      77, 84, 114, 107, 0, 0, events.length >> 8, events.length, ...events,
+    ]);
+  }
+
+  return { valid, encode, decode, pattern, notes, noteFor, name, maxSteps, synthesize, wav, midi };
+})();
+
+if (typeof module !== "undefined") module.exports = Music;
+
+// Versioned, bounded arrangements. Positions in the catalogue never change.
+const Concert = (() => {
+  const music = typeof module !== "undefined" ? require("./music.js") : Music;
+  const voices = ["glass", "harp", "halo"];
+  const paths = ["orbit", "weave", "mass"];
+  const original = () => ({
+    bpm: 96, order: [0, 1, 2, 3, 4], sounds: [0, 1, 2, 0, 2], paths: [0, 2, 0, 1, 0],
+  });
+  const encode = plan => ["v1", plan.bpm, ...[plan.order, plan.sounds, plan.paths].map(a => a.join(""))].join(".");
+  function decode(value) {
+    if (!/^v1\.\d{2,3}\.[0-4]{5}\.[0-2]{5}\.[0-2]{5}$/.test(value)) return null;
+    const [, bpm, order, sounds, patterns] = value.split(".");
+    if (+bpm < 60 || +bpm > 144 || new Set(order).size !== 5) return null;
+    return { bpm: +bpm, order: Array.from(order, Number), sounds: Array.from(sounds, Number), paths: Array.from(patterns, Number) };
+  }
+
+  function arrange(catalogue, plan) {
+    return plan.order.map(id => {
+      const field = catalogue[id];
+      // Keep original Studio IDs even though only the brightest twelve are bundled.
+      const nodes = Object.fromEntries(field.stars.map(star => [star.id, star]));
+      const sky = { stars: field.stars, nodes };
+      const score = { ...field.score, route: music.pattern(sky, paths[plan.paths[id]]),
+        voice: voices[plan.sounds[id]], bpm: plan.bpm };
+      const notes = music.notes(sky, score);
+      return { ...field, score, notes, id, points: score.route.map(key => nodes[key]) };
+    });
+  }
+
+  // Each movement plays twice. On its return a second voice answers in a
+  // lower octave, a dotted eighth behind. A quiet tonic and fifth span both.
+  const beats = 24;
+  function render(scenes) {
+    const { bpm } = scenes[0].score;
+    const sampleRate = 32000;
+    const frames = Math.round(sampleRate * 60 / bpm * beats / 2);
+    const length = frames * 2 * scenes.length;
+    const left = new Float32Array(length), right = new Float32Array(length);
+    scenes.forEach(({ notes, score }, i) => {
+      const melody = music.synthesize(notes, bpm, score.voice);
+      const harmony = music.synthesize(notes.map(n => ({ ...n, midi: n.midi - 12, pan: 1 - n.pan })), bpm, "halo");
+      const delay = Math.round(frames / 16);
+      const omega = 2 * Math.PI * 440 * 2 ** ((score.key - 24 - 69) / 12) / sampleRate;
+      for (let j = 0; j < 2 * frames; j++) {
+        const index = i * 2 * frames + j;
+        const t = j * omega;
+        const end = 2 * frames - 1 - j;
+        const pad = Math.min(1, j / 19000, end / 19000)
+          * (.064 * Math.sin(t) + .04 * Math.sin(t * 1.498) + .022 * Math.sin(t * 2.004));
+        const echo = Math.max(0, Math.min(1, (j - frames - delay) / 2800)) * .49;
+        const k = (j + frames - delay) % frames;
+        const gate = Math.min(1, j / 400, end / 4600) * .61;
+        left[index] = (melody.left[j % frames] + harmony.left[k] * echo + pad) * gate;
+        right[index] = (melody.right[j % frames] + harmony.right[k] * echo + pad) * gate;
+      }
+    });
+    return { sampleRate, left, right };
+  }
+  return { original, voices, paths, encode, decode, arrange, render, beats };
+})();
+if (typeof module !== "undefined") module.exports = Concert;
+
+// A small software renderer. Paint cloud belts and orbital dust once per
+// movement, then project the catalogue and animate only the live overlays.
+const Planet = (() => {
+  const tau = 2 * Math.PI;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = n => n * n * (3 - 2 * n);
+  const rgb = hex => hex.match(/../g).slice(-3).map(v => parseInt(v, 16));
+  function random(seed) {
+    return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  }
+
+  function surface(w, h) {
+    const layer = document.createElement("canvas");
+    layer.width = w;
+    layer.height = h;
+    return layer.getContext("2d");
+  }
+
+  // Periodic value noise with independently seeded octaves.
+  function clouds(rand) {
+    const lattice = Float32Array.from({length: 256 * 256}, rand);
+    function noise(x, y) {
+      const i = Math.floor(x), j = Math.floor(y);
+      const dx = smooth(x - i), dy = smooth(y - j);
+      const a = i & 255, b = (i + 1) & 255;
+      const p = (j & 255) * 256, q = ((j + 1) & 255) * 256;
+      return mix(mix(lattice[p + a], lattice[p + b], dx), mix(lattice[q + a], lattice[q + b], dx), dy);
+    }
+    return (x, y) => noise(x, y) * .53 + noise(y * 2 + 17, x * 2) * .26
+      + noise(x * 4, y * 4) * .13 + noise(y * 8, x * 8) * .08;
+  }
+
+  function halo(ctx, x, y, r, color, strength = 1) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+    glow.addColorStop(0, color);
+    glow.addColorStop(.28, color + "70");
+    glow.addColorStop(1, color + "00");
+    ctx.save();
+    ctx.globalAlpha *= strength;
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function sparkle(ctx, x, y, r, color) {
+    halo(ctx, x, y, r * 6, color, .78);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r, r);
+    ctx.beginPath();
+    ctx.moveTo(0, -3.7);
+    ctx.quadraticCurveTo(.18, -.18, 2.8, 0);
+    ctx.quadraticCurveTo(.18, .18, 0, 3.7);
+    ctx.quadraticCurveTo(-.18, .18, -2.8, 0);
+    ctx.quadraticCurveTo(-.18, -.18, 0, -3.7);
+    ctx.fillStyle = "#fff9eb";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function nebula(scene, rand, noise) {
+    const ctx = surface(900, 580);
+    const image = ctx.createImageData(900, 580);
+    const tint = rgb(scene.color.substring(1));
+    for (let y = 0; y < 580; y++) {
+      for (let x = 0; x < 900; x++) {
+        const u = (x - 450) / 310, v = (y - 290) / 290;
+        const gas = noise(u * 3, v * 4);
+        const cloud = noise(u * 7 + gas * 5, v * 9 + gas * 3);
+        const d = v + .46 * u + (gas - .5) * .8;
+        const ridge = Math.exp(-d * d * 6) * Math.max(0, 1 - u * u * .42);
+        const density = Math.max(0, cloud + gas * .32 - .29);
+        const haze = density * density * (.14 + 1.55 * ridge);
+        const grain = rand() * 5;
+        const at = (y * 900 + x) * 4;
+        image.data[at] = tint[0] * haze + 6 + grain;
+        image.data[at + 1] = tint[1] * haze * .82 + 7 + grain;
+        image.data[at + 2] = tint[2] * haze + 15 + grain;
+        image.data[at + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return ctx.canvas;
+  }
+
+  function globe(scene, size, rand, noise) {
+    const ctx = surface(size, size);
+    const image = ctx.createImageData(size, size);
+    const tint = rgb(scene.color.substring(1));
+    // Rotate the light so it stays above the left limb for each axial tilt.
+    const a = -.75 - scene.tilt * Math.PI / 180;
+    const lx = -Math.cos(a + 1.5), ly = -Math.sin(a + 1.5);
+    for (let py = 0; py < size; py++) {
+      const y = 2 * (py + .5) / size - 1;
+      for (let px = 0; px < size; px++) {
+        const x = 2 * (px + .5) / size - 1;
+        const z2 = 1 - x * x - y * y;
+        if (z2 < 0) continue;
+        const z = Math.sqrt(z2);
+        const light = (lx * x + ly * y) * .97 + .26 * z;
+        const lit = clamp(.27 + .83 * light);
+        const u = Math.atan2(x, z);
+        const v = Math.asin(y * .955 - z * .296);
+        // Advect stripes in longitude using low frequency storms, then break
+        // the edges into finer wisps. The far limb compresses naturally.
+        const wind = noise(u * 3, v * 8);
+        const curl = noise(8 * u + wind * 5, 19 * v + wind * 6);
+        const band = v + (wind - .5) * .083 + (curl - .5) * .036;
+        const streak = noise(u * 6 + curl, 92 * band);
+        const cover = noise(1 + u * .5, 7 * band);
+        const fine = noise(u * 46 + curl, 200 * band);
+        const cloud = clamp(.11 + .65 * cover + .57 * streak + .34 * fine - .39
+          + Math.sin(57 * band) * .07 + (rand() - .5) * .065);
+        const white = clamp((cloud - .52) * 1.5 + .09) * lit * lit;
+        const rim = Math.pow(1 - z, 3.6) * (.18 + clamp(.58 + light) * 1.15);
+        const day = (cloud * 1.25 + .14) * lit;
+        const dusk = (.035 + .1 * cloud) * (.6 + .4 * z);
+        const shadow = .37 * Math.exp(-Math.pow((v + .48) * 13, 2)) * clamp(1.1 - x);
+        const at = (py * size + px) * 4;
+        for (let c = 0; c < 3; c++) {
+          image.data[at + c] = (tint[c] * (day + dusk) + (255 - tint[c] * .72) * white) * (1 - shadow)
+            + (tint[c] * .58 + 144) * rim + (c === 2 ? 12 : 4);
+        }
+        image.data[at + 3] = 255 * clamp(z2 * size * .25);
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return ctx.canvas;
+  }
+
+  function rings(ctx, scene, front, rand) {
+    ctx.save();
+    ctx.scale(1, .295);
+    const color = scene.color;
+    for (let j = 0; j < 780; j++) {
+      const r = 1.13 + j * .0014;
+      const zone = r < 1.26 ? .05 : r < 1.48 ? .26 : r < 1.51 ? .04 : r < 1.8 ? .74
+        : r < 1.855 ? .01 : r < 1.99 ? .47 : r < 2.06 ? .12 : .025;
+      ctx.globalAlpha = zone * (.32 + rand() * .68) * (.78 + .22 * Math.cos(j * .17));
+      ctx.lineWidth = .0038;
+      ctx.strokeStyle = rand() < .62 ? color : (j > 302 ? "#ffd6ab" : "#fff4ec");
+      ctx.beginPath();
+      ctx.arc(0, 0, r, front ? 0 : Math.PI, front ? Math.PI : tau);
+      ctx.stroke();
+    }
+    for (const radius of [1.18, 1.34, 1.58, 1.77, 1.88, 2.085, 2.23, 2.4]) {
+      ctx.strokeStyle = "#ffe8b9";
+      ctx.lineWidth = .004;
+      ctx.globalAlpha = radius < 2.1 ? .65 : .29;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, front ? 0 : Math.PI, front ? Math.PI : tau);
+      ctx.stroke();
+    }
+    // Pebbles sit outside the main belts.
+    for (let i = 0; i < 3200; i++) {
+      const a = (front ? 0 : Math.PI) + Math.PI * rand(), r = 1.19 + rand() * 1.2;
+      ctx.fillStyle = rand() < .32 ? "#ffedd1" : color;
+      ctx.globalAlpha = rand() * .76;
+      const w = .001 + rand() ** 5 * .007;
+      ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r, w, w * 2.6);
+    }
+    ctx.restore();
+  }
+
+  function planet(scene, size, rand, noise) {
+    const ctx = surface(size * 5, size * 4);
+    ctx.translate(ctx.canvas.width / 2, ctx.canvas.height / 2);
+    ctx.scale(size, size);
+    ctx.rotate(scene.tilt * Math.PI / 180);
+    halo(ctx, 0, 0, 1.8, scene.color, .74);
+    rings(ctx, scene, false, rand);
+    ctx.drawImage(globe(scene, 2 * size, rand, noise), -1, -1, 2, 2);
+    rings(ctx, scene, true, rand);
+    return ctx.canvas;
+  }
+
+  function preview(scene, canvas) {
+    const rand = random(299 + scene.id);
+    canvas.width = 200;
+    canvas.height = 150;
+    canvas.getContext("2d").drawImage(planet(scene, 44, rand, clouds(rand)), -10, -13);
+  }
+
+  // Screen-space note targets and the canvas share this projection.
+  function project(star, r) {
+    return { x: (star.x - .5) * r * 3.12, y: (star.y - .5) * r * 2.84 };
+  }
+
+  function create(scene) {
+    const rand = random(299 + scene.id), noise = clouds(rand);
+    const body = planet(scene, 336, rand, noise);
+    const mist = nebula(scene, rand, noise);
+    const stars = Array.from({length: 2800}, () =>
+      ({x: rand(), y: rand(), r: .3 + rand() ** 6 * 1.2, a: .17 + .74 * rand()}));
+    let background;
+    function sky(w, h, cx, cy) {
+      const layer = surface(w, h);
+      const radius = Math.max(cy, h - cy, cx / 1.54, (w - cx) / 1.54);
+      layer.drawImage(mist, cx - radius * 1.55, cy - radius, radius * 3.1, radius * 2);
+      for (const star of stars) {
+        layer.fillStyle = star.r > 1 ? "#ffe7c6" : "#e4deff";
+        layer.globalAlpha = star.a;
+        layer.fillRect(star.x * w, star.y * h, star.r, star.r);
+      }
+      return layer.canvas;
+    }
+    return function paint(ctx, position, time, beat, playing) {
+      const { w, h, cx, cy, r } = position;
+      if (!background || background.width !== w || background.height !== h) background = sky(w, h, cx, cy);
+      ctx.drawImage(background, 0, 0);
+      const approach = playing ? Math.sin(Math.PI * beat / 24) ** 2 : 0;
+      const radius = r * (1 + .012 * Math.sin(time * .38) + approach * .095);
+      const dy = Math.sin(time * .22) * 5;
+      ctx.save();
+      ctx.translate(cx, cy + dy);
+      ctx.drawImage(body, -2.5 * radius, -2 * radius, radius * 5, radius * 4);
+      // Crossing particles follow the projected plane of the front rings.
+      ctx.save();
+      ctx.rotate(scene.tilt * Math.PI / 180);
+      for (let n = 0; n < 102; n++) {
+        const a = (n * 2.43 + time * (.09 + (n % 6) * .015)) % Math.PI;
+        const d = radius * (1.2 + (n * .177) % 1.16);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d * .295;
+        ctx.globalAlpha = Math.sin(a) * (.32 + .62 * Math.cos(time + n) ** 2);
+        ctx.fillStyle = "#ffedd3";
+        ctx.fillRect(x, y, 1.4, 1.4);
+        if (n % 14 === 0) halo(ctx, x, y, 7, "#ffe5bc");
+      }
+      ctx.restore();
+      const points = scene.points.map(star => project(star, r));
+      const k = Math.floor(beat) % points.length;
+      const p = points[k], q = points[(k + 1) % points.length];
+      ctx.beginPath();
+      for (const pt of points) ctx.lineTo(pt.x, pt.y);
+      ctx.closePath();
+      ctx.strokeStyle = "#fff1cb85";
+      ctx.lineWidth = .9;
+      ctx.stroke();
+      points.forEach(({x, y}, i) => {
+        const size = Math.min(1, r / 165) * (3.7 + Math.sin(i + time) * .58);
+        sparkle(ctx, x, y, size, "#ffd297");
+      });
+      const phase = playing ? beat % 1 : 0;
+      const x = mix(p.x, q.x, phase), y = mix(p.y, q.y, phase);
+      if (playing) {
+        const before = points[(k + points.length - 1) % points.length];
+        for (let i = 1; i <= 16; i++) {
+          const t = phase - i * .024;
+          const a = t < 0 ? before : p, b = t < 0 ? p : q;
+          const v = t < 0 ? t + 1 : t;
+          halo(ctx, mix(a.x, b.x, v), mix(a.y, b.y, v), 14 - i * .63, "#ffcc7a", (1 - i / 17) * .6);
+        }
+      }
+      ctx.strokeStyle = "#ffdfab";
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(x, y);
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, (r < 140 ? 9 : 14) + phase * 11, 0, tau);
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 1 - phase;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      sparkle(ctx, x, y, r < 140 ? 4 : 7.5, "#ffd690");
+      ctx.restore();
+    };
+  }
+  return {create, preview, project};
+})();
+
+(() => {
+  "use strict";
+  // Capture the pristine document before the player creates any controls,
+  // changes layout, or handles a visitor's input. Only a validated plan is
+  // stamped onto a saved edition, including when re-exported from file://.
+  const source = "<!doctype html>\n" + document.documentElement.outerHTML;
+  const $ = id => document.getElementById(id);
+  const catalogue = JSON.parse($("catalogue").textContent);
+  const initial = Concert.decode(document.documentElement.dataset.plan) || Concert.original();
+  let plan = Concert.decode(location.hash.slice(1)) || initial;
+  let scenes, seconds, movement, index = -1;
+  let samples, audio, gain, buffer, player, startedAt, offset = 0;
+  let dimensions, frame, previous, transition, ticker, draft, messageTimeout;
+  let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = $("sky"), ctx = canvas.getContext("2d", {alpha: false});
+  const headline = $("play").querySelector("span");
+  const clock = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
+  const number = n => String(n).padStart(2, "0");
+  const capitalize = word => word[0].toUpperCase() + word.slice(1);
+  const localStudio = location.protocol.startsWith("http") && location.pathname === "/concert";
+  const rendered = new Map();
+  function world(scene) {
+    if (!rendered.has(scene.id)) rendered.set(scene.id, Planet.create(scene));
+    return rendered.get(scene.id);
+  }
+
+  function progress(input) {
+    const portion = (+input.value - +input.min) / (+input.max - +input.min);
+    input.style.setProperty("--progress", portion * 100 + "%");
+  }
+
+  function message(text) {
+    clearTimeout(messageTimeout);
+    $("message").textContent = text;
+    messageTimeout = setTimeout(() => { $("message").textContent = ""; }, 4300);
+  }
+
+  function measure() {
+    const b = $("orbit").getBoundingClientRect();
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dimensions = {
+      w, h, cx: b.left + b.width / 2 + scrollX, cy: b.top + b.height / 2 + scrollY,
+      r: Math.min(b.width / (w > 700 ? 3.77 : 3.98), b.height / 2.84),
+    };
+    if (index >= 0) positionStars();
+    render();
+  }
+
+  function positionStars() {
+    const {r} = dimensions;
+    Array.from($("orbit").children).forEach((el, k) => {
+      const p = Planet.project(scenes[index].points[k], r);
+      el.style.left = "calc(50% + " + p.x + "px)";
+      el.style.top = "calc(50% + " + p.y + "px)";
+      el.classList.toggle("align-right", dimensions.cx + p.x > dimensions.w / 2 && dimensions.w - dimensions.cx - p.x < 245);
+    });
+  }
+
+  function starButtons(scene) {
+    const buttons = scene.points.map((point, k) => {
+      const el = document.createElement("button");
+      const detail = document.createElement("span");
+      detail.textContent = point.name + " · " + scene.notes[k].label;
+      el.setAttribute("aria-label", "Play from " + detail.textContent);
+      el.append(detail);
+      el.tabIndex = k ? -1 : 0;
+      el.onclick = () => {
+        const repeat = position() - index * movement >= movement / 2 ? 12 : 0;
+        seek((index + (repeat + k) / Concert.beats) * movement);
+        if (!player && !$("play").disabled) toggle();
+      };
+      el.onkeydown = event => {
+        if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        el.tabIndex = -1;
+        const next = buttons[(k + (event.key === "ArrowLeft" ? -1 : 1) + buttons.length) % buttons.length];
+        next.tabIndex = 0;
+        next.focus({preventScroll: true});
+      };
+      return el;
+    });
+    $("orbit").replaceChildren(...buttons);
+    positionStars();
+  }
+
+  function changeScene(i) {
+    index = i;
+    const scene = scenes[i];
+    previous = reduced ? null : frame;
+    frame = world(scene);
+    starButtons(scene);
+    transition = performance.now();
+    $("movement").textContent = "Movement " + number(i + 1) + " / 05";
+    $("key").textContent = Music.name(scene.score.key).slice(0, -1) + " " + scene.score.scale;
+    $("instrument").textContent = scene.score.voice + "  ·  " + plan.bpm + " BPM";
+    [$("first").textContent, $("second").textContent] = scene.title.split(" ");
+    $("story").textContent = scene.description;
+    for (const [pos, button] of Array.from($("chapters").children).entries()) {
+      if (pos === i) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+    if (localStudio) {
+      const query = new URLSearchParams(scene.recipe);
+      query.set("score", Music.encode(scene.score));
+      $("studio").href = "/?" + query;
+      $("studio").hidden = false;
+    }
+    // Prepare the next scene during quiet time. Keep the working set small
+    // even on high-DPI displays with a separate compositing layer per world.
+    setTimeout(() => {
+      if (index !== i) return;
+      const upcoming = scenes[(i + 1) % scenes.length];
+      for (const id of rendered.keys()) {
+        if (id !== scene.id && id !== upcoming.id) rendered.delete(id);
+      }
+      world(upcoming);
+    }, 900);
+  }
+
+  function position() {
+    return player ? Math.min(seconds, Math.max(0, audio.currentTime - startedAt)) : offset;
+  }
+
+  function render() {
+    if (!dimensions) return;
+    cancelAnimationFrame(ticker);
+    const at = position();
+    const current = Math.min(scenes.length - 1, Math.floor(at / movement + 1e-8));
+    if (current !== index) changeScene(current);
+    const now = performance.now();
+    const beat = Math.max(0, Math.min(Concert.beats - .001, (at - movement * current) * Concert.beats / movement + 1e-7));
+    const step = Math.floor(beat);
+    const scene = scenes[current];
+    const k = step % scene.notes.length;
+    const note = scene.notes[k];
+    if ($("star").textContent !== scene.points[k].name || $("note").textContent !== note.label) {
+      $("note").textContent = note.label;
+      $("star").textContent = scene.points[k].name;
+    }
+    $("current").textContent = clock(at);
+    $("seek").value = (current * Concert.beats + beat).toFixed(1);
+    $("seek").setAttribute("aria-valuetext", clock(at) + " of " + clock(seconds));
+    progress($("seek"));
+    const time = reduced ? 0 : now / 1000;
+    const alpha = Math.min(1, (now - transition) / 680);
+    if (previous && alpha < 1 && !reduced) {
+      previous(ctx, dimensions, time, 0, false);
+      ctx.globalAlpha = alpha;
+    } else previous = null;
+    frame(ctx, dimensions, time, beat, player && !reduced);
+    ctx.globalAlpha = 1;
+    if (player || !reduced) {
+      const delay = reduced ? 100 : player || previous ? 25 : 50;
+      const tick = t => {
+        if (t - now >= delay) render();
+        else ticker = requestAnimationFrame(tick);
+      };
+      ticker = requestAnimationFrame(tick);
+    }
+  }
+
+  function soundtrack() {
+    if (!samples) samples = Concert.render(scenes);
+    return samples;
+  }
+
+  function volume() {
+    const muted = $("mute").getAttribute("aria-pressed") === "true";
+    if (gain) gain.gain.setTargetAtTime(muted ? 0 : +$("volume").value / 100, audio.currentTime, .015);
+    $("waves").toggleAttribute("hidden", muted || !$("volume").valueAsNumber);
+    $("cross").toggleAttribute("hidden", !muted && !!$("volume").valueAsNumber);
+    progress($("volume"));
+  }
+
+  function updatePlay() {
+    $("pause").toggleAttribute("hidden", !player);
+    $("triangle").toggleAttribute("hidden", !!player);
+    headline.textContent = player ? "Pause" : offset === seconds ? "Play again" : offset ? "Resume" : "Play concert";
+  }
+
+  function stop() {
+    if (player) {
+      offset = position();
+      player.onended = null;
+      player.stop();
+      player.disconnect();
+      player = null;
+    }
+    updatePlay();
+  }
+
+  function start() {
+    if (!buffer) {
+      const pcm = soundtrack();
+      buffer = audio.createBuffer(2, pcm.left.length, pcm.sampleRate);
+      buffer.copyToChannel(pcm.left, 0);
+      buffer.copyToChannel(pcm.right, 1);
+    }
+    if (offset >= seconds) offset = 0;
+    player = audio.createBufferSource();
+    player.buffer = buffer;
+    player.connect(gain);
+    startedAt = audio.currentTime - offset;
+    player.onended = () => {
+      player.disconnect();
+      player = null;
+      offset = seconds;
+      updatePlay();
+      render();
+    };
+    player.start(0, offset);
+    updatePlay();
+    render();
+  }
+
+  async function toggle() {
+    if (player) { stop(); render(); return; }
+    $("play").disabled = true;
+    try {
+      if (!audio) {
+        audio = new AudioContext();
+        gain = audio.createGain();
+        gain.connect(audio.destination);
+        volume();
+      }
+      await audio.resume();
+      start();
+    } catch {
+      message("Playback needs Web Audio. You can still save the WAV soundtrack.");
+    } finally {
+      $("play").disabled = false;
+    }
+  }
+
+  function seek(at) {
+    const resume = !!player;
+    stop();
+    offset = Math.min(seconds, Math.max(0, at));
+    if (resume && offset < seconds) start();
+    else { updatePlay(); render(); }
+  }
+
+  function load(arrangement) {
+    stop();
+    plan = arrangement;
+    scenes = Concert.arrange(catalogue, plan);
+    movement = 2 * Math.round(32000 * 60 / plan.bpm * 12) / 32000;
+    seconds = scenes.length * movement;
+    samples = buffer = previous = frame = null;
+    offset = 0;
+    index = -1;
+    $("duration").textContent = clock(seconds);
+    $("chapters").replaceChildren(...scenes.map((scene, i) => {
+      const el = document.createElement("button"), art = document.createElement("canvas");
+      const text = document.createElement("span"), title = document.createElement("strong");
+      const label = document.createElement("span");
+      label.className = "caps";
+      label.textContent = number(i + 1) + "  /  " + scene.score.voice;
+      title.textContent = scene.title;
+      text.append(label, title);
+      el.append(art, text);
+      el.setAttribute("aria-label", "Movement " + (i + 1) + ", " + scene.title + ", " + scene.score.voice);
+      el.style.setProperty("--tint", scene.color + "24");
+      el.onclick = () => seek(i * movement);
+      Planet.preview(scene, art);
+      return el;
+    }));
+    updatePlay();
+    measure();
+    // Avoid doing heavy work on the first press of Play.
+    setTimeout(() => { if (plan === arrangement) soundtrack(); }, 260);
+  }
+
+  // Editing works on a draft. Escape and close never alter the performance.
+  function edit() {
+    $("bpm").value = draft.bpm;
+    $("bpm").oninput();
+    $("mix-rows").replaceChildren(...draft.order.map((id, i) => {
+      const row = document.createElement("div"), title = document.createElement("strong");
+      row.className = "mix-row";
+      const name = catalogue[id].title;
+      title.textContent = number(i + 1) + "   " + name;
+      row.append(title);
+      function picker(values, key, label) {
+        const control = document.createElement("select");
+        control.setAttribute("aria-label", name + " " + label);
+        values.forEach((value, n) => control.add(new Option(capitalize(value), n)));
+        control.value = draft[key][id];
+        control.onchange = () => { draft[key][id] = +control.value; };
+        row.append(control);
+      }
+      picker(Concert.voices, "sounds", "instrument");
+      picker(Concert.paths, "paths", "star path");
+      for (const d of [-1, 1]) {
+        const move = document.createElement("button");
+        const dest = i + d;
+        move.textContent = d > 0 ? "↓" : "↑";
+        move.setAttribute("aria-label", "Move " + name + (d > 0 ? " down" : " up"));
+        move.disabled = dest < 0 || dest >= draft.order.length;
+        move.onclick = () => {
+          [draft.order[i], draft.order[dest]] = [draft.order[dest], id];
+          edit();
+          const target = $("mix-rows").children[dest];
+          const next = target.children[d > 0 ? 4 : 3];
+          (next.disabled ? target.querySelector("button:enabled") : next).focus();
+        };
+        row.append(move);
+      }
+      return row;
+    }));
+  }
+
+  function download(data, type, name) {
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([data], {type}));
+    a.href = url;
+    a.download = "aether-sky-concert." + name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    $("save-panel").close();
+  }
+
+  $("remix").onclick = () => {
+    if (player) stop();
+    draft = Concert.decode(Concert.encode(plan));
+    edit();
+    $("mix-panel").showModal();
+  };
+  $("bpm").oninput = () => {
+    draft.bpm = +$("bpm").value;
+    document.querySelector("output").textContent = draft.bpm + " BPM";
+    progress($("bpm"));
+  };
+  $("reset").onclick = () => { draft = Concert.original(); edit(); };
+  $("shuffle").onclick = () => {
+    for (let i = draft.order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [draft.order[i], draft.order[j]] = [draft.order[j], draft.order[i]];
+    }
+    edit();
+  };
+  $("apply").onclick = () => {
+    $("mix-panel").close();
+    load(draft);
+    try { history.replaceState(null, "", "#" + Concert.encode(plan)); }
+    catch { /* Some local file viewers restrict history changes. */ }
+    $("play").focus({preventScroll: true});
+  };
+  addEventListener("hashchange", () => load(Concert.decode(location.hash.slice(1)) || initial));
+  for (const button of document.querySelectorAll(".close")) button.onclick = () => button.closest("dialog").close();
+  $("save").onclick = () => $("save-panel").showModal();
+  $("html").onclick = () => {
+    const html = source.replace(/data-plan="[^"]*"/, 'data-plan="' + Concert.encode(plan) + '"');
+    download(html, "text/html;charset=utf-8", "html");
+  };
+  $("wav").onclick = () => download(Music.wav(soundtrack()), "audio/wav", "wav");
+  $("share").onclick = () => {
+    const local = location.protocol === "file:";
+    $("explain").textContent = local
+      ? "Share your offline HTML file with a friend. This link only works on your device."
+      : location.hostname === "127.0.0.1" || location.hostname === "localhost"
+        ? "This link uses your local server. Save the offline HTML to share the concert with others."
+        : "This link restores the order, tempo, instruments and star paths. Playback starts when your listener presses Play.";
+    $("link").value = location.href.split("#")[0] + "#" + Concert.encode(plan);
+    $("copy").textContent = "Copy link";
+    $("share-panel").showModal();
+  };
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("link").value);
+      $("copy").textContent = "Copied";
+    } catch {
+      $("link").select();
+      $("copy").textContent = "Select Copy on your device";
+    }
+  };
+  $("link").onclick = () => $("link").select();
+  $("mute").onclick = () => {
+    $("mute").setAttribute("aria-pressed", $("mute").getAttribute("aria-pressed") !== "true");
+    if (+$("volume").value === 0) {
+      $("volume").value = 74;
+      $("mute").setAttribute("aria-pressed", "false");
+    }
+    volume();
+  };
+  $("volume").oninput = () => { $("mute").setAttribute("aria-pressed", "false"); volume(); };
+  $("seek").oninput = () => seek(+$("seek").value / Concert.beats * movement);
+  $("play").onclick = toggle;
+  $("next").onclick = () => seek(((index + 1) % scenes.length) * movement);
+  $("prev").onclick = () => seek(((index + scenes.length - 1) % scenes.length) * movement);
+  $("motion").setAttribute("aria-pressed", reduced);
+  $("motion").onclick = () => {
+    reduced = !reduced;
+    $("motion").setAttribute("aria-pressed", reduced);
+    render();
+  };
+  if (document.fullscreenEnabled) {
+    $("full").hidden = false;
+    $("full").onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { message("Full screen is unavailable here."); }
+    };
+    document.onfullscreenchange = () => $("full").setAttribute("aria-pressed", !!document.fullscreenElement);
+  }
+  addEventListener("keydown", event => {
+    if (document.querySelector("dialog[open]") || event.target.closest("input,select")
+      || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.code === "Space" && !event.target.closest("button,a")) $("play").click();
+    else if (event.key === "ArrowRight") $("next").click();
+    else if (event.key === "ArrowLeft") $("prev").click();
+    else return;
+    event.preventDefault();
+  });
+  volume();
+  load(plan);
+  new ResizeObserver(measure).observe($("orbit"));
+})();
+</script>
+</body>
+</html>
