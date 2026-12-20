@@ -1,0 +1,2092 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <title>Deepfield · Surface Survey</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTdjMThiIj4KICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxNi41IiBzdHJva2Utb3BhY2l0eT0iLjYiLz4KICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNCIgcng9IjEwIiByeT0iMjQuNSIgdHJhbnNmb3JtPSJyb3RhdGUoNDggMjQgMjQpIi8+CiAgPHBhdGggZmlsbD0iI2U3YzE4YiIgc3Ryb2tlPSJub25lIiBkPSJNMjQgMVEyNSAyMyA0MSAyNFEyNSAyNSAyNCA0N1EyMyAyNSA3IDI0UTIzIDIzIDI0IDEiLz4KICA8Y2lyY2xlIGN4PSIzOCIgY3k9IjEwIiByPSIyIiBmaWxsPSIjZTdjMThiIi8+Cjwvc3ZnPgo=">
+  <style>:root {
+  --amber: #ffab62;
+  --ice: #8cf4e1;
+  --edge: #f7f6ff36;
+  --paper: #fffaf3;
+  --navy: #080b12;
+  --pad: clamp(22px, 4.2vw, 84px);
+  --top: clamp(16px, 3.45vh, 42px);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+  color: var(--paper);
+  background: var(--navy);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+main { position: relative; isolation: isolate; overflow: hidden; min-height: 590px; height: 100vh; height: 100dvh; user-select: none }
+button, input, select { font: inherit; color: inherit; min-width: 0 }
+button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; gap: 9px; min-height: 39px; padding: 0 14px; font-size: 14px; font-weight: 550; border-radius: 9px; background: #0a0d1a89; border: 1px solid var(--edge); backdrop-filter: blur(10px) }
+button:hover:not(:disabled) { border-color: var(--amber); background: #242432 }
+button:disabled { opacity: .42; cursor: default }
+button:focus-visible, canvas:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px }
+svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; width: 19px; height: 19px; flex: none }
+.label { font: 11px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--ice) }
+#terrain, .shade { position: absolute; width: 100%; height: 100%; inset: 0 }
+#terrain { cursor: crosshair; touch-action: none; outline-offset: -3px; z-index: -2 }
+#terrain:active { cursor: grabbing }
+.shade { pointer-events: none; z-index: -1; background: linear-gradient(180deg,#080b12c4,transparent 29%,transparent 58%,#080b12c9 82%,#080b12 100%), radial-gradient(ellipse at 0 0,#080a17ab,transparent 45%) }
+header, nav, .identity, .heading .label, .map-foot, .deck-head, .viewport-controls, .console, .stations, .actions {
+  display: flex;
+  align-items: center;
+}
+header { justify-content: space-between; padding: var(--top) var(--pad) 0 }
+nav { gap: 8px }
+.identity { gap: 12px; font-size: 23px; font-weight: 550; letter-spacing: -.045em }
+.identity svg { color: var(--amber); height: 32px; width: 32px; stroke-width: 1.4 }
+#phase { border-left: 1px solid var(--edge); padding-left: 18px; margin-left: 6px; color: #e9e4ed }
+.embedded #phase { border: 0; padding-left: 0; margin-left: 0 }
+.round { width: 39px; padding: 0; border-radius: 50% }
+#help { font-size: 18px }
+#audio[aria-pressed=true] { color: var(--amber) }
+#audio[aria-pressed=false] #off, #audio[aria-pressed=true] #on { display: none }
+.heading { position: absolute; left: var(--pad); top: calc(var(--top) + clamp(60px, 8vh, 102px)); max-width: 62%; pointer-events: none; text-shadow: 0 2px 16px #060712cc }
+.heading .label { gap: 10px }
+.heading i { width: 6px; height: 6px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 10px var(--ice) }
+#world, #code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#world { letter-spacing: .16em }
+h1 { font-size: clamp(36px, min(4.85vw, 7.9vh), 95px); line-height: 1; font-weight: 530; letter-spacing: -.059em; margin: 10px 0 13px }
+#telemetry { display: flex; gap: 13px; font: 13px var(--mono); color: #fff1e0 }
+#frequency { border-left: 1px solid #fff5; padding-left: 13px; white-space: nowrap }
+.chart { position: absolute; width: clamp(160px, min(17vw, 27vh), 290px); top: calc(var(--top) + 57px); right: var(--pad); z-index: 3 }
+.map-frame { background: #090d19cf; border: 1px solid #ffedda6a; border-radius: 13px; overflow: hidden; position: relative; box-shadow: 0 4px 27px #10062342 }
+#map { width: 100%; aspect-ratio: 1; display: block; cursor: crosshair }
+#enlarge { position: absolute; top: 6px; right: 6px; width: 31px; min-height: 31px; padding: 0; border-radius: 7px }
+#enlarge svg { width: 15px }
+.map-foot { justify-content: space-between; padding: 9px 4px; font-size: 10px; color: #fffbf5; text-shadow: 0 1px 5px #070714 }
+.expanded .chart { width: min(56vh, 73vw); top: 43%; right: 50%; transform: translate(50%, -50%) }
+.expanded .map-frame { box-shadow: 0 0 0 200vmax #020410a8 }
+.expanded .map-foot { position: relative }
+#marks { position: absolute; inset: 0; pointer-events: none }
+.mark {
+  pointer-events: auto; position: absolute; transform: translate(-50%,-50%);
+  width: 39px; min-height: 39px; padding: 0;
+  border-radius: 50%; border: 1.5px solid #fff1db;
+  background: #0d1123df; box-shadow: 0 0 0 5px #080b122d, 0 5px 22px #080b1259;
+  font: bold 16px var(--mono);
+}
+.mark.active, .mark.active:hover { background: var(--amber); border-color: #ffe2b2; color: #21180e; box-shadow: 0 0 0 6px #ffb97333,0 0 20px #ff9b4873 }
+.mark.done { color: var(--ice); border-color: var(--ice); width: 33px; min-height: 33px; font-size: 15px }
+.mark.miss { opacity: .5 }
+.mark::after { content: ""; position: absolute; top: calc(100% + 1px); width: 1px; height: var(--pole); background: #fff0cd; pointer-events: none }
+.mark::before { content: ""; position: absolute; top: calc(100% + var(--pole) - 2px); width: 20px; height: 6px; border-radius: 50%; border: 1px solid #fff0c7; box-shadow: 0 0 13px #ffd29e; pointer-events: none }
+#hover, #notice { pointer-events: none; position: absolute; background: #080b12e6; border: 1px solid var(--edge); border-radius: 8px; font: 12px var(--mono); padding: 9px 12px }
+#notice { bottom: calc(var(--top) + 190px); left: 50%; transform: translateX(-50%); max-width: 90%; text-align: center; width: max-content; z-index: 4; font: 14px/1.45 system-ui }
+#notice:empty { display: none }
+.deck { position: absolute; bottom: var(--top); left: var(--pad); right: var(--pad) }
+.deck-head { gap: 13px; margin-bottom: 13px }
+#readout { margin-right: auto; color: #eeeaf5; font-size: 11px; letter-spacing: .08em; text-shadow: 0 1px 6px #080810 }
+.viewport-controls { gap: 5px }
+.viewport-controls button { width: 34px; min-height: 34px; padding: 0; font-size: 17px; touch-action: none }
+#undo { padding: 0 11px; min-height: 34px; font-size: 13px }
+.console { justify-content: space-between; gap: 2.5vw; padding-top: clamp(16px,2.8vh,32px); border-top: 1px solid #ffffff38 }
+.brief { flex: 1 }
+#step { margin-bottom: 6px }
+h2 { font-weight: 530; font-size: clamp(24px, 2.13vw, 38px); line-height: 1.15; letter-spacing: -.04em }
+#hint { font-size: 14px; color: #d2d3db; margin-top: 7px; max-width: 510px; line-height: 1.45 }
+.stations { gap: 9px; flex: 1; max-width: 535px }
+.stations button { flex-direction: column; flex: 1; border-radius: 10px; text-align: left; align-items: flex-start; padding: 13px 16px; background: #14182891; gap: 6px }
+.stations button b { font: 500 20px var(--mono); letter-spacing: -.05em; white-space: nowrap }
+.stations button small { font: 11px var(--mono); letter-spacing: .09em; text-transform: uppercase; color: #c1c2d0 }
+.stations button.active { background: #ffab620e; border-color: var(--amber) }
+.stations button.active small { color: var(--amber) }
+.stations button.done small { color: var(--ice) }
+.stations button:disabled { opacity: .65 }
+.actions { flex-direction: column; gap: 9px; min-width: min(16vw, 230px) }
+.primary { padding: 0 22px; min-height: 54px; color: #1c130c; background: var(--amber); font-weight: 650; font-size: 15px; border-color: #ffd19e; white-space: nowrap; gap: 17px; width: 100% }
+button.primary:hover:not(:disabled) { background: #ffc894 }
+#report { width: 100%; min-height: 35px }
+dialog { max-width: min(460px, 93vw); background: #111624; color: var(--paper); padding: 28px; border: 1px solid var(--edge); border-radius: 15px }
+dialog::backdrop { background: #050817b8; backdrop-filter: blur(10px) }
+dialog .close { position: absolute; right: 14px; top: 14px; font-size: 22px; min-height: 33px; width: 33px }
+dialog p, ol { line-height: 1.55; color: #dbdce3; margin: 14px 0; font-size: 14px }
+ol { padding-left: 22px }
+li + li { margin-top: 8px }
+li::marker { color: var(--amber) }
+form, label { display: grid; gap: 8px }
+form { gap: 17px }
+label { font-size: 14px }
+input, select { border-radius: 8px; border: 1px solid var(--edge); background: #181e31; min-height: 41px; padding: 6px 10px; font: inherit; color: inherit }
+.check { display: flex; align-items: center }
+.check input { min-height: auto; accent-color: var(--amber) }
+a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
+@media(max-width: 1120px) {
+  :root { --pad: 3.5vw }
+  .console { gap: 1.7vw }
+  .stations button { padding: 11px }
+  .stations button b { font-size: 17px }
+  .stations button small { font-size: 10px }
+  .primary { padding-inline: 14px; gap: 10px }
+}
+@media(max-width: 910px) {
+  .console { display: grid; grid-template-columns: 1fr auto; gap: 12px 14px }
+  .brief { grid-column: 1 / -1 }
+  #hint { max-width: none; margin-top: 4px }
+  .stations { max-width: none }
+  .stations button { flex-direction: row; justify-content: space-between; align-items: center; min-height: 53px }
+  .actions { flex-direction: row }
+  #report { min-height: 52px }
+  .chart { width: min(19vw, 180px) }
+  #phase { display: none }
+}
+@media(max-width: 700px) {
+  :root { --pad: 4.6vw; --top: clamp(12px,2vh,21px) }
+  main { min-height: 540px }
+  .identity { font-size: 19px; gap: 6px }
+  .identity svg { width: 25px; height: 25px }
+  .embedded #phase { display: block; font-size: 10px }
+  nav { gap: 5px }
+  .round { width: 34px; min-height: 34px; padding: 0 }
+  .round svg { width: 17px }
+  #new { font-size: 12px; padding-inline: 9px; min-height: 34px }
+  .heading { top: calc(var(--top) + 55px) }
+  .heading .label { font-size: 10px; gap: 6px }
+  h1 { font-size: clamp(24px,6.9vw,35px); margin: 7px 0 9px; line-height: 1 }
+  #telemetry { font-size: 11px; gap: 8px }
+  #frequency { padding-left: 8px }
+  .chart { top: calc(var(--top) + 48px); width: min(27vw, 140px) }
+  .map-foot { display: none }
+  .map-frame { border-radius: 9px }
+  #enlarge { top: 2px; right: 2px; min-height: 22px; width: 22px; border-radius: 5px }
+  #enlarge svg { width: 13px }
+  .expanded .chart { top: 37%; width: min(54vh, 88vw) }
+  .expanded #enlarge { width: 36px; min-height: 36px }
+  .mark { width: 32px; min-height: 32px; font-size: 14px }
+  .mark.done { width: 29px; min-height: 29px }
+  .deck-head { gap: 8px; margin-bottom: 8px }
+  #readout { display: none }
+  .viewport-controls { margin-right: auto; gap: 4px }
+  .viewport-controls button { width: 32px; min-height: 32px }
+  #undo { min-height: 32px }
+  .console { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px }
+  #step { font-size: 10px; margin-bottom: 3px }
+  h2 { font-size: 22px }
+  #hint { font-size: 13px; margin-top: 4px; line-height: 1.38 }
+  .stations { gap: 6px }
+  .stations button { flex-direction: column; align-items: flex-start; padding: 7px 10px; gap: 4px; min-height: 46px }
+  .stations button b { font-size: 16px }
+  .stations button small { font-size: 10px }
+  .actions { gap: 7px }
+  .primary, #report { min-height: 43px; font-size: 14px }
+  #notice { bottom: calc(var(--top) + 266px); font-size: 12px }
+  #hover { display: none }
+}
+@media(max-width: 381px) {
+  #new { font-size: 11px; padding-inline: 6px }
+  .identity { font-size: 17px }
+  .identity svg { width: 19px }
+  #brand { letter-spacing: -.06em }
+  .stations button { padding: 7px }
+  .stations button b { font-size: 14px }
+}
+@media(max-width: 700px) and (max-height: 710px) {
+  .console { gap: 7px; padding-top: 7px }
+  #hint { font-size: 12px }
+  .heading { top: calc(var(--top) + 41px) }
+  h1 { font-size: 22px }
+  .chart { top: calc(var(--top) + 42px); width: 75px }
+  .viewport-controls button { width: 29px; min-height: 29px }
+  .stations button { min-height: 35px; flex-direction: row; align-items: center; padding: 5px 6px }
+  .stations button small { font-size: 9px }
+  .stations button b { font-size: 12px }
+  #notice { bottom: 214px }
+}
+@media(max-height: 540px) and (orientation: landscape) {
+  :root { --top: 9px; --pad: 16px }
+  main { min-height: 368px }
+  .console { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; padding-top: 5px }
+  .brief { grid-column: auto }
+  .heading { top: 55px }
+  h1 { font-size: 22px; margin: 4px 0 }
+  .chart { width: 90px; top: 54px }
+  .stations { grid-column: 1 / -1; grid-row: 2 }
+  .stations button { min-height: 29px; flex-direction: row; padding: 4px 10px }
+  .stations button b { font-size: 13px }
+  #readout, #step, #telemetry, .map-foot { display: none }
+  h2 { font-size: 18px }
+  #hint { font-size: 12px }
+  .deck-head { justify-content: flex-end; margin-bottom: 3px }
+  .viewport-controls button, #undo { min-height: 28px }
+  .actions { flex-direction: row }
+  #report, .primary { min-height: 37px }
+}
+
+@media (max-width: 700px) and (max-height: 710px) {
+  .stations.choosing button { flex-direction: column; gap: 0; padding: 4px 1px }
+  .stations.choosing button b { font-size: 12px }
+  .stations:not(.choosing) button { flex-direction: column; gap: 1px }
+}
+@media (min-width: 701px) and (max-width: 820px) {
+  .stations button { flex-direction: column; gap: 1px; padding: 7px }
+}
+@media (max-width: 319px) {
+  #brand { display: none }
+}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="terrain" tabindex="0" aria-label="Survey terrain. Tap to position a receiver, drag to look around. Use W and S to travel, arrows to turn, Enter to scan."></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="identity">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><path d="M18 0v11m0 14v11M0 18h11m14 0h11M14 18l4-4 4 4-4 4z"/></svg>
+      <span id="brand">Deepfield</span>
+      <span class="label" id="phase">Surface survey</span>
+    </div>
+    <nav aria-label="Survey controls">
+      <button class="quiet" id="new" aria-haspopup="dialog">New mission</button>
+      <button class="round" id="home" aria-label="Center view" title="Center view (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
+      <button class="round" id="audio" aria-label="Mute survey tones" title="Mute survey tones" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="on" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path id="off" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button class="round" id="help" aria-label="Survey guide" title="Survey guide" aria-haspopup="dialog">?</button>
+    </nav>
+  </header>
+  <div class="heading">
+    <div class="label"><i></i><span id="world"></span></div>
+    <h1 id="title"></h1>
+    <p id="telemetry"><span id="code"></span> <span id="frequency"></span></p>
+  </div>
+  <section class="chart" aria-label="Receiver map">
+    <div class="map-frame">
+      <canvas id="map" width="560" height="560" aria-label="Topographic map of the survey area. Each range ring passes through the hidden source."></canvas>
+      <button id="enlarge" aria-label="Enlarge map" title="Enlarge map" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </div>
+    <div class="label map-foot"><span>Survey grid</span><span id="span">10.24 km</span></div>
+  </section>
+  <div id="marks" role="group" aria-label="Projected survey sites"></div>
+  <div id="hover" hidden></div>
+  <div id="notice" role="status"></div>
+  <section class="deck" aria-label="Mission objective">
+    <div class="deck-head">
+      <div id="readout" class="label"></div>
+      <div class="viewport-controls" role="group" aria-label="Flight controls">
+        <button data-key="ArrowLeft" aria-label="Turn left">←</button>
+        <button data-key="w" aria-label="Fly forward">↑</button>
+        <button data-key="s" aria-label="Fly backward">↓</button>
+        <button data-key="ArrowRight" aria-label="Turn right">→</button>
+        <button data-key="+" aria-label="Climb">+</button>
+        <button data-key="-" aria-label="Descend">−</button>
+      </div>
+      <button class="quiet" id="undo" disabled>Undo</button>
+    </div>
+    <div class="console">
+      <div class="brief" aria-live="polite">
+        <div class="label" id="step"></div>
+        <h2 id="goal"></h2>
+        <p id="hint"></p>
+      </div>
+      <div class="stations" id="sites" role="group" aria-label="Survey readings"></div>
+      <div class="actions">
+        <button id="advance" class="primary"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <button id="report" class="quiet" hidden>Save report</button>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="mission" aria-labelledby="mission-title">
+  <button class="round close" aria-label="Close new mission">×</button>
+  <h2 id="mission-title">Choose a system</h2>
+  <p>One name, two planets. The same name and planet always lead back to the same terrain and signal.</p>
+  <form id="settings">
+    <label>System name <input id="name" required maxlength="30" autocomplete="off" pattern=".*\S.*"></label>
+    <label>Planet <select id="candidate"><option value="0">Candidate B</option><option value="1">Candidate C</option></select></label>
+    <button class="primary">Start survey</button>
+  </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <button class="round close" aria-label="Close survey guide">×</button>
+  <h2 id="guide-title">Find the signal</h2>
+  <p id="message"></p>
+  <ol>
+    <li>Scan at sites A, B and C. Choose a suggested marker or tap the ground to reposition the next receiver.</li>
+    <li>Each reading draws a range circle. Find the numbered landing zone where all three circles meet. Enlarge the map for a closer look.</li>
+    <li>Select that zone and land. Your field report includes a photograph, terrain elevation and survey coordinates.</li>
+  </ol>
+  <p>Drag to look around. Use W and S to fly, arrows to turn and tilt, + and − to change altitude, Home to reset, and Enter to scan. Ctrl or ⌘ with Z undoes a reading.</p>
+  <label class="check"><input id="reduced" type="checkbox">Reduce motion</label>
+  <a href="https://sebby1770.github.io/murmurarium/deepfield.html" target="_blank" rel="noopener" id="hub">Open the full Deepfield mission ↗</a>
+</dialog>
+<noscript>JavaScript is needed to render this expedition.</noscript>
+<script>// Pure score model shared by the editor, audio renderer and export tests.
+const Music = (() => {
+  const scales = {
+    pentatonic: [0, 2, 4, 7, 9],
+    dorian: [0, 2, 3, 5, 7, 9, 10],
+    lydian: [0, 2, 4, 6, 7, 9, 11],
+    minor: [0, 2, 3, 5, 7, 8, 10],
+    major: [0, 2, 4, 5, 7, 9, 11],
+    whole: [0, 2, 4, 6, 8, 10],
+  };
+  const voices = {
+    glass: { program: 10, attack: .008, decay: .42, partials: [[1, .65], [2.003, .19], [3, .08], [4.01, .04], [.5, .12]] },
+    harp: { program: 46, attack: .004, decay: .24, partials: [[1, .59], [2, .26], [3, .15], [4, .08], [5, .05]] },
+    halo: { program: 89, attack: .075, decay: .56, partials: [[1, .46], [.996, .23], [1.004, .19], [.5, .27], [2, .07]] },
+  };
+  const sampleRate = 32000;
+  const maxSteps = 24;
+  const keys = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  const name = midi => keys[midi % 12] + (Math.floor(midi / 12) - 1);
+
+  function valid(score, count) {
+    return score && Number.isInteger(score.bpm) && score.bpm >= 48 && score.bpm <= 180
+      && Number.isInteger(score.key) && score.key >= 48 && score.key <= 59
+      && Object.hasOwn(voices, score.voice) && Object.hasOwn(scales, score.scale)
+      && Array.isArray(score.route) && score.route.length <= maxSteps
+      && score.route.every(id => Number.isInteger(id) && id >= 0 && id < count);
+  }
+
+  function encode(score) {
+    return [score.bpm, score.key, score.scale, score.voice, ...score.route].join(".");
+  }
+
+  function decode(text, count) {
+    const [tempo, key, scale, voice, ...route] = text.split(".");
+    if (!route.every(value => /^\d+$/.test(value))) return null;
+    const score = { bpm: Number(tempo), key: Number(key), scale, voice, route: route.map(Number) };
+    return valid(score, count) ? score : null;
+  }
+
+  function pattern(field, mode) {
+    const stars = field.stars?.length ? field.stars : field.nodes.slice(0, 12);
+    const theta = node => Math.atan2(node.y - .5, node.x - .5);
+    const orbit = stars.map(star => star.id)
+      .sort((a, b) => theta(field.nodes[a]) - theta(field.nodes[b]) || a - b);
+    if (mode === "weave") {
+      const half = Math.ceil(orbit.length / 2);
+      return orbit.slice(0, half).flatMap((id, i) => [id, orbit[i + half]]).filter(id => id != null);
+    }
+    if (mode === "mass") return stars.map(star => star.id);
+    return orbit;
+  }
+
+  function noteFor(node, score) {
+    // North is high. Two octaves span the map, with the root at both poles.
+    const scale = scales[score.scale];
+    const degree = Math.round((1 - node.y) * scale.length * 2);
+    const midi = score.key + scale[degree % scale.length] + 12 * Math.floor(degree / scale.length);
+    return {
+      id: node.id, midi, label: name(midi),
+      velocity: Math.round(52 + Math.min(node.r / 4.2, 1) * 56),
+      pan: .12 + node.x * .76,
+      sustain: .7 + Math.min(2.6, Math.max(0, node.mass)) * .24,
+    };
+  }
+
+  function notes(field, score) {
+    return score.route.map(id => noteFor(field.nodes[id], score));
+  }
+
+  // Mix a seamless loop. Each decaying tail and its stereo reflections wrap
+  // into the beginning of the buffer, including for a single-note motif.
+  function synthesize(notes, bpm, voice) {
+    const preset = voices[voice];
+    const beat = sampleRate * 60 / bpm;
+    const length = Math.round(beat * notes.length);
+    const left = new Float32Array(length);
+    const right = new Float32Array(length);
+    for (let index = 0; index < notes.length; index++) {
+      const note = notes[index];
+      const start = Math.round(index * beat);
+      const freq = 440 * 2 ** ((note.midi - 69) / 12);
+      const pan = note.pan * Math.PI / 2;
+      const amplitude = .46 * note.velocity / 127;
+      const l = amplitude * Math.cos(pan), r = amplitude * Math.sin(pan);
+      const decay = preset.decay * note.sustain;
+      const size = Math.ceil(Math.min(3.4, 6 * decay) * sampleRate);
+      const attack = preset.attack * sampleRate;
+      const mono = new Float32Array(size);
+      // An oscillator recurrence avoids per-sample trigonometry. The envelope
+      // decays a little faster for each upper partial.
+      for (const [ratio, weight] of preset.partials) {
+        const omega = 2 * Math.PI * freq * ratio / sampleRate;
+        const damp = Math.exp(-Math.max(1, ratio ** .73) / (decay * sampleRate));
+        const c = Math.cos(omega) * damp, s = Math.sin(omega) * damp;
+        let x = weight, y = 0;
+        for (let i = 0; i < size; i++) {
+          mono[i] += y;
+          const next = x * c - y * s;
+          y = x * s + y * c;
+          x = next;
+        }
+      }
+      const echo = Math.round(beat * .75);
+      for (let i = 0; i < size; i++) {
+        const signal = mono[i] * Math.min(1, i / attack, (size - i) / 400);
+        const j = (start + i) % length;
+        const k = (j + echo) % length;
+        const m = (k + echo) % length;
+        left[j] += signal * l;
+        right[j] += signal * r;
+        left[k] += signal * r * .22;
+        right[k] += signal * l * .22;
+        left[m] += signal * l * .085;
+        right[m] += signal * r * .085;
+      }
+    }
+    for (let i = 0; i < length; i++) {
+      left[i] = Math.tanh(left[i] * 1.38);
+      right[i] = Math.tanh(right[i] * 1.38);
+    }
+    return { left, right, sampleRate };
+  }
+
+  function wav({ left, right, sampleRate }) {
+    const bytes = new Uint8Array(44 + left.length * 4);
+    const view = new DataView(bytes.buffer);
+    const text = (at, value) => bytes.set(new TextEncoder().encode(value), at);
+    const u16 = (at, value) => view.setUint16(at, value, true);
+    const u32 = (at, value) => view.setUint32(at, value, true);
+    text(0, "RIFF"); u32(4, bytes.length - 8); text(8, "WAVEfmt ");
+    u32(16, 16); u16(20, 1); u16(22, 2); u32(24, sampleRate);
+    u32(28, sampleRate * 4); u16(32, 4); u16(34, 16);
+    text(36, "data"); u32(40, bytes.length - 44);
+    for (let i = 0; i < left.length; i++) {
+      view.setInt16(44 + i * 4, Math.round(left[i] * 32767), true);
+      view.setInt16(46 + i * 4, Math.round(right[i] * 32767), true);
+    }
+    return bytes;
+  }
+
+  function midi(notes, bpm, voice) {
+    // Format 0, one track, 96 ticks per quarter. Every delta fits a byte.
+    const tempo = Math.round(60000000 / bpm);
+    const events = [0, 0xff, 0x51, 3, tempo >> 16, tempo >> 8, tempo, 0, 0xc0, voices[voice].program];
+    for (const note of notes) {
+      events.push(0, 0xb0, 10, Math.round(note.pan * 127), 0, 0x90, note.midi, note.velocity, 96, 0x80, note.midi, 0);
+    }
+    events.push(0, 0xff, 0x2f, 0);
+    return Uint8Array.from([
+      77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96,
+      77, 84, 114, 107, 0, 0, events.length >> 8, events.length, ...events,
+    ]);
+  }
+
+  return { valid, encode, decode, pattern, notes, noteFor, name, maxSteps, synthesize, wav, midi };
+})();
+
+if (typeof module !== "undefined") module.exports = Music;
+
+// A small software renderer. Paint cloud belts and orbital dust once per
+// movement, then project the catalogue and animate only the live overlays.
+const Planet = (() => {
+  const tau = 2 * Math.PI;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = n => n * n * (3 - 2 * n);
+  const rgb = hex => hex.match(/../g).slice(-3).map(v => parseInt(v, 16));
+  function random(seed) {
+    return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  }
+
+  function surface(w, h) {
+    const layer = document.createElement("canvas");
+    layer.width = w;
+    layer.height = h;
+    return layer.getContext("2d");
+  }
+
+  // Periodic value noise with independently seeded octaves.
+  function clouds(rand) {
+    const lattice = Float32Array.from({length: 256 * 256}, rand);
+    function noise(x, y) {
+      const i = Math.floor(x), j = Math.floor(y);
+      const dx = smooth(x - i), dy = smooth(y - j);
+      const a = i & 255, b = (i + 1) & 255;
+      const p = (j & 255) * 256, q = ((j + 1) & 255) * 256;
+      return mix(mix(lattice[p + a], lattice[p + b], dx), mix(lattice[q + a], lattice[q + b], dx), dy);
+    }
+    return (x, y) => noise(x, y) * .53 + noise(y * 2 + 17, x * 2) * .26
+      + noise(x * 4, y * 4) * .13 + noise(y * 8, x * 8) * .08;
+  }
+
+  function halo(ctx, x, y, r, color, strength = 1) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+    glow.addColorStop(0, color);
+    glow.addColorStop(.28, color + "70");
+    glow.addColorStop(1, color + "00");
+    ctx.save();
+    ctx.globalAlpha *= strength;
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function sparkle(ctx, x, y, r, color) {
+    halo(ctx, x, y, r * 6, color, .78);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r, r);
+    ctx.beginPath();
+    ctx.moveTo(0, -3.7);
+    ctx.quadraticCurveTo(.18, -.18, 2.8, 0);
+    ctx.quadraticCurveTo(.18, .18, 0, 3.7);
+    ctx.quadraticCurveTo(-.18, .18, -2.8, 0);
+    ctx.quadraticCurveTo(-.18, -.18, 0, -3.7);
+    ctx.fillStyle = "#fff9eb";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function nebula(scene, rand, noise) {
+    const ctx = surface(900, 580);
+    const image = ctx.createImageData(900, 580);
+    const tint = rgb(scene.color.substring(1));
+    for (let y = 0; y < 580; y++) {
+      for (let x = 0; x < 900; x++) {
+        const u = (x - 450) / 310, v = (y - 290) / 290;
+        const gas = noise(u * 3, v * 4);
+        const cloud = noise(u * 7 + gas * 5, v * 9 + gas * 3);
+        const d = v + .46 * u + (gas - .5) * .8;
+        const ridge = Math.exp(-d * d * 6) * Math.max(0, 1 - u * u * .42);
+        const density = Math.max(0, cloud + gas * .32 - .29);
+        const haze = density * density * (.14 + 1.55 * ridge);
+        const grain = rand() * 5;
+        const at = (y * 900 + x) * 4;
+        image.data[at] = tint[0] * haze + 6 + grain;
+        image.data[at + 1] = tint[1] * haze * .82 + 7 + grain;
+        image.data[at + 2] = tint[2] * haze + 15 + grain;
+        image.data[at + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return ctx.canvas;
+  }
+
+  function globe(scene, size, rand, noise) {
+    const ctx = surface(size, size);
+    const image = ctx.createImageData(size, size);
+    const tint = rgb(scene.color.substring(1));
+    // Rotate the light so it stays above the left limb for each axial tilt.
+    const a = -.75 - scene.tilt * Math.PI / 180;
+    const lx = -Math.cos(a + 1.5), ly = -Math.sin(a + 1.5);
+    for (let py = 0; py < size; py++) {
+      const y = 2 * (py + .5) / size - 1;
+      for (let px = 0; px < size; px++) {
+        const x = 2 * (px + .5) / size - 1;
+        const z2 = 1 - x * x - y * y;
+        if (z2 < 0) continue;
+        const z = Math.sqrt(z2);
+        const light = (lx * x + ly * y) * .97 + .26 * z;
+        const lit = clamp(.27 + .83 * light);
+        const u = Math.atan2(x, z);
+        const v = Math.asin(y * .955 - z * .296);
+        // Advect stripes in longitude using low frequency storms, then break
+        // the edges into finer wisps. The far limb compresses naturally.
+        const wind = noise(u * 3, v * 8);
+        const curl = noise(8 * u + wind * 5, 19 * v + wind * 6);
+        const band = v + (wind - .5) * .083 + (curl - .5) * .036;
+        const streak = noise(u * 6 + curl, 92 * band);
+        const cover = noise(1 + u * .5, 7 * band);
+        const fine = noise(u * 46 + curl, 200 * band);
+        const cloud = clamp(.11 + .65 * cover + .57 * streak + .34 * fine - .39
+          + Math.sin(57 * band) * .07 + (rand() - .5) * .065);
+        const white = clamp((cloud - .52) * 1.5 + .09) * lit * lit;
+        const rim = Math.pow(1 - z, 3.6) * (.18 + clamp(.58 + light) * 1.15);
+        const day = (cloud * 1.25 + .14) * lit;
+        const dusk = (.035 + .1 * cloud) * (.6 + .4 * z);
+        const shadow = .37 * Math.exp(-Math.pow((v + .48) * 13, 2)) * clamp(1.1 - x);
+        const at = (py * size + px) * 4;
+        for (let c = 0; c < 3; c++) {
+          image.data[at + c] = (tint[c] * (day + dusk) + (255 - tint[c] * .72) * white) * (1 - shadow)
+            + (tint[c] * .58 + 144) * rim + (c === 2 ? 12 : 4);
+        }
+        image.data[at + 3] = 255 * clamp(z2 * size * .25);
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return ctx.canvas;
+  }
+
+  function rings(ctx, scene, front, rand) {
+    ctx.save();
+    ctx.scale(1, .295);
+    const color = scene.color;
+    for (let j = 0; j < 780; j++) {
+      const r = 1.13 + j * .0014;
+      const zone = r < 1.26 ? .05 : r < 1.48 ? .26 : r < 1.51 ? .04 : r < 1.8 ? .74
+        : r < 1.855 ? .01 : r < 1.99 ? .47 : r < 2.06 ? .12 : .025;
+      ctx.globalAlpha = zone * (.32 + rand() * .68) * (.78 + .22 * Math.cos(j * .17));
+      ctx.lineWidth = .0038;
+      ctx.strokeStyle = rand() < .62 ? color : (j > 302 ? "#ffd6ab" : "#fff4ec");
+      ctx.beginPath();
+      ctx.arc(0, 0, r, front ? 0 : Math.PI, front ? Math.PI : tau);
+      ctx.stroke();
+    }
+    for (const radius of [1.18, 1.34, 1.58, 1.77, 1.88, 2.085, 2.23, 2.4]) {
+      ctx.strokeStyle = "#ffe8b9";
+      ctx.lineWidth = .004;
+      ctx.globalAlpha = radius < 2.1 ? .65 : .29;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, front ? 0 : Math.PI, front ? Math.PI : tau);
+      ctx.stroke();
+    }
+    // Pebbles sit outside the main belts.
+    for (let i = 0; i < 3200; i++) {
+      const a = (front ? 0 : Math.PI) + Math.PI * rand(), r = 1.19 + rand() * 1.2;
+      ctx.fillStyle = rand() < .32 ? "#ffedd1" : color;
+      ctx.globalAlpha = rand() * .76;
+      const w = .001 + rand() ** 5 * .007;
+      ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r, w, w * 2.6);
+    }
+    ctx.restore();
+  }
+
+  function planet(scene, size, rand, noise) {
+    const ctx = surface(size * 5, size * 4);
+    ctx.translate(ctx.canvas.width / 2, ctx.canvas.height / 2);
+    ctx.scale(size, size);
+    ctx.rotate(scene.tilt * Math.PI / 180);
+    halo(ctx, 0, 0, 1.8, scene.color, .74);
+    rings(ctx, scene, false, rand);
+    ctx.drawImage(globe(scene, 2 * size, rand, noise), -1, -1, 2, 2);
+    rings(ctx, scene, true, rand);
+    return ctx.canvas;
+  }
+
+  function preview(scene, canvas) {
+    const rand = random(299 + scene.id);
+    canvas.width = 200;
+    canvas.height = 150;
+    canvas.getContext("2d").drawImage(planet(scene, 44, rand, clouds(rand)), -10, -13);
+  }
+
+  // Screen-space note targets and the canvas share this projection.
+  function project(star, r) {
+    return { x: (star.x - .5) * r * 3.12, y: (star.y - .5) * r * 2.84 };
+  }
+
+  function create(scene) {
+    const rand = random(299 + scene.id), noise = clouds(rand);
+    const body = planet(scene, 336, rand, noise);
+    const mist = nebula(scene, rand, noise);
+    const stars = Array.from({length: 2800}, () =>
+      ({x: rand(), y: rand(), r: .3 + rand() ** 6 * 1.2, a: .17 + .74 * rand()}));
+    let background;
+    function sky(w, h, cx, cy) {
+      const layer = surface(w, h);
+      const radius = Math.max(cy, h - cy, cx / 1.54, (w - cx) / 1.54);
+      layer.drawImage(mist, cx - radius * 1.55, cy - radius, radius * 3.1, radius * 2);
+      for (const star of stars) {
+        layer.fillStyle = star.r > 1 ? "#ffe7c6" : "#e4deff";
+        layer.globalAlpha = star.a;
+        layer.fillRect(star.x * w, star.y * h, star.r, star.r);
+      }
+      return layer.canvas;
+    }
+    return function paint(ctx, position, time, beat, playing) {
+      const { w, h, cx, cy, r } = position;
+      if (!background || background.width !== w || background.height !== h) background = sky(w, h, cx, cy);
+      ctx.drawImage(background, 0, 0);
+      const approach = playing ? Math.sin(Math.PI * beat / 24) ** 2 : 0;
+      const radius = r * (1 + .012 * Math.sin(time * .38) + approach * .095);
+      const dy = Math.sin(time * .22) * 5;
+      ctx.save();
+      ctx.translate(cx, cy + dy);
+      ctx.drawImage(body, -2.5 * radius, -2 * radius, radius * 5, radius * 4);
+      // Crossing particles follow the projected plane of the front rings.
+      ctx.save();
+      ctx.rotate(scene.tilt * Math.PI / 180);
+      for (let n = 0; n < 102; n++) {
+        const a = (n * 2.43 + time * (.09 + (n % 6) * .015)) % Math.PI;
+        const d = radius * (1.2 + (n * .177) % 1.16);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d * .295;
+        ctx.globalAlpha = Math.sin(a) * (.32 + .62 * Math.cos(time + n) ** 2);
+        ctx.fillStyle = "#ffedd3";
+        ctx.fillRect(x, y, 1.4, 1.4);
+        if (n % 14 === 0) halo(ctx, x, y, 7, "#ffe5bc");
+      }
+      ctx.restore();
+      const points = scene.points.map(star => project(star, r));
+      const k = Math.floor(beat) % points.length;
+      const p = points[k], q = points[(k + 1) % points.length];
+      ctx.beginPath();
+      for (const pt of points) ctx.lineTo(pt.x, pt.y);
+      ctx.closePath();
+      ctx.strokeStyle = "#fff1cb85";
+      ctx.lineWidth = .9;
+      ctx.stroke();
+      points.forEach(({x, y}, i) => {
+        const size = Math.min(1, r / 165) * (3.7 + Math.sin(i + time) * .58);
+        sparkle(ctx, x, y, size, "#ffd297");
+      });
+      const phase = playing ? beat % 1 : 0;
+      const x = mix(p.x, q.x, phase), y = mix(p.y, q.y, phase);
+      if (playing) {
+        const before = points[(k + points.length - 1) % points.length];
+        for (let i = 1; i <= 16; i++) {
+          const t = phase - i * .024;
+          const a = t < 0 ? before : p, b = t < 0 ? p : q;
+          const v = t < 0 ? t + 1 : t;
+          halo(ctx, mix(a.x, b.x, v), mix(a.y, b.y, v), 14 - i * .63, "#ffcc7a", (1 - i / 17) * .6);
+        }
+      }
+      ctx.strokeStyle = "#ffdfab";
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(x, y);
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, (r < 140 ? 9 : 14) + phase * 11, 0, tau);
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 1 - phase;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      sparkle(ctx, x, y, r < 140 ? 4 : 7.5, "#ffd690");
+      ctx.restore();
+    };
+  }
+  // The expedition sky uses the same light model at a new axial tilt.
+  function moon(scene) {
+    const rand = random(853 + scene.id * 19 + (scene.seed || 0));
+    return planet({...scene, tilt: [-18, 26, -36, 8, -29][scene.id]}, 208, rand, clouds(rand));
+  }
+  return {create, preview, project, moon};
+})();
+
+// Expedition data is independent of the DOM and rendering resolution.
+// The same 1024 × 1024 toroidal height field drives navigation, picking,
+// pitch, map shading, the flyover and the coordinates in a shared score.
+const Terrain = (() => {
+  const music = typeof module !== "undefined" ? require("./music.js") : Music;
+  const size = 1024, mask = size - 1, limit = 8;
+  const wrap = n => (n % size + size) % size;
+  const delta = n => wrap(n + size / 2) - size / 2;
+  const cell = (x, z) => (Math.floor(x) & mask) + (Math.floor(z) & mask) * size;
+  const coords = id => ({ x: id & mask, z: id >>> 10 });
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = t => t * t * (3 - 2 * t);
+  const mix = (a, b, t) => a + t * (b - a);
+  const rgb = hex => hex.match(/../g).map(v => parseInt(v, 16));
+  const biomes = [
+    { name: "Amethyst Reach", sea: "Silver river", mid: "Crystal shelf", peak: "Violet spire",
+      sky: ["090924", "372467", "ac69bb", "ffbf99"], land: ["433072", "ad75ae", "ffe6dc"], water: ["353692", "8dc9ff"] },
+    { name: "Twin Sun Mesa", sea: "Salt lake", mid: "Dune field", peak: "Basalt mesa",
+      sky: ["1f1228", "793041", "f57e38", "ffdd82"], land: ["762c28", "e26f2d", "ffdea0"], water: ["ac5733", "ffda80"] },
+    { name: "Prism Fjord", sea: "Melt channel", mid: "Blue ice", peak: "Glacial ridge",
+      sky: ["041223", "024959", "29b3ab", "ffe3b5"], land: ["085165", "62cecd", "edffff"], water: ["00798a", "a9fff4"] },
+    { name: "Coral Sound", sea: "Rose lagoon", mid: "Coral shoal", peak: "Opal bluff",
+      sky: ["230f38", "712460", "ee4e80", "ffe09b"], land: ["991b54", "e35585", "ffd0b9"], water: ["77216d", "ffd3ca"] },
+    { name: "Cobalt Rift", sea: "Luminous rift", mid: "Glass plain", peak: "Obsidian summit",
+      sky: ["020b1c", "08275f", "336ee2", "c4e6ff"], land: ["10294e", "2d6bc8", "dfefff"], water: ["0b84ea", "85f0ff"] },
+  ];
+  const home = () => ({ x: 512, z: 800, yaw: 0, horizon: .437, lift: 75 });
+  function example(id) {
+    const shift = [0, 12, -16, 9, -8][id];
+    return [[405, 485], [439, 387], [517, 509], [588, 407], [625, 485]]
+      .map(([x, z], i) => cell(x + (i % 2 ? shift : 0), z + shift * (i - 2)));
+  }
+
+  // A period separates worlds. A dash is an intentionally empty route.
+  // Unvisited worlds are omitted. An "o" prefix restores the orbital view.
+  function encode(world, routes) {
+    const parts = routes.map(path => !path ? "" : path.length
+      ? path.map(id => id.toString(36).padStart(4, "0")).join("") : "-");
+    while (parts.length && !parts.at(-1)) parts.pop();
+    return [world == null ? "o" : String(world), ...parts].join(".");
+  }
+
+  function decode(raw) {
+    if (typeof raw !== "string" || raw.length > 166 || !/^[0-4o](?:\.(?:[0-9a-z]{0,32}|-)){0,5}$/.test(raw)) return null;
+    const [id, ...pieces] = raw.split(".");
+    const routes = Array(5).fill(null);
+    for (const [i, piece] of pieces.entries()) {
+      if (!piece) continue;
+      if (piece === "-") { routes[i] = []; continue; }
+      if (piece.length % 4) return null;
+      routes[i] = piece.match(/.{4}/g).map(token => parseInt(token, 36));
+      if (routes[i].some(key => key >= size * size)) return null;
+    }
+    return { world: id === "o" ? null : Number(id), routes };
+  }
+
+  function random(seed) {
+    return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  }
+
+  // Sample the low-frequency noise on an integer lattice so the borders
+  // meet exactly. Fill entire scanlines to avoid millions of allocations.
+  function noiseLayer(dest, rand, period, amplitude, ridges) {
+    const n = size / period;
+    const field = Float32Array.from({length: n * n}, rand);
+    const t = Float32Array.from({length: period}, (_, i) => smooth(i / period));
+    for (let z = 0; z < size; z++) {
+      const j = Math.floor(z / period);
+      const v = t[z % period];
+      for (let i = 0; i < n; i++) {
+        const next = (i + 1) % n, row = (j + 1) % n;
+        const a = mix(field[j * n + i], field[row * n + i], v);
+        const b = mix(field[j * n + next], field[row * n + next], v);
+        const start = z * size + i * period;
+        for (let k = 0; k < period; k++) {
+          const value = mix(a, b, t[k]);
+          dest[start + k] += amplitude * (ridges ? 1 - Math.abs(2 * value - 1) : value);
+        }
+      }
+    }
+  }
+
+  function generate(id, seed = 0) {
+    const rand = random(9981 + id * 7283 + seed);
+    const heights = new Float32Array(size * size);
+    const field = new Float32Array(size * size);
+    const heightScale = [.59, .72, .64, .48, .69][id];
+    let amp = 1;
+    for (let period = 128; period >= 2; period /= 2) {
+      noiseLayer(field, rand, period, amp, id !== 1 && period >= 8);
+      amp *= [.52, .44, .53, .49, .56][id];
+    }
+    // A winding glacial channel cuts across the highlands. Per-world
+    // profiles add terraces, broken floes, flooded calderas or basalt spurs.
+    for (let z = 0; z < size; z++) {
+      const phase = 2 * Math.PI * z / size;
+      const bend = 49 * Math.sin(phase * 3 + 1.45 + id) + 17 * Math.sin(phase * 7 + id);
+      const mouth = 1 - Math.cos(phase + 1.65);
+      for (let x = 0; x < size; x++) {
+        const key = z * size + x;
+        const n = field[key];
+        const dx = Math.abs(delta(x - 512 - bend - 15 * (n - .95)));
+        const slope = smooth(clamp((dx - 14) / 230));
+        const distant = smooth(clamp((mouth - 1.05) / .85));
+        const foothill = clamp((dx - 15) / 65);
+        const range = clamp(slope + distant * .77);
+        let h = n * (9 + 26 * foothill + 78 * range) - 17 + 15 * range;
+        if (id === 1) h = h * 1.36 + 10 * Math.tanh((h - 29) * .38) + 2.5 * Math.sin(h * .6);
+        if (id === 2) h += Math.sin(.15 * h) * 3 + 5;
+        if (id === 3) h = h * 1.35 - 21 + 12 * Math.sin(phase * 6 + x * Math.PI / 64);
+        if (id === 4) h += 13 * Math.tanh((n - .85) * 4);
+        heights[key] = Math.max(0, h * heightScale * smooth(clamp(Math.hypot(x - 512, z - 800) / 116)));
+      }
+    }
+    return heights;
+  }
+
+  function describe(map, key, scene) {
+    const {x, z} = coords(key);
+    const height = map[key], bio = biomes[scene.id];
+    const type = !height ? bio.sea : height < 32 ? bio.mid : bio.peak;
+    const node = {
+      id: key, x: x / mask, y: 1 - Math.min(1, Math.sqrt(height / 105) * .77 + (1 - z / mask) * .23),
+      r: 2.2 + 1.8 * z / size, mass: height ? .95 + height / 126 : 2.4,
+    };
+    return { x, z, height, type, note: music.noteFor(node, scene.score) };
+  }
+
+  // Gently move the camera from one waypoint to the next. Unwrap each
+  // segment independently to follow the shorter path across the map edge.
+  function flight(path, step) {
+    const i = Math.floor(step) % path.length;
+    const a = coords(path[i]), b = coords(path[(i + 1) % path.length]);
+    const t = smooth(step % 1);
+    const yaw = -.24 + .54 * Math.sin(2 * Math.PI * step / path.length);
+    const x = a.x + t * delta(b.x - a.x), z = a.z + t * delta(b.z - a.z);
+    return { x: wrap(x - Math.sin(yaw) * 248), z: wrap(z + Math.cos(yaw) * 248),
+      yaw, horizon: .285, lift: 104 + 18 * Math.sin(step * Math.PI / path.length), target: {x, z} };
+  }
+
+  // Each stop occupies four beats. The ground sets the opening note.
+  // The two stars that answer it come from the current concert arrangement.
+  const beats = 4;
+  function score(map, path, scene) {
+    return path.flatMap((key, i) => {
+      const {note, x, z} = describe(map, key, scene);
+      const star = scene.notes[(Math.floor(x / 86) + i) % scene.notes.length];
+      const answer = scene.notes[(Math.floor(z / 86) + i + 5) % scene.notes.length];
+      return [note, {...star, velocity: 55}, {...note, midi: note.midi - 12, velocity: 77},
+        {...answer, velocity: 43}];
+    });
+  }
+
+  function soundtrack(map, path, scene) {
+    if (!path.length) throw new RangeError("Choose a waypoint first");
+    const notes = score(map, path, scene);
+    const pcm = music.synthesize(notes, scene.score.bpm, scene.score.voice);
+    const n = pcm.left.length;
+    for (let i = 0; i < n; i++) {
+      const fade = Math.min(1, i / 300, (n - i - 1) / 4600);
+      pcm.left[i] *= fade;
+      pcm.right[i] *= fade;
+    }
+    return pcm;
+  }
+
+  return {size, limit, home, biomes, wrap, clamp, mix, delta, cell, coords, rgb,
+    beats, score, soundtrack,
+    example, encode, decode, generate, describe, random, flight};
+})();
+if (typeof module !== "undefined") module.exports = Terrain;
+
+// Height-field renderer. Project front-to-back in depth slices. Each newly
+// visible span records its terrain cell as well as its colour, so a tap on
+// the canvas can recover a precise surface coordinate without a second cast.
+const Landscape = (() => {
+  const {size, cell, coords, delta, clamp, mix, rgb} = Terrain;
+  const tau = Math.PI * 2;
+  const rgba = (color, a) => "rgba(" + color.join(",") + "," + a + ")";
+  const wrapAngle = theta => Math.atan2(Math.sin(theta), Math.cos(theta));
+  const canvas = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+
+  // Bake an oblique key light and a soft ambient term. The directional
+  // horizon propagates along the light axis and leaves cast shadows on
+  // ridges and shores. The palette is continuous over elevation.
+  function shade(heights, bio, rand) {
+    const [dark, stone, ice] = bio.land.map(rgb);
+    const [deep, foam] = bio.water.map(rgb);
+    const colors = new Uint8ClampedArray(heights.length * 3);
+    const horizon = new Float32Array(size);
+    for (let z = -size; z < size; z++) {
+      const row = z & 1023;
+      for (let x = 0; x < size; x++) {
+        const key = row * size + x;
+        const h = heights[key];
+        const shadow = horizon[(x - row) & 1023] - .96;
+        horizon[(x - row) & 1023] = Math.max(h, shadow);
+        if (z < 0) continue;
+        const shade = clamp((h - shadow + 10) / 11, .12, 1);
+        if (h === 0) {
+          const glitter = rand() * .24 + .11 * Math.sin(z * 2.67 + x * .125) + .08 * Math.sin(z * .88);
+          for (let c = 0; c < 3; c++) colors[key * 3 + c] = mix(deep[c], foam[c], .37 + glitter) * (.6 + .4 * shade);
+          continue;
+        }
+        const gx = (heights[cell(x + 1, z)] - heights[cell(x - 1, z)]) * .5;
+        const gz = (heights[cell(x, z + 1)] - heights[cell(x, z - 1)]) * .5;
+        const up = 1 / Math.sqrt(1 + gx * gx + gz * gz);
+        const cosine = clamp((gx * .64 + gz * .57 + .48) * up);
+        const light = (.26 + .36 * up + .76 * cosine * shade) * (.91 + .17 * rand());
+        const warmth = Math.pow(cosine, 3) * shade * .45;
+        const snow = clamp((h - 56) / 62 + (up - .63) * 1.45);
+        const strata = Math.sin(h * 1.15 + .12 * Math.sin(x * .3)) * .065;
+        const rock = clamp(.11 + up * .63 + .18 * cosine + strata);
+        for (let c = 0; c < 3; c++) {
+          const albedo = mix(mix(dark[c], stone[c], rock), ice[c], snow);
+          colors[key * 3 + c] = albedo * light + warmth * (c === 0 ? 86 : c === 1 ? 30 : 2);
+        }
+      }
+    }
+    return colors;
+  }
+
+  function glow(ctx, x, y, radius, color, intensity) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, rgba(color, intensity));
+    g.addColorStop(.3, rgba(color, intensity * .32));
+    g.addColorStop(1, rgba(color, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function makeSky(scene, bio, rand) {
+    const moon = Planet.moon(scene);
+    const stars = Array.from({length: 2900}, () => ({
+      a: rand() * tau, y: rand() * .66, r: rand() ** 8 * 1.7 + .48, strength: .16 + rand() * .76,
+    }));
+    const sky = bio.sky.map(rgb);
+    // Seeded ribbons of high cloud, folded into a repeating panorama.
+    const cloud = canvas(1600, 270);
+    const c = cloud.getContext("2d");
+    const tint = sky[2];
+    for (let i = 0; i < 6500; i++) {
+      const x = 1600 * rand();
+      const y = 155 + 34 * Math.sin(3 * tau * x / 1600) + 16 * Math.cos(8 * tau * x / 1600) + 14 * Math.sin(x * .11) + (rand() - .5) * 60;
+      const length = 3 + 26 * rand();
+      c.fillStyle = rgba(tint, .012 + rand() * .04);
+      c.beginPath();
+      c.ellipse(x, y, length, .32 + rand() ** 4 * 5, .03, 0, tau);
+      c.fill();
+    }
+    return (ctx, w, h, focal, horizon, yaw) => {
+      const g = ctx.createLinearGradient(0, horizon - h * .51, 0, horizon);
+      [0, .48, .81, 1].forEach((y, i) => g.addColorStop(y, rgba(sky[i], 1)));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (const star of stars) {
+        const a = wrapAngle(star.a - yaw);
+        if (Math.abs(a) > 1.1) continue;
+        const x = w / 2 + Math.tan(a) * focal;
+        if (x < 0 || x > w) continue;
+        const y = horizon - star.y * h;
+        ctx.fillStyle = rgba([255, 238, 207], star.strength * clamp(star.y * 4 - .15));
+        ctx.fillRect(x, y, star.r, star.r);
+        if (star.r > 1.97) glow(ctx, x, y, 6, [255, 222, 174], .42);
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const angle = wrapAngle(.36 - yaw);
+      if (Math.abs(angle) < 1.44) {
+        const r = Math.min(h * .15, w * .224);
+        const x = w * .5 + Math.tan(angle) * Math.min(w * .55, focal);
+        const y = horizon - h * .175;
+        ctx.drawImage(moon, x - r * 2.5, y - r * 2, 5 * r, 4 * r);
+      }
+      const cx = -((yaw / tau % 1 + 1) % 1) * w * 2.4;
+      ctx.drawImage(cloud, cx, horizon - h * .41, w * 2.4, h * .39);
+      ctx.drawImage(cloud, cx + w * 2.4, horizon - h * .41, w * 2.4, h * .39);
+      const sun = wrapAngle(-.32 - yaw);
+      if (Math.abs(sun) < 1.27) {
+        const x = w * .5 + Math.tan(sun) * Math.min(focal, w * .55), y = horizon - h * .089;
+        const r = Math.min(h * .026, w * .032);
+        glow(ctx, x, y, r * 10, [255, 136, 55], .89);
+        glow(ctx, x, y, r * 3, [255, 218, 98], 1);
+        ctx.fillStyle = "#fff5ce";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, tau);
+        ctx.fill();
+        if (scene.id === 1) {
+          ctx.beginPath();
+          ctx.arc(x + 2.4 * r, y - 1.52 * r, r * .44, 0, tau);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    };
+  }
+
+  function create(scene, screen, radar) {
+    const bio = Terrain.biomes[scene.id];
+    const rand = Terrain.random(141 + scene.id * 7 + (scene.seed || 0));
+    const map = Terrain.generate(scene.id, scene.seed);
+    const colors = shade(map, bio, rand);
+    const sky = makeSky(scene, bio, rand);
+    const fog = rgb(bio.sky[3]);
+    const mist = rgb(bio.sky[2]);
+    const ctx = screen.getContext("2d", {alpha: false});
+    const mapCtx = radar.getContext("2d");
+    const chart = canvas(256, 256);
+    const chartCtx = chart.getContext("2d");
+    const atlas = chartCtx.createImageData(256, 256);
+    for (let i = 0; i < 65536; i++) {
+      const x = (i & 255) * 4, z = Math.floor(i / 256) * 4;
+      const k = cell(x, z);
+      const contour = map[k] && map[k] % 18 < 1.4 ? 48 : 0;
+      for (let c = 0; c < 3; c++) atlas.data[4 * i + c] = colors[3 * k + c] * .73 + contour;
+      atlas.data[4 * i + 3] = 255;
+    }
+    chartCtx.putImageData(atlas, 0, 0);
+    let w, h, terrain, overlay, pixels, hits, ceiling, focal, vertical, dpr, camera;
+    function resize(cssWidth = screen.clientWidth, cssHeight = screen.clientHeight, ratio) {
+      dpr = ratio || Math.min(devicePixelRatio || 1, 2, 1640 / cssWidth, Math.sqrt(1550000 / (cssWidth * cssHeight)));
+      screen.width = w = Math.max(1, Math.round(cssWidth * dpr));
+      screen.height = h = Math.max(1, Math.round(cssHeight * dpr));
+      radar.width = radar.height = 280;
+      terrain = canvas(w, h).getContext("2d");
+      overlay = canvas(w, h).getContext("2d", {alpha: false});
+      pixels = terrain.createImageData(w, h);
+      hits = new Int32Array(w * h);
+      ceiling = new Int32Array(w);
+      focal = Math.min(w * .686, h * 1.25);
+      vertical = Math.max(h * .77, focal);
+    }
+
+    // Follow a filtered ground height so crossing a narrow spur doesn't
+    // throw the camera vertically. The physical floor still prevents dives.
+    function meanHeight(x, z) {
+      let sum = 0, weight = 0;
+      const first = Math.floor(x / 8) * 8, top = Math.floor(z / 8) * 8;
+      for (let j = top - 32; j <= top + 40; j += 8) {
+        for (let i = first - 32; i <= first + 40; i += 8) {
+          const v = Math.max(0, 1 - ((i - x) ** 2 + (j - z) ** 2) / 1296);
+          sum += v * map[cell(i, j)];
+          weight += v;
+        }
+      }
+      return sum / weight;
+    }
+
+    function view(pose) {
+      const {x, z, yaw} = pose;
+      const target = pose.target || pose;
+      const altitude = Math.max(map[cell(x, z)] + 15, pose.lift + meanHeight(target.x, target.z));
+      const horizon = Math.round(h * pose.horizon);
+      const co = Math.cos(yaw), si = Math.sin(yaw);
+      camera = {x, z, yaw, co, si, horizon, altitude};
+      sky(overlay, w, h, focal, horizon, yaw);
+      ceiling.fill(h);
+      hits.fill(-1);
+      const data = pixels.data;
+      data.fill(0);
+      for (let d = 2; d < 790; d += .45 + d * .0027) {
+        const inv = focal / d, scale = vertical / d;
+        const dx = co / inv, dz = si / inv;
+        let sx = x + si * d - dx * w / 2, sz = z - co * d - dz * w / 2;
+        const haze = clamp(d / 810);
+        const far = haze ** 2.8;
+        const cover = .76 * haze ** 1.03;
+        const direct = (1 - cover) * (1 - far);
+        const red = cover * mist[0] * (1 - far) + fog[0] * far;
+        const green = cover * mist[1] * (1 - far) + fog[1] * far;
+        const blue = cover * mist[2] * (1 - far) + fog[2] * far;
+        for (let j = 0; j < w; j++, sx += dx, sz += dz) {
+          const k = cell(sx, sz);
+          const elevation = map[k];
+          const top = Math.max(0, Math.floor(horizon + (altitude - elevation) * scale));
+          const bottom = ceiling[j];
+          if (top >= bottom) continue;
+          const offset = k * 3;
+          const glint = elevation ? 0 : 55 * clamp(1 - Math.abs(j / w - .32 + yaw * .5) * 5);
+          const r = colors[offset] * direct + red + glint;
+          const g = colors[offset + 1] * direct + green + glint * .72;
+          const b = colors[offset + 2] * direct + blue + glint * .34;
+          for (let v = j + top * w; v < j + bottom * w; v += w) {
+            hits[v] = k;
+            data[v * 4] = r;
+            data[v * 4 + 1] = g;
+            data[v * 4 + 2] = b;
+            data[v * 4 + 3] = 255;
+          }
+          ceiling[j] = top;
+        }
+      }
+      terrain.putImageData(pixels, 0, 0);
+      overlay.drawImage(terrain.canvas, 0, 0);
+    }
+
+    function project(key) {
+      const {x, z, co, si, horizon, altitude} = camera;
+      const p = coords(key);
+      const dx = delta(p.x - x), dz = delta(p.z - z);
+      const depth = dx * si - dz * co;
+      if (depth < 4) return null;
+      const u = w / 2 + (dx * co + dz * si) * focal / depth;
+      const v = horizon + (altitude - map[key]) * vertical / depth;
+      return {x: u, y: v};
+    }
+
+    function minimap(path, active) {
+      const r = radar.width, scale = r / size;
+      const cx = camera.x * scale, cy = camera.z * scale;
+      mapCtx.drawImage(chart, 0, 0, r, r);
+      mapCtx.fillStyle = "#0c0c2466";
+      mapCtx.fillRect(0, 0, r, r);
+      mapCtx.beginPath();
+      mapCtx.moveTo(cx, cy);
+      mapCtx.arc(cx, cy, r * .31, camera.yaw - Math.PI / 2 - .59, camera.yaw - Math.PI / 2 + .59);
+      mapCtx.closePath();
+      mapCtx.fillStyle = "#fff2b44a";
+      mapCtx.fill();
+      mapCtx.lineWidth = 2;
+      mapCtx.strokeStyle = "#ffe9a4b8";
+      mapCtx.stroke();
+      const points = path.map(coords);
+      mapCtx.beginPath();
+      points.forEach((p, i) => {
+        const prev = points[i - 1];
+        if (prev && Math.max(Math.abs(p.x - prev.x), Math.abs(p.z - prev.z)) > size / 2) {
+          mapCtx.moveTo(p.x * scale, p.z * scale);
+        } else mapCtx.lineTo(p.x * scale, p.z * scale);
+      });
+      mapCtx.stroke();
+      points.forEach((p, i) => {
+        mapCtx.beginPath();
+        mapCtx.fillStyle = i === active ? "#ffb052" : "#ffeacc";
+        mapCtx.arc(p.x * scale, p.z * scale, i === active ? 7 : 4, 0, tau);
+        mapCtx.fill();
+      });
+      mapCtx.beginPath();
+      mapCtx.arc(cx, cy, 8, 0, tau);
+      mapCtx.strokeStyle = "#221c30";
+      mapCtx.stroke();
+      mapCtx.fillStyle = "#fff";
+      mapCtx.fill();
+    }
+
+    function draw(path, active, progress) {
+      ctx.drawImage(overlay.canvas, 0, 0);
+      minimap(path, active);
+      const points = path.map(project);
+      const mast = Math.min(72 * dpr, .07 * h);
+      const tip = Math.min(w / 480, dpr);
+      ctx.lineWidth = 1.25 * dpr;
+      ctx.setLineDash([4 * dpr, 5 * dpr]);
+      ctx.strokeStyle = "#ffddaadc";
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        if (!a || !b || Math.abs(a.x - b.x) > w * 1.5) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y - mast);
+        ctx.quadraticCurveTo((a.x + b.x) / 2, Math.min(a.y, b.y) - mast * 1.55, b.x, b.y - mast);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      points.forEach((point, i) => {
+        if (!point) return;
+        const {x, y} = point, selected = i === active;
+        const radius = (selected ? 16 : 13) * tip;
+        const tint = selected ? "#ffcc86" : "#fff3da";
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 1.45 * dpr;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 8 * tip, 2.8 * tip, 0, 0, tau);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - mast);
+        ctx.stroke();
+        glow(ctx, x, y, (selected ? 42 : 22) * tip, [255, 194, 127], selected ? .92 : .6);
+        if (selected && progress != null) {
+          ctx.globalAlpha = 1 - progress;
+          ctx.beginPath();
+          ctx.ellipse(x, y, (.03 + .07 * progress) * w, (.01 + .02 * progress) * w, 0, 0, tau);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath();
+        ctx.arc(x, y - mast, radius, 0, tau);
+        ctx.fillStyle = selected ? tint : "#110f21d9";
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = selected ? "#171420" : tint;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 " + 12 * tip + "px system-ui";
+        ctx.fillText(String(i + 1), x, y - mast);
+      });
+    }
+
+    function pick(u, v) {
+      const x = clamp(Math.floor(u * w), 0, w - 1);
+      const y = clamp(Math.floor(v * h), 0, h - 1);
+      return hits[x + y * w];
+    }
+    function marker(path, u, v) {
+      const mast = Math.min(72 * dpr, .07 * h);
+      return path.findIndex(key => {
+        const pos = project(key);
+        return pos && Math.hypot(pos.x - u * w, pos.y - mast - v * h) < 19 * dpr;
+      });
+    }
+    function center() {
+      const u = .5, v = .61;
+      const hit = pick(u, v);
+      if (hit >= 0) return hit;
+      const d = 120;
+      return cell(camera.x + camera.si * d, camera.z - camera.co * d);
+    }
+    function background() {
+      ctx.drawImage(overlay.canvas, 0, 0);
+    }
+    return {map, bio, resize, view, draw, pick, center, marker, chart, project, background};
+  }
+  return {create};
+})();
+
+// Deepfield ranging uses a single local survey grid. The surrounding
+// terrain tiles continuously, but the receiver coordinates are absolute.
+const Survey = (() => {
+  const T = typeof module === "undefined" ? Terrain : require("./terrain-model.js");
+  const labels = ["A", "B", "C"];
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const code = point => T.cell(point.x, point.z);
+  const valid = key => Number.isInteger(key) && key >= 0 && key < T.size ** 2;
+  const text = (value, fallback, length) =>
+    typeof value === "string" && value.trim() ? Array.from(value.trim()).slice(0, length).join("") : fallback;
+
+  function hash(name) {
+    let h = 2166136261;
+    for (const c of name.trim().normalize("NFC").toLowerCase()) {
+      h = Math.imul(h ^ c.codePointAt(0), 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function create(input = {}) {
+    const name = text(input.name, "Lyra 47", 30);
+    const seed = Number.isInteger(input.seed) ? input.seed >>> 0 : hash(name);
+    const index = input.discover?.index === 1 ? 1 : 0;
+    const planet = text(input.discover?.name, name + (index ? " c" : " b"), 36);
+    const terrainSeed = (seed ^ Math.imul(index + 1, 0x9e3779b9)) >>> 0;
+    const id = (seed % 5 + index * 3 + 3) % 5;
+    const rand = T.random(terrainSeed);
+    const jitter = amplitude => Math.round((rand() - .5) * amplitude);
+    const sites = [[390, 469], [493, 336], [590, 534]].map(([x, z]) =>
+      ({x: x + jitter(40), z: z + jitter(42)}));
+    const candidates = [[410, 423], [506, 522], [600, 431]].map(([x, z]) =>
+      ({x: x + jitter(28), z: z + jitter(34)}));
+    const source = candidates[Math.floor(rand() * 3)];
+    const frequency = input.listen?.frequency;
+    const biome = T.biomes[id];
+    return {
+      name, index, planet, id, seed: terrainSeed, sites, candidates, source, title: biome.name,
+      color: "#" + biome.sky[2],
+      code: text(input.listen?.code, "AE-" + (100 + terrainSeed % 900), 24),
+      message: text(input.listen?.message, "The signal repeats just below the ridge.", 175),
+      frequency: Number.isFinite(frequency) && frequency > 0 && frequency < 10000
+        ? frequency : 118 + Math.round(rand() * 53000) / 1000,
+    };
+  }
+
+  // Subtract the first squared range equation from each of the other
+  // two. Solve the resulting two lines without rounding display values.
+  function locate(readings) {
+    if (readings.length !== 3) return null;
+    const [a, b, c] = readings;
+    const square = p => p.x * p.x + p.z * p.z - p.range * p.range;
+    const bx = b.x - a.x, bz = b.z - a.z, cx = c.x - a.x, cz = c.z - a.z;
+    const det = bx * cz - bz * cx;
+    if (Math.abs(det) < 1e-7) return null;
+    const d = (square(b) - square(a)) / 2, e = (square(c) - square(a)) / 2;
+    return {x: (d * cz - e * bz) / det, z: (e * bx - d * cx) / det};
+  }
+
+  function issue(stations, point) {
+    if (stations.length >= 3) return "All receivers are active.";
+    if (stations.some(p => distance(p, point) < 66)) return "Too close to a receiver. Choose another ridge.";
+    if (stations.length === 2) {
+      const [a, b] = stations;
+      const cross = (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x);
+      if (Math.abs(cross) / distance(a, b) < 43) return "The sites line up. Move away from the line between A and B.";
+    }
+    return "";
+  }
+
+  function suggestion(mission, stations) {
+    if (stations.length >= 3) return null;
+    const fallback = [mission.sites[stations.length], ...mission.sites,
+      {x: 140, z: 140}, {x: 882, z: 150}, {x: 512, z: 898}];
+    return fallback.find(p => !issue(stations, p));
+  }
+
+  function sample(mission, stations, point) {
+    if (issue(stations, point)) throw new Error("Invalid station geometry");
+    return {...point, range: distance(point, mission.source)};
+  }
+
+  function snapshot(mission, stations, choice, landed) {
+    return {seed: mission.seed, cells: stations.map(code), choice, landed};
+  }
+
+  function restore(mission, draft) {
+    const empty = {stations: [], choice: 0, landed: false};
+    if (!draft || draft.seed !== mission.seed || !Array.isArray(draft.cells) || draft.cells.length > 3) return empty;
+    const stations = [];
+    for (const id of draft.cells) {
+      if (!valid(id)) return empty;
+      const point = T.coords(id);
+      if (issue(stations, point)) return empty;
+      stations.push(sample(mission, stations, point));
+    }
+    const choice = [0, 1, 2].includes(draft.choice) ? draft.choice : 0;
+    const target = locate(stations);
+    const landed = !!target && draft.landed === true && distance(target, mission.candidates[choice]) < 1;
+    return {stations, choice, landed};
+  }
+
+  function report(mission, stations, heights, image) {
+    const point = locate(stations);
+    if (!point) throw new Error("Three independent ranges are required");
+    const xy = p => ({x: +(p.x / T.size).toFixed(6), y: +(p.z / T.size).toFixed(6)});
+    const sites = stations.map((p, i) => ({name: "Receiver " + labels[i], ...xy(p)}));
+    sites.push({name: "Source " + mission.code, ...xy(point)});
+    const at = T.cell(Math.round(point.x), Math.round(point.z));
+    return {title: mission.title, elevation: Math.round(heights[at] * 10), sites, image};
+  }
+
+  return {labels, distance, code, hash, create, locate, issue, suggestion, sample, snapshot, restore, report};
+})();
+if (typeof module !== "undefined") module.exports = Survey;
+
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const screen = $("terrain"), map = $("map");
+  const ctx = screen.getContext("2d"), grid = map.getContext("2d");
+  const input = window.deepfieldMission;
+  const embedded = !!input;
+  const {labels, distance, code} = Survey;
+  const {clamp, mix, coords, size} = Terrain;
+  const gold = "#ffab62", mint = "#8cf4e1", ivory = "#fff7e8";
+  const tau = 2 * Math.PI;
+  const held = new Set();
+  let mission, renderer, stations, choice, landed, planned, selected;
+  let camera, drag, toast, sweep, sweepFrame, flight, moving, crystalFrame;
+  let sound, output, muted = false, expanded = false;
+  let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const action = $("advance").querySelector("span");
+  const km = meters => (meters / 1000).toFixed(2) + " km";
+  const elevation = point => Math.round(renderer.map[code(point)] * 10);
+  const landing = () => stations.length === 3 && !landed;
+  const estimate = () => Survey.locate(stations);
+  const source = () => {
+    const p = estimate();
+    return {x: Math.round(p.x), z: Math.round(p.z)};
+  };
+  const reading = i => stations[i] ? km(stations[i].range * 10) : "—";
+  const active = () => landing() ? choice : stations.length;
+  const candidates = () => landing() ? mission.candidates : planned;
+
+  function send(type, value) {
+    if (embedded) parent.postMessage({type: "deepfield:" + type, stage: "land", value}, "*");
+  }
+
+  function save() {
+    send("draft", Survey.snapshot(mission, stations, choice, landed));
+  }
+
+  function notice(message) {
+    clearTimeout(toast);
+    $("notice").textContent = message;
+    toast = setTimeout(() => { $("notice").textContent = ""; }, 2750);
+  }
+
+  function ping(note, spread = 0) {
+    if (muted || !window.AudioContext) return;
+    try {
+      if (!sound) {
+        sound = new AudioContext();
+        output = sound.createGain();
+        output.connect(sound.destination);
+      }
+      sound.resume().catch(() => {});
+      const t = sound.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const wave = sound.createOscillator(), gain = sound.createGain();
+        const begin = t + .095 * i;
+        wave.frequency.value = note * [1, 1.5, 2][i];
+        gain.gain.setValueAtTime(.0001, begin);
+        gain.gain.exponentialRampToValueAtTime(.091 / (1 + i), begin + .017);
+        gain.gain.exponentialRampToValueAtTime(.0001, begin + 1.22);
+        wave.connect(gain);
+        if (sound.createStereoPanner) {
+          const pan = sound.createStereoPanner();
+          pan.pan.value = clamp(spread, -1, 1);
+          gain.connect(pan).connect(output);
+        } else gain.connect(output);
+        wave.start(begin);
+        wave.stop(begin + 1.25);
+      }
+    } catch { /* The visual ranging instrument also works without audio. */ }
+  }
+
+  function ring(c, x, y, r, color, fill = false) {
+    c.beginPath();
+    c.arc(x, y, Math.max(0, r), 0, tau);
+    if (fill) { c.fillStyle = color; c.fill(); }
+    else { c.strokeStyle = color; c.stroke(); }
+  }
+
+  function bounds() {
+    // Magnify the candidate field once surveying is complete, keeping
+    // custom receivers on the chart even when placed near opposite edges.
+    if (!landing()) return {x: 0, z: 0, span: size};
+    const focus = [...stations, ...mission.candidates];
+    const xs = focus.map(p => p.x), zs = focus.map(p => p.z);
+    const left = Math.min(...xs), right = Math.max(...xs);
+    const top = Math.min(...zs), bottom = Math.max(...zs);
+    const span = Math.min(size, Math.max(right - left, bottom - top, 246) + 200);
+    return {span, x: clamp((right + left - span) / 2, 0, size - span),
+      z: clamp((top + bottom - span) / 2, 0, size - span)};
+  }
+
+  function drawChart() {
+    const field = bounds();
+    const w = map.width, unit = w / field.span;
+    $("span").textContent = km(field.span * 10);
+    grid.fillStyle = "#090e19";
+    grid.fillRect(0, 0, w, w);
+    grid.globalAlpha = .6;
+    grid.drawImage(renderer.chart, -field.x * unit, -field.z * unit, size * unit, size * unit);
+    grid.globalAlpha = 1;
+    grid.lineWidth = 1;
+    grid.strokeStyle = "#ebfbff47";
+    grid.beginPath();
+    for (let i = 1; i < 8; i++) {
+      const p = i * w / 8;
+      grid.moveTo(p, 0); grid.lineTo(p, w);
+      grid.moveTo(0, p); grid.lineTo(w, p);
+    }
+    grid.stroke();
+
+    grid.save();
+    grid.translate(-field.x * unit, -field.z * unit);
+    const heading = camera.yaw - Math.PI / 2;
+    const sx = camera.x * unit, sy = camera.z * unit;
+    grid.fillStyle = "#ffffff2b";
+    grid.beginPath(); grid.moveTo(sx, sy);
+    grid.arc(sx, sy, 105, heading - .6, heading + .6);
+    grid.closePath(); grid.fill();
+    grid.save();
+    grid.translate(sx, sy);
+    grid.rotate(camera.yaw);
+    grid.fillStyle = ivory;
+    grid.beginPath(); grid.moveTo(0, -15); grid.lineTo(10, 12); grid.lineTo(0, 7); grid.lineTo(-10, 12);
+    grid.closePath(); grid.fill();
+    grid.restore();
+
+    grid.lineWidth = 3.2;
+    for (const p of stations) {
+      ring(grid, p.x * unit, p.z * unit, p.range * unit, "#a0ffee");
+      if (sweep && sweep.point === p) ring(grid, p.x * unit, p.z * unit, sweep.t * p.range * unit, "#ffffff99");
+    }
+    const path = landed ? [...stations, source()] : stations;
+    grid.beginPath();
+    path.forEach(p => grid.lineTo(p.x * unit, p.z * unit));
+    grid.setLineDash([8, 8]);
+    grid.strokeStyle = "#ffe3b8ad";
+    grid.stroke();
+    grid.setLineDash([]);
+    grid.textAlign = "center";
+    grid.textBaseline = "middle";
+    function marker(p, label, color, radius) {
+      const x = p.x * unit, y = p.z * unit;
+      ring(grid, x, y, radius + 2, "#070914", true);
+      ring(grid, x, y, radius, color, true);
+      if (!label) return;
+      grid.font = "bold " + Math.round(radius * 1.28) + "px monospace";
+      grid.fillStyle = "#0d1320"; grid.fillText(label, x, y);
+    }
+    if (landing()) {
+      stations.forEach(p => marker(p, "", mint, 6));
+      mission.candidates.forEach((p, i) => marker(p, String(i + 1), i === choice ? gold : ivory, 17));
+    } else {
+      planned.forEach((p, i) => marker(p, labels[i], i === active() ? gold : stations[i] ? mint : ivory, 16));
+      if (landed) marker(source(), "✦", gold, 20);
+    }
+    grid.restore();
+    grid.textAlign = "left";
+    grid.fillStyle = ivory;
+    grid.font = "bold 27px monospace";
+    grid.fillText("N ↑", 20, 36);
+  }
+
+  // The shard is drawn in the same perspective as the beacon location.
+  // Its six faces follow a single rotating axis and cast light on the ground.
+  function artifact(c, point, scale, time) {
+    const {x, y} = point;
+    const radius = scale * 24;
+    const height = radius * 3.8;
+    const pulse = Math.sin(time * .003);
+    c.save();
+    c.translate(x, y);
+    c.globalCompositeOperation = "screen";
+    const glow = c.createRadialGradient(0, -height, 0, 0, -height, height * 2.4);
+    glow.addColorStop(0, "#adfff4cf");
+    glow.addColorStop(.33, "#60ead659");
+    glow.addColorStop(1, "#3070de00");
+    c.fillStyle = glow;
+    c.fillRect(-height * 2.4, -height * 3.4, height * 4.8, height * 4.8);
+    c.lineWidth = Math.max(1, scale);
+    for (let i = 0; i < 4; i++) {
+      const a = 1 + .78 * i + pulse * .12;
+      c.strokeStyle = "rgba(144,255,232," + (1 - .19 * i) + ")";
+      c.beginPath(); c.ellipse(0, 0, radius * a, radius * a * .24, 0, 0, tau); c.stroke();
+    }
+    c.globalCompositeOperation = "source-over";
+    c.translate(0, -height + 3 * scale * pulse);
+    const phase = time * .00041;
+    for (let i = 0; i < 6; i++) {
+      const a = i * tau / 6 + phase, b = a + tau / 6;
+      if (Math.sin((a + b) / 2) < 0) continue;
+      for (const direction of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(0, direction * radius * (direction < 0 ? 3 : 2.1));
+        c.lineTo(radius * Math.cos(a), radius * .29 * Math.sin(a));
+        c.lineTo(radius * Math.cos(b), radius * .29 * Math.sin(b));
+        c.closePath();
+        c.fillStyle = "hsl(" + (172 + 18 * Math.cos(a)) + " 74% " +
+          (54 + 22 * Math.cos(b) - direction * 17) + "%)";
+        c.fill(); c.strokeStyle = "#c8fff1bd"; c.stroke();
+      }
+    }
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 35; i++) {
+      const f = (i * .377 + time * .00018) % 1;
+      c.globalAlpha = Math.sin(f * Math.PI) * .8;
+      const r = radius * (1 + Math.cos(i) * .7 + 1.3 * f);
+      ring(c, r * Math.sin(i * 71 + phase), height * (1 - 2 * f), scale * 1.3, mint, true);
+    }
+    c.restore();
+  }
+
+  function updateMarkers() {
+    const w = screen.clientWidth, h = screen.clientHeight;
+    Array.from($("marks").children).forEach((el, i) => {
+      const p = renderer.project(code(candidates()[i]));
+      if (!p) { el.hidden = true; return; }
+      const x = p.x * w / screen.width, y = p.y * h / screen.height;
+      const pole = Math.min(w < 700 ? 20 : 44, h * .045);
+      const top = y - pole - (w < 700 ? 16 : 20);
+      el.hidden = x < 20 || x > w - 20 || top < 34 || top > h - 40;
+      el.style.left = x + "px";
+      el.style.top = top + "px";
+      el.style.setProperty("--pole", pole + "px");
+    });
+  }
+
+  function render(now = performance.now()) {
+    renderer.background();
+    const scale = screen.width / screen.clientWidth;
+    if (landed) {
+      const p = renderer.project(code(source()));
+      if (p) artifact(ctx, p, Math.min(screen.width / 870, screen.height / 700), reduced ? 0 : now);
+    } else if (sweep) {
+      const p = renderer.project(code(sweep.point));
+      if (p) {
+        ctx.save();
+        ctx.globalAlpha = 1 - sweep.t;
+        ctx.lineWidth = 2 * scale;
+        ctx.strokeStyle = mint;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, (20 + sweep.t * 200) * scale, (5 + sweep.t * 45) * scale, 0, 0, tau);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function view() {
+    renderer.view(camera);
+    render();
+    drawChart();
+    updateMarkers();
+    const bearing = Math.round((camera.yaw * 180 / Math.PI % 360 + 360) % 360) % 360;
+    $("readout").textContent = "HDG " + String(bearing).padStart(3, "0") + "°  /  " +
+      Math.round(camera.lift * 10) + " m  ·  Drag to look around";
+  }
+
+  function resize() {
+    if (!renderer) return;
+    renderer.resize();
+    view();
+  }
+
+  function home() {
+    const pose = Terrain.home();
+    if (innerWidth < 700) {
+      pose.horizon = innerHeight < 710 ? .385 : .402;
+      pose.lift = 71;
+    }
+    return pose;
+  }
+
+  function approach() {
+    const p = source();
+    return {x: p.x, z: p.z + 221, yaw: 0, horizon: .335, lift: 74, target: p};
+  }
+
+  function stopFlight() {
+    cancelAnimationFrame(flight);
+    cancelAnimationFrame(crystalFrame);
+    cancelAnimationFrame(moving);
+    held.clear();
+  }
+
+  function animateShard() {
+    cancelAnimationFrame(crystalFrame);
+    if (reduced || !landed) return;
+    let last = 0;
+    const tick = t => {
+      if (t - last >= 40) { render(t); last = t; }
+      crystalFrame = requestAnimationFrame(tick);
+    };
+    crystalFrame = requestAnimationFrame(tick);
+  }
+
+  function fly(destination) {
+    stopFlight();
+    const from = camera, at = performance.now();
+    if (reduced) { camera = destination; view(); return; }
+    const tick = t => {
+      const f = clamp((t - at) / 1250);
+      const v = f * f * (3 - 2 * f);
+      camera = {...destination, x: mix(from.x, destination.x, v), z: mix(from.z, destination.z, v),
+        yaw: mix(from.yaw, destination.yaw, v), horizon: mix(from.horizon, destination.horizon, v),
+        lift: mix(from.lift, destination.lift, v) + 26 * Math.sin(f * Math.PI)};
+      view();
+      if (f < 1) flight = requestAnimationFrame(tick);
+      else animateShard();
+    };
+    flight = requestAnimationFrame(tick);
+  }
+
+  function pulse(point) {
+    cancelAnimationFrame(sweepFrame);
+    if (reduced) return;
+    const began = performance.now();
+    const tick = now => {
+      const t = clamp((now - began) / 850);
+      sweep = t < 1 ? {point, t} : null;
+      drawChart();
+      render();
+      if (t < 1) sweepFrame = requestAnimationFrame(tick);
+    };
+    sweepFrame = requestAnimationFrame(tick);
+  }
+
+  function focus(point) {
+    camera = {x: point.x, z: clamp(point.z + 260, 0, 1023), yaw: 0, lift: 69, horizon: .355, target: point};
+    if (point.z > 760) {
+      camera.z = point.z - 260;
+      camera.yaw = Math.PI;
+    }
+    view();
+  }
+
+  function resetPlan() {
+    planned = [...stations];
+    while (planned.length < 3) planned.push(Survey.suggestion(mission, planned));
+    selected = false;
+  }
+
+  function targetAt(point) {
+    if (landed || landing()) return;
+    const issue = Survey.issue(stations, point);
+    if (issue) { notice(issue); return; }
+    planned[stations.length] = point;
+    selected = true;
+    for (let n = stations.length + 1; n < 3; n++) {
+      planned[n] = Survey.suggestion(mission, planned.slice(0, n));
+    }
+    refresh();
+    notice("Site " + labels[stations.length] + " moved · " + elevation(point) + " m");
+  }
+
+  function scan() {
+    const p = planned[stations.length];
+    const issue = Survey.issue(stations, p);
+    if (issue) { notice(issue); return; }
+    const measure = Survey.sample(mission, stations, p);
+    stations.push(measure);
+    ping(255 + 194 / (1 + measure.range / 120), (measure.x - 512) / 512);
+    resetPlan();
+    if (landing()) {
+      camera = home();
+      choice = 0;
+    }
+    refresh();
+    pulse(measure);
+    save();
+  }
+
+  function select(i) {
+    choice = i;
+    refresh();
+    save();
+  }
+
+  function land() {
+    const residual = distance(mission.candidates[choice], estimate());
+    if (residual > 1) {
+      ping(119);
+      notice("Zone " + (choice + 1) + " misses by " + km(residual * 10) + ". Try the intersection of the rings.");
+      return;
+    }
+    ping(523.25);
+    landed = true;
+    setExpanded(false);
+    refresh();
+    fly(approach());
+    save();
+  }
+
+  function activate(i) {
+    if (landed) return;
+    if (landing()) { select(i); return; }
+    if (i < stations.length) { focus(stations[i]); return; }
+    if (i !== stations.length) {
+      const p = planned[i];
+      targetAt(p);
+    }
+    scan();
+  }
+
+  function undo() {
+    stopFlight();
+    if (landed) landed = false;
+    else if (selected) resetPlan();
+    else if (stations.length) stations.pop();
+    resetPlan();
+    camera = home();
+    setExpanded(false);
+    refresh();
+    save();
+  }
+
+  function refresh() {
+    const count = stations.length;
+    $("sites").classList.toggle("choosing", landing());
+    $("step").textContent = landed ? "Source recovered" : landing() ? "03 / 03  ·  Ranges locked" : "Ranging  /  0" + count + " of 03";
+    $("goal").textContent = landed ? "Signal " + mission.code + " located" : landing() ? "Choose a landing zone" : "Locate the transmitter";
+    $("hint").textContent = landed
+      ? elevation(source()) + " m elevation · " + mission.message
+      : landing()
+        ? "Find the zone where all three rings meet. Enlarge the map to inspect the fix."
+        : "Scan three sites to trace the signal. Use the markers or tap terrain to move the next receiver.";
+    action.textContent = landed ? embedded ? "Create story" : "Save report" : landing()
+      ? "Land at " + (choice + 1) : "Scan site " + labels[count];
+    $("report").hidden = !landed;
+    $("report").textContent = embedded ? "Save report" : "Save photo";
+    $("undo").disabled = !count && !selected;
+    $("undo").textContent = landed ? "Lift off" : "Undo";
+    $("sites").replaceChildren();
+    $("marks").replaceChildren();
+    for (let i = 0; i < 3; i++) {
+      const el = document.createElement("button");
+      const label = document.createElement("small"), value = document.createElement("b");
+      const name = landing() ? String(i + 1) : labels[i];
+      label.textContent = (landing() ? "Zone " : "Site ") + name;
+      value.textContent = landing() ? (i === choice ? "Selected" : "Choose") : reading(i);
+      el.append(label, value);
+      el.className = i === active() ? "active" : stations[i] && !landing() ? "done" : "";
+      el.disabled = landed;
+      el.setAttribute("aria-label", landing() ? "Select zone " + name : stations[i]
+        ? "Inspect site " + name + ", range " + reading(i) : "Scan at marker " + name);
+      if (landing()) el.setAttribute("aria-pressed", i === choice);
+      el.onclick = () => { activate(i); if (landing()) $("sites").children[i].focus({preventScroll: true}); };
+      $("sites").append(el);
+      if (landed) continue;
+      const mark = document.createElement("button");
+      mark.className = "mark " + el.className;
+      mark.textContent = name;
+      mark.setAttribute("aria-label", el.getAttribute("aria-label"));
+      mark.onclick = () => activate(i);
+      $("marks").append(mark);
+    }
+    view();
+  }
+
+  function setExpanded(open) {
+    expanded = open;
+    document.body.classList.toggle("expanded", open);
+    $("enlarge").setAttribute("aria-pressed", open);
+    const label = open ? "Shrink map" : "Enlarge map";
+    $("enlarge").title = label;
+    $("enlarge").setAttribute("aria-label", label);
+  }
+
+  // Re-render the actual landing camera at print aspect ratio instead of
+  // stretching a narrow phone viewport. No labels from the HUD enter the photo.
+  function photograph() {
+    const old = camera;
+    try {
+      renderer.resize(1000, 600, 1);
+      camera = approach();
+      renderer.view(camera);
+      render(0);
+      for (const quality of [.9, .74, .55, .33, .12]) {
+        const photo = screen.toDataURL("image/jpeg", quality);
+        if (photo.startsWith("data:image/jpeg;base64,") && photo.length < 590000) return photo;
+      }
+      throw new Error("Unable to encode landing photograph");
+    } finally {
+      camera = old;
+      resize();
+    }
+  }
+
+  function download(name, url) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }
+
+  function exportReport(submit = false) {
+    if (!landed) return;
+    let record;
+    try {
+      record = Survey.report(mission, stations, renderer.map, photograph());
+    } catch {
+      notice("Could not save the landscape. Retry in a browser with canvas image export.");
+      return;
+    }
+    if (submit && embedded) { send("complete", record); return; }
+    const payload = {version: 1, planet: mission.planet, code: mission.code,
+      frequency: mission.frequency, message: mission.message,
+      rangesMeters: stations.map(p => Math.round(p.range * 10)), ...record};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"}));
+    download("deepfield-landing.json", url);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  function open(data) {
+    stopFlight();
+    cancelAnimationFrame(sweepFrame);
+    sweep = null;
+    mission = Survey.create(data);
+    renderer = Landscape.create(mission, screen, map);
+    ({stations, choice, landed} = Survey.restore(mission, data.draft));
+    resetPlan();
+    camera = landed ? approach() : home();
+    $("world").textContent = mission.planet;
+    $("title").textContent = mission.title;
+    $("code").textContent = mission.code;
+    $("frequency").textContent = mission.frequency.toFixed(6) + " MHz";
+    $("message").textContent = "Intercept " + mission.code + " — “" + mission.message + "”";
+    $("name").value = mission.name;
+    $("candidate").value = String(mission.index);
+    $("notice").textContent = "";
+    setExpanded(false);
+    renderer.resize();
+    refresh();
+    animateShard();
+  }
+
+  function travel(seconds) {
+    const delta = (a, b) => Number(held.has(a)) - Number(held.has(b));
+    const yaw = camera.yaw + delta("ArrowRight", "ArrowLeft") * seconds * .87;
+    const d = delta("w", "s") * seconds * 96;
+    camera = {yaw, x: clamp(camera.x + Math.sin(yaw) * d, 0, 1023),
+      z: clamp(camera.z - Math.cos(yaw) * d, 0, 1023),
+      horizon: clamp(camera.horizon + delta("ArrowUp", "ArrowDown") * seconds * .42, .14, .72),
+      lift: clamp(camera.lift + delta("+", "-") * seconds * 83, 19, 213)};
+    view();
+  }
+
+  function hold(key) {
+    cancelAnimationFrame(flight);
+    if (held.has(key)) return;
+    held.add(key);
+    if (held.size > 1) return;
+    cancelAnimationFrame(moving);
+    travel(.12);
+    let last = performance.now();
+    const tick = t => {
+      if (!held.size) return;
+      if (t - last > 22) { travel(Math.min(.065, (t - last) / 1000)); last = t; }
+      moving = requestAnimationFrame(tick);
+    };
+    moving = requestAnimationFrame(tick);
+  }
+
+  function uv(e, el) {
+    const b = el.getBoundingClientRect();
+    return {u: (e.clientX - b.left) / b.width, v: (e.clientY - b.top) / b.height};
+  }
+  screen.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    if (expanded) { setExpanded(false); return; }
+    cancelAnimationFrame(flight);
+    screen.setPointerCapture(e.pointerId);
+    $("hover").hidden = true;
+    drag = {x: e.clientX, y: e.clientY, yaw: camera.yaw, horizon: camera.horizon, moved: false};
+  };
+  screen.onpointermove = e => {
+    if (!e.isPrimary) return;
+    if (!drag) {
+      if (e.pointerType !== "mouse" || expanded) return;
+      const {u, v} = uv(e, screen);
+      const key = renderer.pick(u, v);
+      $("hover").hidden = key < 0;
+      if (key >= 0) {
+        $("hover").textContent = Math.round(renderer.map[key] * 10) + " m · " +
+          (renderer.map[key] < .1 ? renderer.bio.sea : renderer.map[key] < 32 ? renderer.bio.mid : renderer.bio.peak);
+        $("hover").style.left = Math.min(innerWidth - 203, e.clientX + 12) + "px";
+        $("hover").style.top = Math.max(7, e.clientY - 40) + "px";
+      }
+      return;
+    }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    camera.yaw = drag.yaw - dx * 2.2 / screen.clientWidth;
+    camera.horizon = clamp(drag.horizon + dy / screen.clientHeight, .14, .72);
+    view();
+  };
+  screen.onpointerleave = () => { $("hover").hidden = true; };
+  screen.onpointerup = e => {
+    if (!drag || !e.isPrimary) return;
+    if (!drag.moved && !landing() && !landed) {
+      const {u, v} = uv(e, screen), key = renderer.pick(u, v);
+      if (key >= 0) targetAt(coords(key));
+      else notice("Choose a point on the ground.");
+    }
+    drag = null;
+  };
+  screen.onpointercancel = () => { drag = null; };
+  map.onclick = e => {
+    const {u, v} = uv(e, map);
+    const field = bounds();
+    const point = {x: clamp(Math.floor(field.x + u * field.span), 0, 1023),
+      z: clamp(Math.floor(field.z + v * field.span), 0, 1023)};
+    if (landing()) {
+      const d = mission.candidates.map(p => distance(p, point));
+      const closest = d.indexOf(Math.min(...d));
+      if (d[closest] < 80) { select(closest); setExpanded(false); }
+      else setExpanded(!expanded);
+    } else if (!landed && expanded) {
+      targetAt(point);
+      setExpanded(false);
+    } else setExpanded(!expanded);
+  };
+  $("enlarge").onclick = () => setExpanded(!expanded);
+  $("undo").onclick = undo;
+  $("home").onclick = () => {
+    stopFlight();
+    camera = landed ? approach() : home();
+    view();
+    animateShard();
+  };
+  $("audio").onclick = () => {
+    muted = !muted;
+    if (output) output.gain.value = muted ? 0 : 1;
+    $("audio").setAttribute("aria-pressed", muted);
+  };
+  $("reduced").checked = reduced;
+  $("reduced").onchange = () => {
+    reduced = $("reduced").checked;
+    if (reduced) { cancelAnimationFrame(sweepFrame); sweep = null; }
+    $("home").click();
+  };
+  $("help").onclick = () => $("guide").showModal();
+  $("new").onclick = () => $("mission").showModal();
+  $("settings").onsubmit = e => {
+    e.preventDefault();
+    $("mission").close();
+    open({name: $("name").value, discover: {index: +$("candidate").value}});
+  };
+  document.querySelectorAll(".close").forEach(el => { el.onclick = () => el.closest("dialog").close(); });
+  $("advance").onclick = () => {
+    setExpanded(false);
+    if (landed) exportReport(true);
+    else if (landing()) land();
+    else scan();
+  };
+  $("report").onclick = () => embedded ? exportReport() : download("deepfield-surface.jpg", photograph());
+  for (const button of document.querySelectorAll("[data-key]")) {
+    const k = button.dataset.key;
+    button.onpointerdown = e => { button.setPointerCapture(e.pointerId); hold(k); };
+    button.onlostpointercapture = () => held.delete(k);
+    button.onclick = e => { if (!e.detail) { hold(k); held.delete(k); } };
+  }
+  const keyName = e => e.key === "=" ? "+" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  addEventListener("keydown", e => {
+    if (document.querySelector("dialog[open]")) return;
+    const key = keyName(e);
+    if (key === "Escape" && expanded) setExpanded(false);
+    else if ((e.metaKey || e.ctrlKey) && key === "z") $("undo").click();
+    else if (e.altKey || e.ctrlKey || e.metaKey) return;
+    else if (["w","s","+","-","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(key)) hold(key);
+    else if (key === "Home") $("home").click();
+    else if (key === "Enter" && !e.repeat && !e.target.closest("button,a")) $("advance").click();
+    else if (key === "m" && !e.repeat) setExpanded(!expanded);
+    else if (/^[1-3]$/.test(key) && landing()) select(+key - 1);
+    else return;
+    e.preventDefault();
+  });
+  addEventListener("keyup", e => held.delete(keyName(e)));
+  addEventListener("blur", () => { held.clear(); drag = null; });
+  addEventListener("resize", resize);
+  if (embedded) {
+    document.body.classList.add("embedded");
+    $("new").hidden = $("brand").hidden = $("hub").hidden = true;
+  }
+  open(input || {});
+})();
+</script>
+</body>
+</html>

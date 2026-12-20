@@ -130,8 +130,8 @@ const Landscape = (() => {
 
   function create(scene, screen, radar) {
     const bio = Terrain.biomes[scene.id];
-    const rand = Terrain.random(141 + scene.id * 7);
-    const map = Terrain.generate(scene.id);
+    const rand = Terrain.random(141 + scene.id * 7 + (scene.seed || 0));
+    const map = Terrain.generate(scene.id, scene.seed);
     const colors = shade(map, bio, rand);
     const sky = makeSky(scene, bio, rand);
     const fog = rgb(bio.sky[3]);
@@ -150,9 +150,8 @@ const Landscape = (() => {
     }
     chartCtx.putImageData(atlas, 0, 0);
     let w, h, terrain, overlay, pixels, hits, ceiling, focal, vertical, dpr, camera;
-    function resize() {
-      const cssWidth = screen.clientWidth, cssHeight = screen.clientHeight;
-      dpr = Math.min(devicePixelRatio || 1, 2, 1640 / cssWidth, Math.sqrt(1550000 / (cssWidth * cssHeight)));
+    function resize(cssWidth = screen.clientWidth, cssHeight = screen.clientHeight, ratio) {
+      dpr = ratio || Math.min(devicePixelRatio || 1, 2, 1640 / cssWidth, Math.sqrt(1550000 / (cssWidth * cssHeight)));
       screen.width = w = Math.max(1, Math.round(cssWidth * dpr));
       screen.height = h = Math.max(1, Math.round(cssHeight * dpr));
       radar.width = radar.height = 280;
@@ -347,7 +346,10 @@ const Landscape = (() => {
       const d = 120;
       return cell(camera.x + camera.si * d, camera.z - camera.co * d);
     }
-    return {map, bio, resize, view, draw, pick, center, marker};
+    function background() {
+      ctx.drawImage(overlay.canvas, 0, 0);
+    }
+    return {map, bio, resize, view, draw, pick, center, marker, chart, project, background};
   }
   return {create};
 })();

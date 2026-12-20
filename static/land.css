@@ -1,0 +1,225 @@
+:root {
+  --amber: #ffab62;
+  --ice: #8cf4e1;
+  --edge: #f7f6ff36;
+  --paper: #fffaf3;
+  --navy: #080b12;
+  --pad: clamp(22px, 4.2vw, 84px);
+  --top: clamp(16px, 3.45vh, 42px);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+  color: var(--paper);
+  background: var(--navy);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+main { position: relative; isolation: isolate; overflow: hidden; min-height: 590px; height: 100vh; height: 100dvh; user-select: none }
+button, input, select { font: inherit; color: inherit; min-width: 0 }
+button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; gap: 9px; min-height: 39px; padding: 0 14px; font-size: 14px; font-weight: 550; border-radius: 9px; background: #0a0d1a89; border: 1px solid var(--edge); backdrop-filter: blur(10px) }
+button:hover:not(:disabled) { border-color: var(--amber); background: #242432 }
+button:disabled { opacity: .42; cursor: default }
+button:focus-visible, canvas:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px }
+svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; width: 19px; height: 19px; flex: none }
+.label { font: 11px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--ice) }
+#terrain, .shade { position: absolute; width: 100%; height: 100%; inset: 0 }
+#terrain { cursor: crosshair; touch-action: none; outline-offset: -3px; z-index: -2 }
+#terrain:active { cursor: grabbing }
+.shade { pointer-events: none; z-index: -1; background: linear-gradient(180deg,#080b12c4,transparent 29%,transparent 58%,#080b12c9 82%,#080b12 100%), radial-gradient(ellipse at 0 0,#080a17ab,transparent 45%) }
+header, nav, .identity, .heading .label, .map-foot, .deck-head, .viewport-controls, .console, .stations, .actions {
+  display: flex;
+  align-items: center;
+}
+header { justify-content: space-between; padding: var(--top) var(--pad) 0 }
+nav { gap: 8px }
+.identity { gap: 12px; font-size: 23px; font-weight: 550; letter-spacing: -.045em }
+.identity svg { color: var(--amber); height: 32px; width: 32px; stroke-width: 1.4 }
+#phase { border-left: 1px solid var(--edge); padding-left: 18px; margin-left: 6px; color: #e9e4ed }
+.embedded #phase { border: 0; padding-left: 0; margin-left: 0 }
+.round { width: 39px; padding: 0; border-radius: 50% }
+#help { font-size: 18px }
+#audio[aria-pressed=true] { color: var(--amber) }
+#audio[aria-pressed=false] #off, #audio[aria-pressed=true] #on { display: none }
+.heading { position: absolute; left: var(--pad); top: calc(var(--top) + clamp(60px, 8vh, 102px)); max-width: 62%; pointer-events: none; text-shadow: 0 2px 16px #060712cc }
+.heading .label { gap: 10px }
+.heading i { width: 6px; height: 6px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 10px var(--ice) }
+#world, #code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#world { letter-spacing: .16em }
+h1 { font-size: clamp(36px, min(4.85vw, 7.9vh), 95px); line-height: 1; font-weight: 530; letter-spacing: -.059em; margin: 10px 0 13px }
+#telemetry { display: flex; gap: 13px; font: 13px var(--mono); color: #fff1e0 }
+#frequency { border-left: 1px solid #fff5; padding-left: 13px; white-space: nowrap }
+.chart { position: absolute; width: clamp(160px, min(17vw, 27vh), 290px); top: calc(var(--top) + 57px); right: var(--pad); z-index: 3 }
+.map-frame { background: #090d19cf; border: 1px solid #ffedda6a; border-radius: 13px; overflow: hidden; position: relative; box-shadow: 0 4px 27px #10062342 }
+#map { width: 100%; aspect-ratio: 1; display: block; cursor: crosshair }
+#enlarge { position: absolute; top: 6px; right: 6px; width: 31px; min-height: 31px; padding: 0; border-radius: 7px }
+#enlarge svg { width: 15px }
+.map-foot { justify-content: space-between; padding: 9px 4px; font-size: 10px; color: #fffbf5; text-shadow: 0 1px 5px #070714 }
+.expanded .chart { width: min(56vh, 73vw); top: 43%; right: 50%; transform: translate(50%, -50%) }
+.expanded .map-frame { box-shadow: 0 0 0 200vmax #020410a8 }
+.expanded .map-foot { position: relative }
+#marks { position: absolute; inset: 0; pointer-events: none }
+.mark {
+  pointer-events: auto; position: absolute; transform: translate(-50%,-50%);
+  width: 39px; min-height: 39px; padding: 0;
+  border-radius: 50%; border: 1.5px solid #fff1db;
+  background: #0d1123df; box-shadow: 0 0 0 5px #080b122d, 0 5px 22px #080b1259;
+  font: bold 16px var(--mono);
+}
+.mark.active, .mark.active:hover { background: var(--amber); border-color: #ffe2b2; color: #21180e; box-shadow: 0 0 0 6px #ffb97333,0 0 20px #ff9b4873 }
+.mark.done { color: var(--ice); border-color: var(--ice); width: 33px; min-height: 33px; font-size: 15px }
+.mark.miss { opacity: .5 }
+.mark::after { content: ""; position: absolute; top: calc(100% + 1px); width: 1px; height: var(--pole); background: #fff0cd; pointer-events: none }
+.mark::before { content: ""; position: absolute; top: calc(100% + var(--pole) - 2px); width: 20px; height: 6px; border-radius: 50%; border: 1px solid #fff0c7; box-shadow: 0 0 13px #ffd29e; pointer-events: none }
+#hover, #notice { pointer-events: none; position: absolute; background: #080b12e6; border: 1px solid var(--edge); border-radius: 8px; font: 12px var(--mono); padding: 9px 12px }
+#notice { bottom: calc(var(--top) + 190px); left: 50%; transform: translateX(-50%); max-width: 90%; text-align: center; width: max-content; z-index: 4; font: 14px/1.45 system-ui }
+#notice:empty { display: none }
+.deck { position: absolute; bottom: var(--top); left: var(--pad); right: var(--pad) }
+.deck-head { gap: 13px; margin-bottom: 13px }
+#readout { margin-right: auto; color: #eeeaf5; font-size: 11px; letter-spacing: .08em; text-shadow: 0 1px 6px #080810 }
+.viewport-controls { gap: 5px }
+.viewport-controls button { width: 34px; min-height: 34px; padding: 0; font-size: 17px; touch-action: none }
+#undo { padding: 0 11px; min-height: 34px; font-size: 13px }
+.console { justify-content: space-between; gap: 2.5vw; padding-top: clamp(16px,2.8vh,32px); border-top: 1px solid #ffffff38 }
+.brief { flex: 1 }
+#step { margin-bottom: 6px }
+h2 { font-weight: 530; font-size: clamp(24px, 2.13vw, 38px); line-height: 1.15; letter-spacing: -.04em }
+#hint { font-size: 14px; color: #d2d3db; margin-top: 7px; max-width: 510px; line-height: 1.45 }
+.stations { gap: 9px; flex: 1; max-width: 535px }
+.stations button { flex-direction: column; flex: 1; border-radius: 10px; text-align: left; align-items: flex-start; padding: 13px 16px; background: #14182891; gap: 6px }
+.stations button b { font: 500 20px var(--mono); letter-spacing: -.05em; white-space: nowrap }
+.stations button small { font: 11px var(--mono); letter-spacing: .09em; text-transform: uppercase; color: #c1c2d0 }
+.stations button.active { background: #ffab620e; border-color: var(--amber) }
+.stations button.active small { color: var(--amber) }
+.stations button.done small { color: var(--ice) }
+.stations button:disabled { opacity: .65 }
+.actions { flex-direction: column; gap: 9px; min-width: min(16vw, 230px) }
+.primary { padding: 0 22px; min-height: 54px; color: #1c130c; background: var(--amber); font-weight: 650; font-size: 15px; border-color: #ffd19e; white-space: nowrap; gap: 17px; width: 100% }
+button.primary:hover:not(:disabled) { background: #ffc894 }
+#report { width: 100%; min-height: 35px }
+dialog { max-width: min(460px, 93vw); background: #111624; color: var(--paper); padding: 28px; border: 1px solid var(--edge); border-radius: 15px }
+dialog::backdrop { background: #050817b8; backdrop-filter: blur(10px) }
+dialog .close { position: absolute; right: 14px; top: 14px; font-size: 22px; min-height: 33px; width: 33px }
+dialog p, ol { line-height: 1.55; color: #dbdce3; margin: 14px 0; font-size: 14px }
+ol { padding-left: 22px }
+li + li { margin-top: 8px }
+li::marker { color: var(--amber) }
+form, label { display: grid; gap: 8px }
+form { gap: 17px }
+label { font-size: 14px }
+input, select { border-radius: 8px; border: 1px solid var(--edge); background: #181e31; min-height: 41px; padding: 6px 10px; font: inherit; color: inherit }
+.check { display: flex; align-items: center }
+.check input { min-height: auto; accent-color: var(--amber) }
+a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
+@media(max-width: 1120px) {
+  :root { --pad: 3.5vw }
+  .console { gap: 1.7vw }
+  .stations button { padding: 11px }
+  .stations button b { font-size: 17px }
+  .stations button small { font-size: 10px }
+  .primary { padding-inline: 14px; gap: 10px }
+}
+@media(max-width: 910px) {
+  .console { display: grid; grid-template-columns: 1fr auto; gap: 12px 14px }
+  .brief { grid-column: 1 / -1 }
+  #hint { max-width: none; margin-top: 4px }
+  .stations { max-width: none }
+  .stations button { flex-direction: row; justify-content: space-between; align-items: center; min-height: 53px }
+  .actions { flex-direction: row }
+  #report { min-height: 52px }
+  .chart { width: min(19vw, 180px) }
+  #phase { display: none }
+}
+@media(max-width: 700px) {
+  :root { --pad: 4.6vw; --top: clamp(12px,2vh,21px) }
+  main { min-height: 540px }
+  .identity { font-size: 19px; gap: 6px }
+  .identity svg { width: 25px; height: 25px }
+  .embedded #phase { display: block; font-size: 10px }
+  nav { gap: 5px }
+  .round { width: 34px; min-height: 34px; padding: 0 }
+  .round svg { width: 17px }
+  #new { font-size: 12px; padding-inline: 9px; min-height: 34px }
+  .heading { top: calc(var(--top) + 55px) }
+  .heading .label { font-size: 10px; gap: 6px }
+  h1 { font-size: clamp(24px,6.9vw,35px); margin: 7px 0 9px; line-height: 1 }
+  #telemetry { font-size: 11px; gap: 8px }
+  #frequency { padding-left: 8px }
+  .chart { top: calc(var(--top) + 48px); width: min(27vw, 140px) }
+  .map-foot { display: none }
+  .map-frame { border-radius: 9px }
+  #enlarge { top: 2px; right: 2px; min-height: 22px; width: 22px; border-radius: 5px }
+  #enlarge svg { width: 13px }
+  .expanded .chart { top: 37%; width: min(54vh, 88vw) }
+  .expanded #enlarge { width: 36px; min-height: 36px }
+  .mark { width: 32px; min-height: 32px; font-size: 14px }
+  .mark.done { width: 29px; min-height: 29px }
+  .deck-head { gap: 8px; margin-bottom: 8px }
+  #readout { display: none }
+  .viewport-controls { margin-right: auto; gap: 4px }
+  .viewport-controls button { width: 32px; min-height: 32px }
+  #undo { min-height: 32px }
+  .console { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px }
+  #step { font-size: 10px; margin-bottom: 3px }
+  h2 { font-size: 22px }
+  #hint { font-size: 13px; margin-top: 4px; line-height: 1.38 }
+  .stations { gap: 6px }
+  .stations button { flex-direction: column; align-items: flex-start; padding: 7px 10px; gap: 4px; min-height: 46px }
+  .stations button b { font-size: 16px }
+  .stations button small { font-size: 10px }
+  .actions { gap: 7px }
+  .primary, #report { min-height: 43px; font-size: 14px }
+  #notice { bottom: calc(var(--top) + 266px); font-size: 12px }
+  #hover { display: none }
+}
+@media(max-width: 381px) {
+  #new { font-size: 11px; padding-inline: 6px }
+  .identity { font-size: 17px }
+  .identity svg { width: 19px }
+  #brand { letter-spacing: -.06em }
+  .stations button { padding: 7px }
+  .stations button b { font-size: 14px }
+}
+@media(max-width: 700px) and (max-height: 710px) {
+  .console { gap: 7px; padding-top: 7px }
+  #hint { font-size: 12px }
+  .heading { top: calc(var(--top) + 41px) }
+  h1 { font-size: 22px }
+  .chart { top: calc(var(--top) + 42px); width: 75px }
+  .viewport-controls button { width: 29px; min-height: 29px }
+  .stations button { min-height: 35px; flex-direction: row; align-items: center; padding: 5px 6px }
+  .stations button small { font-size: 9px }
+  .stations button b { font-size: 12px }
+  #notice { bottom: 214px }
+}
+@media(max-height: 540px) and (orientation: landscape) {
+  :root { --top: 9px; --pad: 16px }
+  main { min-height: 368px }
+  .console { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; padding-top: 5px }
+  .brief { grid-column: auto }
+  .heading { top: 55px }
+  h1 { font-size: 22px; margin: 4px 0 }
+  .chart { width: 90px; top: 54px }
+  .stations { grid-column: 1 / -1; grid-row: 2 }
+  .stations button { min-height: 29px; flex-direction: row; padding: 4px 10px }
+  .stations button b { font-size: 13px }
+  #readout, #step, #telemetry, .map-foot { display: none }
+  h2 { font-size: 18px }
+  #hint { font-size: 12px }
+  .deck-head { justify-content: flex-end; margin-bottom: 3px }
+  .viewport-controls button, #undo { min-height: 28px }
+  .actions { flex-direction: row }
+  #report, .primary { min-height: 37px }
+}
+
+@media (max-width: 700px) and (max-height: 710px) {
+  .stations.choosing button { flex-direction: column; gap: 0; padding: 4px 1px }
+  .stations.choosing button b { font-size: 12px }
+  .stations:not(.choosing) button { flex-direction: column; gap: 1px }
+}
+@media (min-width: 701px) and (max-width: 820px) {
+  .stations button { flex-direction: column; gap: 1px; padding: 7px }
+}
+@media (max-width: 319px) {
+  #brand { display: none }
+}

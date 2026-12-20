@@ -2,6 +2,22 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
+## Deepfield surface survey
+
+**[Play the connected expedition](https://sebby1770.github.io/murmurarium/deepfield.html)** · [Download the offline survey](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/deepfield.html) · [Open a local survey](http://127.0.0.1:8765/deepfield)
+
+![Aether Atlas ranging three receivers to locate a beacon on a fictional planet](docs/deepfield.jpg)
+
+Track a radio beacon across a procedural mountain range. Drag the view, use the arrow controls to travel or tap a point to place your next receiver. Scan A, B and C to measure three ranges. Open the map to find the zone where the rings intersect, select its number and land. Moving the receivers changes your observations. Undo a scan to try another geometry.
+
+The local Studio opens the survey from **Library**. The standalone HTML runs directly in a browser. Choose a system and candidate to generate repeatable terrain, then download a JSON report and a JPEG of the landing site. This is a simulated world with synthetic readings.
+
+In the full mission, [StatLab](https://github.com/Sebby1770/statlab) selects the transit candidate, [Murmurarium](https://github.com/Sebby1770/murmurarium) decodes the beacon and this instrument locates the source. **Create story** sends the photograph, elevation and mapped locations to [Asteria Studio](https://github.com/Sebby1770/python-fantastic-website). Your survey is saved in the mission’s flight log.
+
+Run `python3 -m aether_atlas.deepfield --output docs/deepfield.html` to regenerate the standalone survey. The build uses the standard library and local assets. The workflow compares the checked-in survey and concert with fresh builds.
+
+## Sky Concert
+
 **[Download Sky Concert and Planet Expeditions](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/sky-concert.html)** · Open the HTML in a browser and select **Explore planet**. You can fly, compose, play and export entirely offline.
 
 ![Violet Current’s Amethyst Reach, with a ringed moon over the mountains and five connected musical beacons](docs/expedition.jpg)

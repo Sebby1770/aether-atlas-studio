@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <title>Deepfield · Surface Survey</title>
+  <link rel="icon" href="data:image/svg+xml;base64,{{icon}}">
+  <style>{{styles}}</style>
+</head>
+<body>
+<main>
+  <canvas id="terrain" tabindex="0" aria-label="Survey terrain. Tap to position a receiver, drag to look around. Use W and S to travel, arrows to turn, Enter to scan."></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="identity">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><path d="M18 0v11m0 14v11M0 18h11m14 0h11M14 18l4-4 4 4-4 4z"/></svg>
+      <span id="brand">Deepfield</span>
+      <span class="label" id="phase">Surface survey</span>
+    </div>
+    <nav aria-label="Survey controls">
+      <button class="quiet" id="new" aria-haspopup="dialog">New mission</button>
+      <button class="round" id="home" aria-label="Center view" title="Center view (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
+      <button class="round" id="audio" aria-label="Mute survey tones" title="Mute survey tones" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="on" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path id="off" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button class="round" id="help" aria-label="Survey guide" title="Survey guide" aria-haspopup="dialog">?</button>
+    </nav>
+  </header>
+  <div class="heading">
+    <div class="label"><i></i><span id="world"></span></div>
+    <h1 id="title"></h1>
+    <p id="telemetry"><span id="code"></span> <span id="frequency"></span></p>
+  </div>
+  <section class="chart" aria-label="Receiver map">
+    <div class="map-frame">
+      <canvas id="map" width="560" height="560" aria-label="Topographic map of the survey area. Each range ring passes through the hidden source."></canvas>
+      <button id="enlarge" aria-label="Enlarge map" title="Enlarge map" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </div>
+    <div class="label map-foot"><span>Survey grid</span><span id="span">10.24 km</span></div>
+  </section>
+  <div id="marks" role="group" aria-label="Projected survey sites"></div>
+  <div id="hover" hidden></div>
+  <div id="notice" role="status"></div>
+  <section class="deck" aria-label="Mission objective">
+    <div class="deck-head">
+      <div id="readout" class="label"></div>
+      <div class="viewport-controls" role="group" aria-label="Flight controls">
+        <button data-key="ArrowLeft" aria-label="Turn left">←</button>
+        <button data-key="w" aria-label="Fly forward">↑</button>
+        <button data-key="s" aria-label="Fly backward">↓</button>
+        <button data-key="ArrowRight" aria-label="Turn right">→</button>
+        <button data-key="+" aria-label="Climb">+</button>
+        <button data-key="-" aria-label="Descend">−</button>
+      </div>
+      <button class="quiet" id="undo" disabled>Undo</button>
+    </div>
+    <div class="console">
+      <div class="brief" aria-live="polite">
+        <div class="label" id="step"></div>
+        <h2 id="goal"></h2>
+        <p id="hint"></p>
+      </div>
+      <div class="stations" id="sites" role="group" aria-label="Survey readings"></div>
+      <div class="actions">
+        <button id="advance" class="primary"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <button id="report" class="quiet" hidden>Save report</button>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="mission" aria-labelledby="mission-title">
+  <button class="round close" aria-label="Close new mission">×</button>
+  <h2 id="mission-title">Choose a system</h2>
+  <p>One name, two planets. The same name and planet always lead back to the same terrain and signal.</p>
+  <form id="settings">
+    <label>System name <input id="name" required maxlength="30" autocomplete="off" pattern=".*\S.*"></label>
+    <label>Planet <select id="candidate"><option value="0">Candidate B</option><option value="1">Candidate C</option></select></label>
+    <button class="primary">Start survey</button>
+  </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <button class="round close" aria-label="Close survey guide">×</button>
+  <h2 id="guide-title">Find the signal</h2>
+  <p id="message"></p>
+  <ol>
+    <li>Scan at sites A, B and C. Choose a suggested marker or tap the ground to reposition the next receiver.</li>
+    <li>Each reading draws a range circle. Find the numbered landing zone where all three circles meet. Enlarge the map for a closer look.</li>
+    <li>Select that zone and land. Your field report includes a photograph, terrain elevation and survey coordinates.</li>
+  </ol>
+  <p>Drag to look around. Use W and S to fly, arrows to turn and tilt, + and − to change altitude, Home to reset, and Enter to scan. Ctrl or ⌘ with Z undoes a reading.</p>
+  <label class="check"><input id="reduced" type="checkbox">Reduce motion</label>
+  <a href="https://sebby1770.github.io/murmurarium/deepfield.html" target="_blank" rel="noopener" id="hub">Open the full Deepfield mission ↗</a>
+</dialog>
+<noscript>JavaScript is needed to render this expedition.</noscript>
+<script>{{scripts}}</script>
+</body>
+</html>

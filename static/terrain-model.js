@@ -80,8 +80,8 @@ const Terrain = (() => {
     }
   }
 
-  function generate(id) {
-    const rand = random(9981 + id * 7283);
+  function generate(id, seed = 0) {
+    const rand = random(9981 + id * 7283 + seed);
     const heights = new Float32Array(size * size);
     const field = new Float32Array(size * size);
     const heightScale = [.59, .72, .64, .48, .69][id];

@@ -270,7 +270,7 @@ const Planet = (() => {
   }
   // The expedition sky uses the same light model at a new axial tilt.
   function moon(scene) {
-    const rand = random(853 + scene.id * 19);
+    const rand = random(853 + scene.id * 19 + (scene.seed || 0));
     return planet({...scene, tilt: [-18, 26, -36, 8, -29][scene.id]}, 208, rand, clouds(rand));
   }
   return {create, preview, project, moon};

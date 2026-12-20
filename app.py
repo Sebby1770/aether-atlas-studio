@@ -32,6 +32,7 @@ from aether_atlas import (
     validate_field,
 )
 from aether_atlas.concert import compile_concert
+from aether_atlas.deepfield import compile_land
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -547,8 +548,8 @@ class AtlasHandler(BaseHTTPRequestHandler):
             return
 
         script_hash = ""
-        if request_path == "/concert":
-            content, script_hash = compile_concert()
+        if request_path in ("/concert", "/deepfield"):
+            content, script_hash = compile_land() if request_path == "/deepfield" else compile_concert()
             mime = "text/html; charset=utf-8"
         else:
             if not target.is_file():

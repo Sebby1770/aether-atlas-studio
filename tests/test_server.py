@@ -63,6 +63,19 @@ class ServerApiTests(unittest.TestCase):
         connection.close()
         return response, data
 
+    def test_deepfield_matches_the_standalone_player(self):
+        expected, script_hash = app.compile_land()
+        response, body = self._request("GET", "/deepfield")
+        self.assertEqual(response.status, 200)
+        self.assertEqual(body, expected)
+        self.assertEqual(body, (Path(__file__).resolve().parents[1] / "docs" / "deepfield.html").read_bytes())
+        self.assertIn(script_hash, response.getheader("Content-Security-Policy"))
+        head, empty = self._request("HEAD", "/deepfield")
+        self.assertEqual(int(head.getheader("Content-Length")), len(body))
+        self.assertEqual(empty, b"")
+        _, editor = self._request("GET", "/")
+        self.assertIn(b'href="/deepfield"', editor)
+
     def test_concert_policy_is_limited_to_the_bundled_player(self):
         expected, script_hash = app.compile_concert()
         get, html = self._request("GET", "/concert")

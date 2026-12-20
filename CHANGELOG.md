@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added Deepfield, a procedural surface survey with movable receivers, three-range positioning, a landing challenge, terrain photography and report export.
+- Connected the survey to the Studio library and the four-stage mission. Added offline packaging, automated build comparisons and tests for survey geometry, draft restoration and server delivery.
+
 - Added **Planet Expeditions** on all five Sky Concert worlds, with a live terrain map, flyovers, keyboard and touch controls, and reduced motion.
 - Added musical beacons, per-planet route editing, shareable routes, MIDI and WAV export, and PNG postcards. The standalone HTML keeps the concert and all five paths.
 - Added the `--surface` option for generating a single-file player that opens at a chosen landing site.
