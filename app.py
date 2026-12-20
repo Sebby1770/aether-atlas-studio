@@ -175,6 +175,12 @@ def _delete_gallery_entry(code: str) -> dict[str, Any] | None:
     return None
 
 
+class AtlasServer(ThreadingHTTPServer):
+    # Studio starts the scripts, stylesheet and icon together on a cold load.
+    # A five-connection backlog can drop the sixth request on localhost.
+    request_queue_size = 32
+
+
 class AtlasHandler(BaseHTTPRequestHandler):
     server_version = "AetherAtlas/5.0"
 
@@ -576,7 +582,7 @@ def main() -> None:
     while not _port_available(args.host, port):
         port += 1
 
-    server = ThreadingHTTPServer((args.host, port), AtlasHandler)
+    server = AtlasServer((args.host, port), AtlasHandler)
     print(f"Aether Atlas Studio running at http://{args.host}:{port}")
     try:
         server.serve_forever()

@@ -6,8 +6,15 @@
   const source = "<!doctype html>\n" + document.documentElement.outerHTML;
   const $ = id => document.getElementById(id);
   const catalogue = JSON.parse($("catalogue").textContent);
-  const initial = Concert.decode(document.documentElement.dataset.plan) || Concert.original();
-  let plan = Concert.decode(location.hash.slice(1)) || initial;
+  function readFragment(raw) {
+    if (/^surface=[0-4]$/.test(raw)) return {plan: Concert.original(), section: raw.slice(-1)};
+    const [main, section] = raw.split("~", 2);
+    const plan = Concert.decode(main);
+    return plan && {plan, section};
+  }
+  const initial = readFragment(document.documentElement.dataset.plan) || {plan: Concert.original()};
+  const opening = readFragment(location.hash.slice(1)) || initial;
+  let plan = opening.plan, resumeConcert = false;
   let scenes, seconds, movement, index = -1;
   let samples, audio, gain, buffer, player, startedAt, offset = 0;
   let dimensions, frame, previous, transition, ticker, draft, messageTimeout;
@@ -36,6 +43,7 @@
   }
 
   function measure() {
+    if (expedition.active()) return;
     const b = $("orbit").getBoundingClientRect();
     const dpr = Math.min(2, devicePixelRatio || 1);
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -127,7 +135,7 @@
   }
 
   function render() {
-    if (!dimensions) return;
+    if (!dimensions || expedition.active()) return;
     cancelAnimationFrame(ticker);
     const at = position();
     const current = Math.min(scenes.length - 1, Math.floor(at / movement + 1e-8));
@@ -218,18 +226,23 @@
     render();
   }
 
+  async function ready() {
+    if (!audio) {
+      audio = new AudioContext();
+      gain = audio.createGain();
+      gain.connect(audio.destination);
+      volume();
+    }
+    await audio.resume();
+    return {audio, gain};
+  }
+
   async function toggle() {
     if (player) { stop(); render(); return; }
     $("play").disabled = true;
     try {
-      if (!audio) {
-        audio = new AudioContext();
-        gain = audio.createGain();
-        gain.connect(audio.destination);
-        volume();
-      }
-      await audio.resume();
-      start();
+      await ready();
+      if (!expedition.active()) start();
     } catch {
       message("Playback needs Web Audio. You can still save the WAV soundtrack.");
     } finally {
@@ -315,16 +328,16 @@
     }));
   }
 
-  function download(data, type, name) {
+  function download(data, type, name, stem = "aether-sky-concert") {
     const a = document.createElement("a");
     const url = URL.createObjectURL(new Blob([data], {type}));
     a.href = url;
-    a.download = "aether-sky-concert." + name;
+    a.download = stem + "." + name;
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    $("save-panel").close();
+    if ($("save-panel").open) $("save-panel").close();
   }
 
   $("remix").onclick = () => {
@@ -349,17 +362,24 @@
   $("apply").onclick = () => {
     $("mix-panel").close();
     load(draft);
-    try { history.replaceState(null, "", "#" + Concert.encode(plan)); }
-    catch { /* Some local file viewers restrict history changes. */ }
+    syncFragment();
     $("play").focus({preventScroll: true});
   };
-  addEventListener("hashchange", () => load(Concert.decode(location.hash.slice(1)) || initial));
+  addEventListener("hashchange", () => {
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    const next = readFragment(location.hash.slice(1)) || initial;
+    resumeConcert = false;
+    expedition.close(false);
+    load(next.plan);
+    expedition.restore(next.section);
+  });
   for (const button of document.querySelectorAll(".close")) button.onclick = () => button.closest("dialog").close();
   $("save").onclick = () => $("save-panel").showModal();
-  $("html").onclick = () => {
-    const html = source.replace(/data-plan="[^"]*"/, 'data-plan="' + Concert.encode(plan) + '"');
-    download(html, "text/html;charset=utf-8", "html");
-  };
+  function portable(stem) {
+    const html = source.replace(/data-plan="[^"]*"/, 'data-plan="' + fragment() + '"');
+    download(html, "text/html;charset=utf-8", "html", stem);
+  }
+  $("html").onclick = () => portable();
   $("wav").onclick = () => download(Music.wav(soundtrack()), "audio/wav", "wav");
   $("share").onclick = () => {
     const local = location.protocol === "file:";
@@ -367,8 +387,8 @@
       ? "Share your offline HTML file with a friend. This link only works on your device."
       : location.hostname === "127.0.0.1" || location.hostname === "localhost"
         ? "This link uses your local server. Save the offline HTML to share the concert with others."
-        : "This link restores the order, tempo, instruments and star paths. Playback starts when your listener presses Play.";
-    $("link").value = location.href.split("#")[0] + "#" + Concert.encode(plan);
+        : "This link restores your arrangement and flight routes. Playback starts when your listener presses Play.";
+    $("link").value = location.href.split("#")[0] + "#" + fragment();
     $("copy").textContent = "Copy link";
     $("share-panel").showModal();
   };
@@ -412,7 +432,7 @@
     document.onfullscreenchange = () => $("full").setAttribute("aria-pressed", !!document.fullscreenElement);
   }
   addEventListener("keydown", event => {
-    if (document.querySelector("dialog[open]") || event.target.closest("input,select")
+    if (expedition.active() || document.querySelector("dialog[open]") || event.target.closest("input,select")
       || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === "Space" && !event.target.closest("button,a")) $("play").click();
     else if (event.key === "ArrowRight") $("next").click();
@@ -420,7 +440,40 @@
     else return;
     event.preventDefault();
   });
+  const muted = () => $("mute").getAttribute("aria-pressed") === "true" || +$("volume").value === 0;
+  const expedition = Expedition.create({
+    scene: id => scenes.find(scene => scene.id === id),
+    ready, download, muted, reduced: () => reduced,
+    mute: () => { $("mute").click(); return muted(); },
+    motion: () => { $("motion").click(); return reduced; },
+    changed: syncFragment,
+    portable,
+    share: () => $("share").click(),
+    exit: id => {
+      const target = scenes.findIndex(scene => scene.id === id);
+      if (target !== index) seek(target * movement);
+      measure();
+      syncFragment();
+      $("explore").focus({preventScroll: true});
+      if (resumeConcert) toggle();
+      resumeConcert = false;
+    },
+  });
+  function fragment() {
+    return Concert.encode(plan) + expedition.section();
+  }
+  function syncFragment() {
+    try { history.replaceState(null, "", "#" + fragment()); }
+    catch { /* Some local file viewers restrict history changes. */ }
+  }
+  $("explore").onclick = () => {
+    resumeConcert = !!player;
+    stop();
+    cancelAnimationFrame(ticker);
+    expedition.open(scenes[index].id);
+  };
   volume();
   load(plan);
+  expedition.restore(opening.section);
   new ResizeObserver(measure).observe($("orbit"));
 })();

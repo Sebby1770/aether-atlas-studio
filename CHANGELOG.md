@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added **Planet Expeditions** on all five Sky Concert worlds, with a live terrain map, flyovers, keyboard and touch controls, and reduced motion.
+- Added musical beacons, per-planet route editing, shareable routes, MIDI and WAV export, and PNG postcards. The standalone HTML keeps the concert and all five paths.
+- Added the `--surface` option for generating a single-file player that opens at a chosen landing site.
+
 - Added **Sky Concert**, a five-movement interactive performance with procedural planets, playable stars, synchronized stereo synthesis and a second voice on each return.
 - Added arrangement editing, share links, standalone HTML and WAV downloads, and a path from the local player back to the Studio score editor.
 - Added a reproducible single-file build, a checked-in offline edition and a manually gated Pages deployment workflow.

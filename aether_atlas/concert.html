@@ -11,7 +11,7 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<div class="frame">
+<div class="frame" id="concert">
   <header>
     <div class="identity">
       <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
@@ -31,6 +31,9 @@
 
   <main>
     <div id="orbit" role="group" aria-label="Play from a star. Use the left and right arrows to move between notes."></div>
+    <div class="landing">
+      <button id="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.35 5.65L8 16l2.35-5.65z"/></svg>Explore planet <span>↘</span></button>
+    </div>
     <div class="intro">
       <div aria-live="polite" aria-atomic="true">
         <div class="caps chapter"><span id="movement"></span><span class="line"></span><span id="key"></span></div>
@@ -72,6 +75,96 @@
     <nav aria-label="Movements" id="chapters"></nav>
   </footer>
 </div>
+<section id="expedition" aria-label="Planet expedition" hidden>
+  <canvas id="terrain" tabindex="0" aria-label="Explore terrain. Use W and S to travel, arrows to turn and Enter to add the point in the crosshair." aria-describedby="hint"></canvas>
+  <div class="haze"></div>
+  <header class="surface-head">
+    <button id="return" class="glass" aria-label="Return to concert" title="Return to concert (Escape)">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Concert
+    </button>
+    <span class="caps">Surface expedition</span>
+    <nav aria-label="Expedition controls">
+      <button id="quiet" class="glass" title="Mute" aria-label="Mute" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="loud" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="still" class="glass" title="Reduce motion" aria-label="Reduce motion" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
+      </button>
+      <button id="help" class="glass" aria-label="Flight controls" title="Flight controls" aria-haspopup="dialog">?</button>
+      <button id="keep" class="glass" aria-label="Save route" title="Save route" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save route
+      </button>
+    </nav>
+  </header>
+  <div class="location">
+    <div class="world-select">
+      <button id="prev-world" aria-label="Previous planet" title="Previous planet">‹</button>
+      <span id="world-number" class="caps"></span>
+      <button id="next-world" aria-label="Next planet" title="Next planet">›</button>
+    </div>
+    <h2 id="world-name" aria-live="polite"></h2>
+    <p id="biome"></p>
+  </div>
+  <div class="map-wrap">
+    <canvas id="radar" aria-label="Terrain overview. Tap a position to move there." title="Tap the map to travel"></canvas>
+    <span>N</span>
+  </div>
+  <div id="aim" aria-hidden="true"></div>
+  <div id="surface-tip" aria-hidden="true" hidden></div>
+  <div class="flight-tools">
+    <div class="survey">
+      <div id="probe" class="caps"></div>
+      <button class="glass" id="plant" title="Add the point in the crosshair (Enter)">＋ Add beacon</button>
+    </div>
+    <div class="dpad" role="group" aria-label="Move the camera">
+      <button id="forward" aria-label="Move forward" title="Move forward (W)" data-move="w">↑</button>
+      <button id="turn-left" aria-label="Turn left" title="Turn left (Left arrow)" data-move="arrowleft">←</button>
+      <button id="home" aria-label="Reset view" title="Reset view (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+      <button id="turn-right" aria-label="Turn right" title="Turn right (Right arrow)" data-move="arrowright">→</button>
+      <button id="backward" aria-label="Move backward" title="Move backward (S)" data-move="s">↓</button>
+      <button id="raise" aria-label="Climb" title="Climb (+)" data-move="+">+</button>
+      <button id="lower" aria-label="Descend" title="Descend (−)" data-move="-">−</button>
+    </div>
+  </div>
+  <footer class="flight-panel">
+    <div class="route-heading">
+      <strong>Flight score</strong><span id="count" class="caps"></span>
+      <span id="hint">Tap terrain to add a note · Drag to look around</span>
+      <div>
+        <button id="demo">Sample</button>
+        <button id="undo-point">Undo</button>
+        <button id="remove-point">Remove</button>
+        <button id="clear-path">Clear</button>
+      </div>
+    </div>
+    <div class="route-bar">
+      <button class="gold" id="fly"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l15-9z"/></svg><span>Play route</span></button>
+      <div id="flight-notes" role="group" aria-label="Musical beacons"></div>
+    </div>
+    <div id="signal" role="status"></div>
+  </footer>
+</section>
+<dialog id="pilot-panel" aria-labelledby="pilot-title">
+  <button class="close" aria-label="Close flight controls">×</button>
+  <h2 id="pilot-title">Flight controls</h2>
+  <p>Each beacon starts a four-beat phrase. Higher ground raises the pitch. Longitude sets stereo position, while the stars answer on beats two and four.</p>
+  <dl class="guide">
+    <dt>Travel</dt><dd>Hold W or S to fly, A or D to move sideways. Tap the map to jump to a location.</dd>
+    <dt>Look around</dt><dd>Drag the landscape or use the arrows. Use + and − to change altitude, or Home to reset.</dd>
+    <dt>Compose</dt><dd>Tap the terrain or press Enter over the crosshair. Select a note below to revisit a beacon. Backspace removes it.</dd>
+    <dt>Perform</dt><dd>Press Space to play or pause the route. Reduce motion for a fixed camera. Escape returns to the concert.</dd>
+  </dl>
+</dialog>
+<dialog id="route-panel" aria-labelledby="route-title">
+  <button class="close" aria-label="Close save route">×</button>
+  <h2 id="route-title">Save your flight</h2>
+  <p id="route-info"></p>
+  <button id="route-html" class="file"><span>Offline expedition<small>All five planets, routes and concert</small></span><b>HTML ↓</b></button>
+  <button id="route-png" class="file"><span>Flight postcard<small>Current landscape and beacons</small></span><b>PNG ↓</b></button>
+  <button id="route-wav" class="file"><span>Route soundtrack<small>Stereo recording of this flight</small></span><b>WAV ↓</b></button>
+  <button id="route-midi" class="file"><span>Musical score<small>Editable instrument track</small></span><b>MIDI ↓</b></button>
+  <button id="route-share" class="outline">Share link</button>
+</dialog>
 <dialog id="mix-panel" aria-labelledby="mix-title">
   <button class="close" aria-label="Close remix">×</button>
   <h2 id="mix-title">Remix the sky</h2>

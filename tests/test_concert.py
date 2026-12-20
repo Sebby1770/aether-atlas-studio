@@ -27,7 +27,11 @@ class ConcertTests(unittest.TestCase):
 
     def test_single_file_has_exact_script_policy_and_static_catalogue(self):
         page, policy = compile_concert()
-        self.assertLess(len(page), 100_000)
+        # Budget includes both the concert and the procedural expedition engine.
+        self.assertLess(len(page), 128 * 1024)
+        self.assertIn(b'id="terrain"', page)
+        self.assertIn(b'id="route-midi"', page)
+        self.assertIn(b'id="explore"', page)
         self.assertNotIn(b"{{", page)
         self.assertNotIn(b"generated_at", page)
         self.assertNotIn(b"/api/", page)
@@ -46,3 +50,15 @@ class ConcertTests(unittest.TestCase):
                            check=True, capture_output=True)
             self.assertEqual(target.read_bytes(), compile_concert()[0])
             self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_surface_build_changes_only_the_initial_view(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "violet.html"
+            cmd = [sys.executable, "-m", "aether_atlas.concert", "--output", str(target), "--surface"]
+            subprocess.run([*cmd, "0"], check=True, capture_output=True)
+            expected = compile_concert()[0].replace(b'data-plan=""', b'data-plan="surface=0"', 1)
+            self.assertIn(b'data-plan="surface=0"', expected)
+            self.assertEqual(target.read_bytes(), expected)
+            rejected = subprocess.run([*cmd, "5"], capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertEqual(target.read_bytes(), expected)

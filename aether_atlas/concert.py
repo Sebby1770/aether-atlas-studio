@@ -39,9 +39,11 @@ def catalogue() -> list[dict]:
 def compile_concert() -> tuple[bytes, str]:
     """Return UTF-8 HTML and the exact script source for the server's CSP."""
     shell = Path(__file__).with_name("concert.html").read_text(encoding="utf-8")
-    styles = (STATIC / "concert.css").read_text(encoding="utf-8")
+    styles = "\n".join((STATIC / name).read_text(encoding="utf-8")
+                       for name in ("concert.css", "expedition.css"))
     scripts = "\n".join((STATIC / name).read_text(encoding="utf-8") for name in
-                        ("music.js", "concert-model.js", "planet.js", "concert.js"))
+                        ("music.js", "concert-model.js", "planet.js", "terrain-model.js",
+                         "landscape.js", "expedition.js", "concert.js"))
     if "</script" in scripts.lower():
         raise ValueError("Concert scripts must not contain HTML closing script tags")
     digest = base64.b64encode(hashlib.sha256(scripts.encode()).digest()).decode()
@@ -55,9 +57,15 @@ def compile_concert() -> tuple[bytes, str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("dist/index.html"))
-    path = parser.parse_args().output
+    parser.add_argument("--surface", type=int, choices=range(len(MOVEMENTS)),
+                        help="Open the standalone edition directly on this planet (0–4).")
+    args = parser.parse_args()
+    path = args.output
+    page = compile_concert()[0]
+    if args.surface is not None:
+        page = page.replace(b'data-plan=""', f'data-plan="surface={args.surface}"'.encode(), 1)
     path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_bytes(compile_concert()[0])
+    path.write_bytes(page)
     print(f"Built {path} ({path.stat().st_size:,} bytes)")
 
 

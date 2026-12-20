@@ -238,11 +238,285 @@ select, #link { background: #1b1d2c; border-radius: 8px; border: 1px solid var(-
   .timeline { margin-bottom: 5px }
   footer { padding-bottom: 9px }
 }
+
+/* Orbital launch control, anchored under the planet rather than the score. */
+.landing { grid-area: 1 / 2; align-self: end; justify-self: center; z-index: 2; transform: translateY(19px) }
+#explore, #expedition .glass, .dpad button, .world-select button {
+  background: #111227a8;
+  border: 1px solid #fff4da48;
+  color: var(--paper);
+  backdrop-filter: blur(14px);
+}
+#explore { color: #ffe6bd; padding: 0 18px; border-color: #eac7939e; box-shadow: 0 2px 24px #06061460 }
+#explore span { margin-left: 7px; font-size: 17px }
+#explore:hover, #expedition .glass:hover, .world-select button:hover, .dpad button:hover { border-color: var(--gold); background: #34283b }
+@media (max-width: 700px) {
+  .landing { grid-area: 1 / 1; transform: translateY(0) }
+  #explore { font-size: 13px; min-height: 36px; padding-inline: 12px }
+  .intro { padding-top: 22px }
+}
+@media (max-width: 700px) and (max-height: 810px) {
+  #orbit { margin-bottom: 42px }
+  .landing { transform: translateY(5px) }
+}
+@media (min-width: 701px) and (max-height: 810px) {
+  #orbit { margin-bottom: 25px }
+}
+
+#expedition {
+  --side: clamp(24px, 4vw, 86px);
+  --bottom: clamp(16px, 3vh, 40px);
+  position: fixed;
+  inset: 0;
+  background: #121029;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--paper);
+  user-select: none;
+  touch-action: manipulation;
+}
+#terrain, .haze { position: absolute; inset: 0; width: 100%; height: 100% }
+#terrain { z-index: -2; touch-action: none; cursor: crosshair; outline-offset: -3px }
+#terrain:active { cursor: grabbing }
+.haze {
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #050611c2, transparent 31%, transparent 60%, #090912c4 82%, #070810ed),
+    radial-gradient(ellipse at 0% 0%, #08082096, transparent 41%);
+}
+.surface-head, .surface-head nav, .location .world-select, .route-heading, .route-heading > div, .route-bar, .flight-tools {
+  display: flex;
+  align-items: center;
+}
+.surface-head { gap: 20px; padding: var(--bottom) var(--side) 0; justify-content: flex-start }
+.surface-head nav { margin-left: auto; gap: 10px }
+.surface-head nav button:not(#keep) { width: 40px; min-height: 40px; padding: 0 }
+#expedition .glass[aria-pressed=true] { border-color: var(--gold); color: var(--gold) }
+#quiet[aria-pressed=true] .loud, #quiet[aria-pressed=false] .silent { display: none }
+#help { font-size: 18px }
+.location {
+  position: absolute;
+  top: clamp(83px, 12vh, 144px);
+  left: var(--side);
+  pointer-events: none;
+  text-shadow: 0 2px 18px #0303148c;
+}
+.location .world-select { gap: 14px; pointer-events: auto; width: max-content }
+.world-select button { min-height: 32px; width: 32px; padding: 0 0 4px; font: 25px/1 var(--serif) }
+#world-number { font-size: 11px; letter-spacing: .16em; color: #ffe0ae }
+#world-name { font: clamp(38px, min(5vw, 7.65vh), 98px)/1 var(--serif); margin: 13px 0 9px; letter-spacing: -.05em }
+#biome { color: #ffebd9; font: italic clamp(19px, 1.8vw, 26px)/1.2 var(--serif) }
+.map-wrap { position: absolute; top: clamp(88px, 12.5vh, 150px); right: var(--side); width: clamp(105px, 10vw, 164px); aspect-ratio: 1 }
+.map-wrap canvas {
+  display: block;
+  width: 100%; height: 100%;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #07071555;
+  border: 1px solid #ffecbe99;
+  cursor: crosshair;
+}
+.map-wrap span { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font: bold 11px var(--mono); text-shadow: 0 1px 3px black; pointer-events: none }
+#aim { position: absolute; top: 61%; left: 50%; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 2px black) }
+#aim::before, #aim::after { content: ""; height: 1px; width: 17px; background: #ffefcecb; position: absolute; left: -8px }
+#aim::after { transform: rotate(90deg) }
+#expedition.flying #aim { display: none }
+.flight-tools {
+  pointer-events: none;
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  bottom: calc(var(--bottom) + 146px);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.flight-tools button { pointer-events: auto }
+.survey { text-shadow: 0 2px 5px #070718 }
+#probe { color: #fff3db; font-size: 12px; letter-spacing: .09em; margin-bottom: 11px }
+#plant { min-height: 37px; font-size: 13px }
+.dpad {
+  display: grid;
+  grid-template: ". up . plus" "left center right plus" ". down . minus";
+  gap: 4px;
+  touch-action: none;
+}
+.dpad button { width: 39px; min-height: 39px; font: 19px system-ui; padding: 0; touch-action: none }
+.dpad button:active { background: #715b48; border-color: var(--gold) }
+#forward { grid-area: up }
+#turn-left { grid-area: left }
+#turn-right { grid-area: right }
+#backward { grid-area: down }
+#home { grid-area: center }
+#raise { grid-area: plus; align-self: start; margin-top: 18px; margin-left: 12px }
+#lower { grid-area: minus; margin-top: -21px; margin-left: 12px; align-self: start }
+.flight-panel { position: absolute; left: var(--side); right: var(--side); bottom: var(--bottom); padding: 0 }
+.route-heading { gap: 15px; margin-bottom: 11px }
+.route-heading strong { font: 25px/1.1 var(--serif); letter-spacing: -.03em }
+#count { padding-right: 14px; border-right: 1px solid var(--line); font-size: 12px; letter-spacing: .06em }
+#hint { font-size: 13px; color: #ebe4ed }
+.route-heading > div { margin-left: auto }
+.route-heading button { min-height: 36px; font-size: 13px; padding: 0 11px }
+.route-heading button:last-child { padding-right: 6px }
+.route-bar { gap: 21px }
+#fly { height: 52px; min-width: 162px; font-size: 15px }
+.flying #fly svg { display: none }
+.flying #fly::before { content: ""; width: 5px; height: 13px; border-inline: 3px solid currentColor }
+#flight-notes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 9px; flex: 1 }
+#flight-notes > * {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: clamp(60px, 8vh, 92px);
+  border-radius: 10px;
+  border: 1px solid #ffffff36;
+  gap: 12px;
+  padding: 0 13px;
+  background: #1111228c;
+  overflow: hidden;
+  position: relative;
+}
+#flight-notes > div { border-style: dashed; background: #10101d33; justify-content: center; color: #aaa4b5 }
+#flight-notes button:hover, #flight-notes button[aria-current=true] { border-color: var(--gold); background: #e5bd861a }
+#flight-notes button[aria-current=true]::after {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px; width: var(--passed, 0%);
+  background: var(--gold);
+  content: "";
+}
+#flight-notes small { font: 11px var(--mono); color: var(--gold) }
+#flight-notes b { font: 22px var(--serif) }
+#flight-notes i { width: 3px; background: var(--gold); opacity: .7; margin-left: auto; border-radius: 4px; align-self: end; margin-bottom: 13px }
+#signal:not(:empty) {
+  position: absolute;
+  left: 50%; bottom: calc(100% + 15px);
+  transform: translateX(-50%);
+  text-align: center;
+  background: #0e0e20d9;
+  border-radius: 9px;
+  padding: 9px 16px;
+  width: max-content;
+  max-width: 100%;
+  font-size: 14px;
+  pointer-events: none;
+}
+.guide { display: grid; grid-template-columns: auto 1fr; margin: 0; gap: 14px }
+.guide dt { font-weight: 500; color: var(--gold) }
+.guide dd { margin: 0; font-size: 14px; color: #e9e3ec }
+#route-share { margin-top: 18px }
+#route-panel .file { padding: 12px 14px; margin-top: 9px }
+@media (max-width: 1080px) {
+  #flight-notes > * { gap: 7px; padding-inline: 7px; justify-content: center }
+  #flight-notes i { display: none }
+  #hint { font-size: 12px }
+}
+@media (max-width: 920px) {
+  .route-bar { gap: 12px }
+  #flight-notes { gap: 5px }
+  #flight-notes button { flex-direction: column; gap: 3px }
+  #flight-notes b { font-size: 19px }
+  #fly { min-width: 137px; padding-inline: 13px }
+  #hint { width: 195px; line-height: 1.32 }
+  .route-heading { gap: 10px }
+  .route-heading button { padding-inline: 8px }
+}
+@media (max-width: 760px) {
+  #expedition { --side: 4.6vw; --bottom: clamp(12px, 2vh, 22px) }
+  .surface-head { gap: 6px }
+  .surface-head nav { gap: 6px }
+  .surface-head .caps { display: none }
+  .surface-head nav button:not(#keep) { width: 34px; min-height: 34px }
+  #return, #keep { padding-inline: 10px; font-size: 13px; gap: 5px; min-height: 36px }
+  #return svg, #keep svg { width: 16px; height: 16px }
+  .location { top: calc(59px + var(--bottom)) }
+  #world-name { font-size: clamp(30px, 8.2vw, 43px); margin: 10px 0 5px }
+  #biome { font-size: 17px }
+  .location .world-select { gap: 7px }
+  #world-number { font-size: 10px }
+  .world-select button { min-height: 29px; width: 29px; font-size: 22px }
+  .map-wrap { width: 21vw; max-width: 95px; top: calc(59px + var(--bottom)) }
+  .map-wrap canvas { border-radius: 8px }
+  .map-wrap span { font-size: 10px; top: 2px }
+  .flight-tools { bottom: calc(var(--bottom) + 172px) }
+  .dpad { gap: 2px }
+  .dpad button { width: 34px; min-height: 34px; font-size: 17px }
+  #raise, #lower { margin-left: 5px }
+  #raise { margin-top: 15px }
+  #lower { margin-top: -17px }
+  #probe { font-size: 10px; max-width: 40vw; line-height: 1.6; margin-bottom: 7px; letter-spacing: .05em }
+  #plant { font-size: 12px; min-height: 34px; padding-inline: 10px }
+  .route-heading { display: grid; grid-template-columns: auto 1fr; gap: 9px; margin-bottom: 7px }
+  .route-heading strong { font-size: 20px }
+  #count { border: 0; padding: 0; font-size: 11px }
+  #hint { grid-column: 1 / -1; font-size: 12px; width: 100% }
+  .route-heading > div { position: absolute; right: 0; top: -5px; gap: 0 }
+  .route-heading button { font-size: 12px; padding-inline: 6px; min-height: 32px }
+  .route-heading button:last-child { padding-right: 0 }
+  .route-bar { display: grid; grid-template-columns: 100%; gap: 9px }
+  #fly { order: 2; font-size: 14px; height: 40px; min-height: 40px }
+  #flight-notes { gap: 4px }
+  #flight-notes > * { padding-inline: 1px; border-radius: 7px; height: 51px }
+  #flight-notes b { font-size: 17px }
+  #flight-notes small { font-size: 10px }
+  #signal:not(:empty) { bottom: calc(100% + 116px); font-size: 12px }
+}
+@media (max-width: 395px) {
+  .route-heading strong { font-size: 17px }
+  .route-heading button { font-size: 11px; padding-inline: 5px }
+  .route-heading { gap: 7px }
+  #count { font-size: 10px }
+  #hint { font-size: 11px }
+  #flight-notes b { font-size: 15px }
+}
+@media (max-width: 360px) {
+  #keep svg { display: none }
+  .surface-head nav { gap: 4px }
+  #keep, #return { font-size: 12px; padding-inline: 7px }
+  .route-heading strong { font-size: 16px }
+  .route-heading button { font-size: 11px; padding-inline: 4px }
+  #count { font-size: 10px }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  #expedition { --bottom: 9px; --side: 18px }
+  .location { top: 57px }
+  .map-wrap { top: 56px; width: 70px }
+  #world-name { font-size: 26px; margin-top: 6px }
+  #biome, #hint, .surface-head .caps { display: none }
+  .flight-tools { bottom: 106px }
+  .dpad button { width: 30px; min-height: 30px }
+  .dpad { gap: 1px }
+  .route-bar { display: flex }
+  #flight-notes > * { height: 43px }
+  #flight-notes b { font-size: 15px }
+  #fly { order: 0; min-width: 106px; height: 40px; font-size: 12px }
+  .route-heading { margin-bottom: 4px }
+  .route-heading button { min-height: 32px }
+}
+#surface-tip {
+  position: absolute;
+  pointer-events: none;
+  background: #0c0c1ad9;
+  color: var(--paper);
+  padding: 6px 10px;
+  border: 1px solid #f1ddb653;
+  border-radius: 7px;
+  font: 12px/1.3 var(--mono);
+  white-space: nowrap;
+}
+@media (max-width: 340px) {
+  .route-heading { gap: 4px }
+  .route-heading strong { font-size: 15px }
+  #count { letter-spacing: -.04em }
+  #flight-notes b { font-size: 14px }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  #raise { margin-top: 12px }
+  #lower { margin-top: -15px }
+}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<div class="frame">
+<div class="frame" id="concert">
   <header>
     <div class="identity">
       <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
@@ -262,6 +536,9 @@ select, #link { background: #1b1d2c; border-radius: 8px; border: 1px solid var(-
 
   <main>
     <div id="orbit" role="group" aria-label="Play from a star. Use the left and right arrows to move between notes."></div>
+    <div class="landing">
+      <button id="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.35 5.65L8 16l2.35-5.65z"/></svg>Explore planet <span>↘</span></button>
+    </div>
     <div class="intro">
       <div aria-live="polite" aria-atomic="true">
         <div class="caps chapter"><span id="movement"></span><span class="line"></span><span id="key"></span></div>
@@ -303,6 +580,96 @@ select, #link { background: #1b1d2c; border-radius: 8px; border: 1px solid var(-
     <nav aria-label="Movements" id="chapters"></nav>
   </footer>
 </div>
+<section id="expedition" aria-label="Planet expedition" hidden>
+  <canvas id="terrain" tabindex="0" aria-label="Explore terrain. Use W and S to travel, arrows to turn and Enter to add the point in the crosshair." aria-describedby="hint"></canvas>
+  <div class="haze"></div>
+  <header class="surface-head">
+    <button id="return" class="glass" aria-label="Return to concert" title="Return to concert (Escape)">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Concert
+    </button>
+    <span class="caps">Surface expedition</span>
+    <nav aria-label="Expedition controls">
+      <button id="quiet" class="glass" title="Mute" aria-label="Mute" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="loud" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="still" class="glass" title="Reduce motion" aria-label="Reduce motion" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
+      </button>
+      <button id="help" class="glass" aria-label="Flight controls" title="Flight controls" aria-haspopup="dialog">?</button>
+      <button id="keep" class="glass" aria-label="Save route" title="Save route" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save route
+      </button>
+    </nav>
+  </header>
+  <div class="location">
+    <div class="world-select">
+      <button id="prev-world" aria-label="Previous planet" title="Previous planet">‹</button>
+      <span id="world-number" class="caps"></span>
+      <button id="next-world" aria-label="Next planet" title="Next planet">›</button>
+    </div>
+    <h2 id="world-name" aria-live="polite"></h2>
+    <p id="biome"></p>
+  </div>
+  <div class="map-wrap">
+    <canvas id="radar" aria-label="Terrain overview. Tap a position to move there." title="Tap the map to travel"></canvas>
+    <span>N</span>
+  </div>
+  <div id="aim" aria-hidden="true"></div>
+  <div id="surface-tip" aria-hidden="true" hidden></div>
+  <div class="flight-tools">
+    <div class="survey">
+      <div id="probe" class="caps"></div>
+      <button class="glass" id="plant" title="Add the point in the crosshair (Enter)">＋ Add beacon</button>
+    </div>
+    <div class="dpad" role="group" aria-label="Move the camera">
+      <button id="forward" aria-label="Move forward" title="Move forward (W)" data-move="w">↑</button>
+      <button id="turn-left" aria-label="Turn left" title="Turn left (Left arrow)" data-move="arrowleft">←</button>
+      <button id="home" aria-label="Reset view" title="Reset view (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+      <button id="turn-right" aria-label="Turn right" title="Turn right (Right arrow)" data-move="arrowright">→</button>
+      <button id="backward" aria-label="Move backward" title="Move backward (S)" data-move="s">↓</button>
+      <button id="raise" aria-label="Climb" title="Climb (+)" data-move="+">+</button>
+      <button id="lower" aria-label="Descend" title="Descend (−)" data-move="-">−</button>
+    </div>
+  </div>
+  <footer class="flight-panel">
+    <div class="route-heading">
+      <strong>Flight score</strong><span id="count" class="caps"></span>
+      <span id="hint">Tap terrain to add a note · Drag to look around</span>
+      <div>
+        <button id="demo">Sample</button>
+        <button id="undo-point">Undo</button>
+        <button id="remove-point">Remove</button>
+        <button id="clear-path">Clear</button>
+      </div>
+    </div>
+    <div class="route-bar">
+      <button class="gold" id="fly"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l15-9z"/></svg><span>Play route</span></button>
+      <div id="flight-notes" role="group" aria-label="Musical beacons"></div>
+    </div>
+    <div id="signal" role="status"></div>
+  </footer>
+</section>
+<dialog id="pilot-panel" aria-labelledby="pilot-title">
+  <button class="close" aria-label="Close flight controls">×</button>
+  <h2 id="pilot-title">Flight controls</h2>
+  <p>Each beacon starts a four-beat phrase. Higher ground raises the pitch. Longitude sets stereo position, while the stars answer on beats two and four.</p>
+  <dl class="guide">
+    <dt>Travel</dt><dd>Hold W or S to fly, A or D to move sideways. Tap the map to jump to a location.</dd>
+    <dt>Look around</dt><dd>Drag the landscape or use the arrows. Use + and − to change altitude, or Home to reset.</dd>
+    <dt>Compose</dt><dd>Tap the terrain or press Enter over the crosshair. Select a note below to revisit a beacon. Backspace removes it.</dd>
+    <dt>Perform</dt><dd>Press Space to play or pause the route. Reduce motion for a fixed camera. Escape returns to the concert.</dd>
+  </dl>
+</dialog>
+<dialog id="route-panel" aria-labelledby="route-title">
+  <button class="close" aria-label="Close save route">×</button>
+  <h2 id="route-title">Save your flight</h2>
+  <p id="route-info"></p>
+  <button id="route-html" class="file"><span>Offline expedition<small>All five planets, routes and concert</small></span><b>HTML ↓</b></button>
+  <button id="route-png" class="file"><span>Flight postcard<small>Current landscape and beacons</small></span><b>PNG ↓</b></button>
+  <button id="route-wav" class="file"><span>Route soundtrack<small>Stereo recording of this flight</small></span><b>WAV ↓</b></button>
+  <button id="route-midi" class="file"><span>Musical score<small>Editable instrument track</small></span><b>MIDI ↓</b></button>
+  <button id="route-share" class="outline">Share link</button>
+</dialog>
 <dialog id="mix-panel" aria-labelledby="mix-title">
   <button class="close" aria-label="Close remix">×</button>
   <h2 id="mix-title">Remix the sky</h2>
@@ -824,7 +1191,1029 @@ const Planet = (() => {
       ctx.restore();
     };
   }
-  return {create, preview, project};
+  // The expedition sky uses the same light model at a new axial tilt.
+  function moon(scene) {
+    const rand = random(853 + scene.id * 19);
+    return planet({...scene, tilt: [-18, 26, -36, 8, -29][scene.id]}, 208, rand, clouds(rand));
+  }
+  return {create, preview, project, moon};
+})();
+
+// Expedition data is independent of the DOM and rendering resolution.
+// The same 1024 × 1024 toroidal height field drives navigation, picking,
+// pitch, map shading, the flyover and the coordinates in a shared score.
+const Terrain = (() => {
+  const music = typeof module !== "undefined" ? require("./music.js") : Music;
+  const size = 1024, mask = size - 1, limit = 8;
+  const wrap = n => (n % size + size) % size;
+  const delta = n => wrap(n + size / 2) - size / 2;
+  const cell = (x, z) => (Math.floor(x) & mask) + (Math.floor(z) & mask) * size;
+  const coords = id => ({ x: id & mask, z: id >>> 10 });
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = t => t * t * (3 - 2 * t);
+  const mix = (a, b, t) => a + t * (b - a);
+  const rgb = hex => hex.match(/../g).map(v => parseInt(v, 16));
+  const biomes = [
+    { name: "Amethyst Reach", sea: "Silver river", mid: "Crystal shelf", peak: "Violet spire",
+      sky: ["090924", "372467", "ac69bb", "ffbf99"], land: ["433072", "ad75ae", "ffe6dc"], water: ["353692", "8dc9ff"] },
+    { name: "Twin Sun Mesa", sea: "Salt lake", mid: "Dune field", peak: "Basalt mesa",
+      sky: ["1f1228", "793041", "f57e38", "ffdd82"], land: ["762c28", "e26f2d", "ffdea0"], water: ["ac5733", "ffda80"] },
+    { name: "Prism Fjord", sea: "Melt channel", mid: "Blue ice", peak: "Glacial ridge",
+      sky: ["041223", "024959", "29b3ab", "ffe3b5"], land: ["085165", "62cecd", "edffff"], water: ["00798a", "a9fff4"] },
+    { name: "Coral Sound", sea: "Rose lagoon", mid: "Coral shoal", peak: "Opal bluff",
+      sky: ["230f38", "712460", "ee4e80", "ffe09b"], land: ["991b54", "e35585", "ffd0b9"], water: ["77216d", "ffd3ca"] },
+    { name: "Cobalt Rift", sea: "Luminous rift", mid: "Glass plain", peak: "Obsidian summit",
+      sky: ["020b1c", "08275f", "336ee2", "c4e6ff"], land: ["10294e", "2d6bc8", "dfefff"], water: ["0b84ea", "85f0ff"] },
+  ];
+  const home = () => ({ x: 512, z: 800, yaw: 0, horizon: .437, lift: 75 });
+  function example(id) {
+    const shift = [0, 12, -16, 9, -8][id];
+    return [[405, 485], [439, 387], [517, 509], [588, 407], [625, 485]]
+      .map(([x, z], i) => cell(x + (i % 2 ? shift : 0), z + shift * (i - 2)));
+  }
+
+  // A period separates worlds. A dash is an intentionally empty route.
+  // Unvisited worlds are omitted. An "o" prefix restores the orbital view.
+  function encode(world, routes) {
+    const parts = routes.map(path => !path ? "" : path.length
+      ? path.map(id => id.toString(36).padStart(4, "0")).join("") : "-");
+    while (parts.length && !parts.at(-1)) parts.pop();
+    return [world == null ? "o" : String(world), ...parts].join(".");
+  }
+
+  function decode(raw) {
+    if (typeof raw !== "string" || raw.length > 166 || !/^[0-4o](?:\.(?:[0-9a-z]{0,32}|-)){0,5}$/.test(raw)) return null;
+    const [id, ...pieces] = raw.split(".");
+    const routes = Array(5).fill(null);
+    for (const [i, piece] of pieces.entries()) {
+      if (!piece) continue;
+      if (piece === "-") { routes[i] = []; continue; }
+      if (piece.length % 4) return null;
+      routes[i] = piece.match(/.{4}/g).map(token => parseInt(token, 36));
+      if (routes[i].some(key => key >= size * size)) return null;
+    }
+    return { world: id === "o" ? null : Number(id), routes };
+  }
+
+  function random(seed) {
+    return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  }
+
+  // Sample the low-frequency noise on an integer lattice so the borders
+  // meet exactly. Fill entire scanlines to avoid millions of allocations.
+  function noiseLayer(dest, rand, period, amplitude, ridges) {
+    const n = size / period;
+    const field = Float32Array.from({length: n * n}, rand);
+    const t = Float32Array.from({length: period}, (_, i) => smooth(i / period));
+    for (let z = 0; z < size; z++) {
+      const j = Math.floor(z / period);
+      const v = t[z % period];
+      for (let i = 0; i < n; i++) {
+        const next = (i + 1) % n, row = (j + 1) % n;
+        const a = mix(field[j * n + i], field[row * n + i], v);
+        const b = mix(field[j * n + next], field[row * n + next], v);
+        const start = z * size + i * period;
+        for (let k = 0; k < period; k++) {
+          const value = mix(a, b, t[k]);
+          dest[start + k] += amplitude * (ridges ? 1 - Math.abs(2 * value - 1) : value);
+        }
+      }
+    }
+  }
+
+  function generate(id) {
+    const rand = random(9981 + id * 7283);
+    const heights = new Float32Array(size * size);
+    const field = new Float32Array(size * size);
+    const heightScale = [.59, .72, .64, .48, .69][id];
+    let amp = 1;
+    for (let period = 128; period >= 2; period /= 2) {
+      noiseLayer(field, rand, period, amp, id !== 1 && period >= 8);
+      amp *= [.52, .44, .53, .49, .56][id];
+    }
+    // A winding glacial channel cuts across the highlands. Per-world
+    // profiles add terraces, broken floes, flooded calderas or basalt spurs.
+    for (let z = 0; z < size; z++) {
+      const phase = 2 * Math.PI * z / size;
+      const bend = 49 * Math.sin(phase * 3 + 1.45 + id) + 17 * Math.sin(phase * 7 + id);
+      const mouth = 1 - Math.cos(phase + 1.65);
+      for (let x = 0; x < size; x++) {
+        const key = z * size + x;
+        const n = field[key];
+        const dx = Math.abs(delta(x - 512 - bend - 15 * (n - .95)));
+        const slope = smooth(clamp((dx - 14) / 230));
+        const distant = smooth(clamp((mouth - 1.05) / .85));
+        const foothill = clamp((dx - 15) / 65);
+        const range = clamp(slope + distant * .77);
+        let h = n * (9 + 26 * foothill + 78 * range) - 17 + 15 * range;
+        if (id === 1) h = h * 1.36 + 10 * Math.tanh((h - 29) * .38) + 2.5 * Math.sin(h * .6);
+        if (id === 2) h += Math.sin(.15 * h) * 3 + 5;
+        if (id === 3) h = h * 1.35 - 21 + 12 * Math.sin(phase * 6 + x * Math.PI / 64);
+        if (id === 4) h += 13 * Math.tanh((n - .85) * 4);
+        heights[key] = Math.max(0, h * heightScale * smooth(clamp(Math.hypot(x - 512, z - 800) / 116)));
+      }
+    }
+    return heights;
+  }
+
+  function describe(map, key, scene) {
+    const {x, z} = coords(key);
+    const height = map[key], bio = biomes[scene.id];
+    const type = !height ? bio.sea : height < 32 ? bio.mid : bio.peak;
+    const node = {
+      id: key, x: x / mask, y: 1 - Math.min(1, Math.sqrt(height / 105) * .77 + (1 - z / mask) * .23),
+      r: 2.2 + 1.8 * z / size, mass: height ? .95 + height / 126 : 2.4,
+    };
+    return { x, z, height, type, note: music.noteFor(node, scene.score) };
+  }
+
+  // Gently move the camera from one waypoint to the next. Unwrap each
+  // segment independently to follow the shorter path across the map edge.
+  function flight(path, step) {
+    const i = Math.floor(step) % path.length;
+    const a = coords(path[i]), b = coords(path[(i + 1) % path.length]);
+    const t = smooth(step % 1);
+    const yaw = -.24 + .54 * Math.sin(2 * Math.PI * step / path.length);
+    const x = a.x + t * delta(b.x - a.x), z = a.z + t * delta(b.z - a.z);
+    return { x: wrap(x - Math.sin(yaw) * 248), z: wrap(z + Math.cos(yaw) * 248),
+      yaw, horizon: .285, lift: 104 + 18 * Math.sin(step * Math.PI / path.length), target: {x, z} };
+  }
+
+  // Each stop occupies four beats. The ground sets the opening note.
+  // The two stars that answer it come from the current concert arrangement.
+  const beats = 4;
+  function score(map, path, scene) {
+    return path.flatMap((key, i) => {
+      const {note, x, z} = describe(map, key, scene);
+      const star = scene.notes[(Math.floor(x / 86) + i) % scene.notes.length];
+      const answer = scene.notes[(Math.floor(z / 86) + i + 5) % scene.notes.length];
+      return [note, {...star, velocity: 55}, {...note, midi: note.midi - 12, velocity: 77},
+        {...answer, velocity: 43}];
+    });
+  }
+
+  function soundtrack(map, path, scene) {
+    if (!path.length) throw new RangeError("Choose a waypoint first");
+    const notes = score(map, path, scene);
+    const pcm = music.synthesize(notes, scene.score.bpm, scene.score.voice);
+    const n = pcm.left.length;
+    for (let i = 0; i < n; i++) {
+      const fade = Math.min(1, i / 300, (n - i - 1) / 4600);
+      pcm.left[i] *= fade;
+      pcm.right[i] *= fade;
+    }
+    return pcm;
+  }
+
+  return {size, limit, home, biomes, wrap, clamp, mix, delta, cell, coords, rgb,
+    beats, score, soundtrack,
+    example, encode, decode, generate, describe, random, flight};
+})();
+if (typeof module !== "undefined") module.exports = Terrain;
+
+// Height-field renderer. Project front-to-back in depth slices. Each newly
+// visible span records its terrain cell as well as its colour, so a tap on
+// the canvas can recover a precise surface coordinate without a second cast.
+const Landscape = (() => {
+  const {size, cell, coords, delta, clamp, mix, rgb} = Terrain;
+  const tau = Math.PI * 2;
+  const rgba = (color, a) => "rgba(" + color.join(",") + "," + a + ")";
+  const wrapAngle = theta => Math.atan2(Math.sin(theta), Math.cos(theta));
+  const canvas = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+
+  // Bake an oblique key light and a soft ambient term. The directional
+  // horizon propagates along the light axis and leaves cast shadows on
+  // ridges and shores. The palette is continuous over elevation.
+  function shade(heights, bio, rand) {
+    const [dark, stone, ice] = bio.land.map(rgb);
+    const [deep, foam] = bio.water.map(rgb);
+    const colors = new Uint8ClampedArray(heights.length * 3);
+    const horizon = new Float32Array(size);
+    for (let z = -size; z < size; z++) {
+      const row = z & 1023;
+      for (let x = 0; x < size; x++) {
+        const key = row * size + x;
+        const h = heights[key];
+        const shadow = horizon[(x - row) & 1023] - .96;
+        horizon[(x - row) & 1023] = Math.max(h, shadow);
+        if (z < 0) continue;
+        const shade = clamp((h - shadow + 10) / 11, .12, 1);
+        if (h === 0) {
+          const glitter = rand() * .24 + .11 * Math.sin(z * 2.67 + x * .125) + .08 * Math.sin(z * .88);
+          for (let c = 0; c < 3; c++) colors[key * 3 + c] = mix(deep[c], foam[c], .37 + glitter) * (.6 + .4 * shade);
+          continue;
+        }
+        const gx = (heights[cell(x + 1, z)] - heights[cell(x - 1, z)]) * .5;
+        const gz = (heights[cell(x, z + 1)] - heights[cell(x, z - 1)]) * .5;
+        const up = 1 / Math.sqrt(1 + gx * gx + gz * gz);
+        const cosine = clamp((gx * .64 + gz * .57 + .48) * up);
+        const light = (.26 + .36 * up + .76 * cosine * shade) * (.91 + .17 * rand());
+        const warmth = Math.pow(cosine, 3) * shade * .45;
+        const snow = clamp((h - 56) / 62 + (up - .63) * 1.45);
+        const strata = Math.sin(h * 1.15 + .12 * Math.sin(x * .3)) * .065;
+        const rock = clamp(.11 + up * .63 + .18 * cosine + strata);
+        for (let c = 0; c < 3; c++) {
+          const albedo = mix(mix(dark[c], stone[c], rock), ice[c], snow);
+          colors[key * 3 + c] = albedo * light + warmth * (c === 0 ? 86 : c === 1 ? 30 : 2);
+        }
+      }
+    }
+    return colors;
+  }
+
+  function glow(ctx, x, y, radius, color, intensity) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, rgba(color, intensity));
+    g.addColorStop(.3, rgba(color, intensity * .32));
+    g.addColorStop(1, rgba(color, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function makeSky(scene, bio, rand) {
+    const moon = Planet.moon(scene);
+    const stars = Array.from({length: 2900}, () => ({
+      a: rand() * tau, y: rand() * .66, r: rand() ** 8 * 1.7 + .48, strength: .16 + rand() * .76,
+    }));
+    const sky = bio.sky.map(rgb);
+    // Seeded ribbons of high cloud, folded into a repeating panorama.
+    const cloud = canvas(1600, 270);
+    const c = cloud.getContext("2d");
+    const tint = sky[2];
+    for (let i = 0; i < 6500; i++) {
+      const x = 1600 * rand();
+      const y = 155 + 34 * Math.sin(3 * tau * x / 1600) + 16 * Math.cos(8 * tau * x / 1600) + 14 * Math.sin(x * .11) + (rand() - .5) * 60;
+      const length = 3 + 26 * rand();
+      c.fillStyle = rgba(tint, .012 + rand() * .04);
+      c.beginPath();
+      c.ellipse(x, y, length, .32 + rand() ** 4 * 5, .03, 0, tau);
+      c.fill();
+    }
+    return (ctx, w, h, focal, horizon, yaw) => {
+      const g = ctx.createLinearGradient(0, horizon - h * .51, 0, horizon);
+      [0, .48, .81, 1].forEach((y, i) => g.addColorStop(y, rgba(sky[i], 1)));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (const star of stars) {
+        const a = wrapAngle(star.a - yaw);
+        if (Math.abs(a) > 1.1) continue;
+        const x = w / 2 + Math.tan(a) * focal;
+        if (x < 0 || x > w) continue;
+        const y = horizon - star.y * h;
+        ctx.fillStyle = rgba([255, 238, 207], star.strength * clamp(star.y * 4 - .15));
+        ctx.fillRect(x, y, star.r, star.r);
+        if (star.r > 1.97) glow(ctx, x, y, 6, [255, 222, 174], .42);
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const angle = wrapAngle(.36 - yaw);
+      if (Math.abs(angle) < 1.44) {
+        const r = Math.min(h * .15, w * .224);
+        const x = w * .5 + Math.tan(angle) * Math.min(w * .55, focal);
+        const y = horizon - h * .175;
+        ctx.drawImage(moon, x - r * 2.5, y - r * 2, 5 * r, 4 * r);
+      }
+      const cx = -((yaw / tau % 1 + 1) % 1) * w * 2.4;
+      ctx.drawImage(cloud, cx, horizon - h * .41, w * 2.4, h * .39);
+      ctx.drawImage(cloud, cx + w * 2.4, horizon - h * .41, w * 2.4, h * .39);
+      const sun = wrapAngle(-.32 - yaw);
+      if (Math.abs(sun) < 1.27) {
+        const x = w * .5 + Math.tan(sun) * Math.min(focal, w * .55), y = horizon - h * .089;
+        const r = Math.min(h * .026, w * .032);
+        glow(ctx, x, y, r * 10, [255, 136, 55], .89);
+        glow(ctx, x, y, r * 3, [255, 218, 98], 1);
+        ctx.fillStyle = "#fff5ce";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, tau);
+        ctx.fill();
+        if (scene.id === 1) {
+          ctx.beginPath();
+          ctx.arc(x + 2.4 * r, y - 1.52 * r, r * .44, 0, tau);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    };
+  }
+
+  function create(scene, screen, radar) {
+    const bio = Terrain.biomes[scene.id];
+    const rand = Terrain.random(141 + scene.id * 7);
+    const map = Terrain.generate(scene.id);
+    const colors = shade(map, bio, rand);
+    const sky = makeSky(scene, bio, rand);
+    const fog = rgb(bio.sky[3]);
+    const mist = rgb(bio.sky[2]);
+    const ctx = screen.getContext("2d", {alpha: false});
+    const mapCtx = radar.getContext("2d");
+    const chart = canvas(256, 256);
+    const chartCtx = chart.getContext("2d");
+    const atlas = chartCtx.createImageData(256, 256);
+    for (let i = 0; i < 65536; i++) {
+      const x = (i & 255) * 4, z = Math.floor(i / 256) * 4;
+      const k = cell(x, z);
+      const contour = map[k] && map[k] % 18 < 1.4 ? 48 : 0;
+      for (let c = 0; c < 3; c++) atlas.data[4 * i + c] = colors[3 * k + c] * .73 + contour;
+      atlas.data[4 * i + 3] = 255;
+    }
+    chartCtx.putImageData(atlas, 0, 0);
+    let w, h, terrain, overlay, pixels, hits, ceiling, focal, vertical, dpr, camera;
+    function resize() {
+      const cssWidth = screen.clientWidth, cssHeight = screen.clientHeight;
+      dpr = Math.min(devicePixelRatio || 1, 2, 1640 / cssWidth, Math.sqrt(1550000 / (cssWidth * cssHeight)));
+      screen.width = w = Math.max(1, Math.round(cssWidth * dpr));
+      screen.height = h = Math.max(1, Math.round(cssHeight * dpr));
+      radar.width = radar.height = 280;
+      terrain = canvas(w, h).getContext("2d");
+      overlay = canvas(w, h).getContext("2d", {alpha: false});
+      pixels = terrain.createImageData(w, h);
+      hits = new Int32Array(w * h);
+      ceiling = new Int32Array(w);
+      focal = Math.min(w * .686, h * 1.25);
+      vertical = Math.max(h * .77, focal);
+    }
+
+    // Follow a filtered ground height so crossing a narrow spur doesn't
+    // throw the camera vertically. The physical floor still prevents dives.
+    function meanHeight(x, z) {
+      let sum = 0, weight = 0;
+      const first = Math.floor(x / 8) * 8, top = Math.floor(z / 8) * 8;
+      for (let j = top - 32; j <= top + 40; j += 8) {
+        for (let i = first - 32; i <= first + 40; i += 8) {
+          const v = Math.max(0, 1 - ((i - x) ** 2 + (j - z) ** 2) / 1296);
+          sum += v * map[cell(i, j)];
+          weight += v;
+        }
+      }
+      return sum / weight;
+    }
+
+    function view(pose) {
+      const {x, z, yaw} = pose;
+      const target = pose.target || pose;
+      const altitude = Math.max(map[cell(x, z)] + 15, pose.lift + meanHeight(target.x, target.z));
+      const horizon = Math.round(h * pose.horizon);
+      const co = Math.cos(yaw), si = Math.sin(yaw);
+      camera = {x, z, yaw, co, si, horizon, altitude};
+      sky(overlay, w, h, focal, horizon, yaw);
+      ceiling.fill(h);
+      hits.fill(-1);
+      const data = pixels.data;
+      data.fill(0);
+      for (let d = 2; d < 790; d += .45 + d * .0027) {
+        const inv = focal / d, scale = vertical / d;
+        const dx = co / inv, dz = si / inv;
+        let sx = x + si * d - dx * w / 2, sz = z - co * d - dz * w / 2;
+        const haze = clamp(d / 810);
+        const far = haze ** 2.8;
+        const cover = .76 * haze ** 1.03;
+        const direct = (1 - cover) * (1 - far);
+        const red = cover * mist[0] * (1 - far) + fog[0] * far;
+        const green = cover * mist[1] * (1 - far) + fog[1] * far;
+        const blue = cover * mist[2] * (1 - far) + fog[2] * far;
+        for (let j = 0; j < w; j++, sx += dx, sz += dz) {
+          const k = cell(sx, sz);
+          const elevation = map[k];
+          const top = Math.max(0, Math.floor(horizon + (altitude - elevation) * scale));
+          const bottom = ceiling[j];
+          if (top >= bottom) continue;
+          const offset = k * 3;
+          const glint = elevation ? 0 : 55 * clamp(1 - Math.abs(j / w - .32 + yaw * .5) * 5);
+          const r = colors[offset] * direct + red + glint;
+          const g = colors[offset + 1] * direct + green + glint * .72;
+          const b = colors[offset + 2] * direct + blue + glint * .34;
+          for (let v = j + top * w; v < j + bottom * w; v += w) {
+            hits[v] = k;
+            data[v * 4] = r;
+            data[v * 4 + 1] = g;
+            data[v * 4 + 2] = b;
+            data[v * 4 + 3] = 255;
+          }
+          ceiling[j] = top;
+        }
+      }
+      terrain.putImageData(pixels, 0, 0);
+      overlay.drawImage(terrain.canvas, 0, 0);
+    }
+
+    function project(key) {
+      const {x, z, co, si, horizon, altitude} = camera;
+      const p = coords(key);
+      const dx = delta(p.x - x), dz = delta(p.z - z);
+      const depth = dx * si - dz * co;
+      if (depth < 4) return null;
+      const u = w / 2 + (dx * co + dz * si) * focal / depth;
+      const v = horizon + (altitude - map[key]) * vertical / depth;
+      return {x: u, y: v};
+    }
+
+    function minimap(path, active) {
+      const r = radar.width, scale = r / size;
+      const cx = camera.x * scale, cy = camera.z * scale;
+      mapCtx.drawImage(chart, 0, 0, r, r);
+      mapCtx.fillStyle = "#0c0c2466";
+      mapCtx.fillRect(0, 0, r, r);
+      mapCtx.beginPath();
+      mapCtx.moveTo(cx, cy);
+      mapCtx.arc(cx, cy, r * .31, camera.yaw - Math.PI / 2 - .59, camera.yaw - Math.PI / 2 + .59);
+      mapCtx.closePath();
+      mapCtx.fillStyle = "#fff2b44a";
+      mapCtx.fill();
+      mapCtx.lineWidth = 2;
+      mapCtx.strokeStyle = "#ffe9a4b8";
+      mapCtx.stroke();
+      const points = path.map(coords);
+      mapCtx.beginPath();
+      points.forEach((p, i) => {
+        const prev = points[i - 1];
+        if (prev && Math.max(Math.abs(p.x - prev.x), Math.abs(p.z - prev.z)) > size / 2) {
+          mapCtx.moveTo(p.x * scale, p.z * scale);
+        } else mapCtx.lineTo(p.x * scale, p.z * scale);
+      });
+      mapCtx.stroke();
+      points.forEach((p, i) => {
+        mapCtx.beginPath();
+        mapCtx.fillStyle = i === active ? "#ffb052" : "#ffeacc";
+        mapCtx.arc(p.x * scale, p.z * scale, i === active ? 7 : 4, 0, tau);
+        mapCtx.fill();
+      });
+      mapCtx.beginPath();
+      mapCtx.arc(cx, cy, 8, 0, tau);
+      mapCtx.strokeStyle = "#221c30";
+      mapCtx.stroke();
+      mapCtx.fillStyle = "#fff";
+      mapCtx.fill();
+    }
+
+    function draw(path, active, progress) {
+      ctx.drawImage(overlay.canvas, 0, 0);
+      minimap(path, active);
+      const points = path.map(project);
+      const mast = Math.min(72 * dpr, .07 * h);
+      const tip = Math.min(w / 480, dpr);
+      ctx.lineWidth = 1.25 * dpr;
+      ctx.setLineDash([4 * dpr, 5 * dpr]);
+      ctx.strokeStyle = "#ffddaadc";
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        if (!a || !b || Math.abs(a.x - b.x) > w * 1.5) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y - mast);
+        ctx.quadraticCurveTo((a.x + b.x) / 2, Math.min(a.y, b.y) - mast * 1.55, b.x, b.y - mast);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      points.forEach((point, i) => {
+        if (!point) return;
+        const {x, y} = point, selected = i === active;
+        const radius = (selected ? 16 : 13) * tip;
+        const tint = selected ? "#ffcc86" : "#fff3da";
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 1.45 * dpr;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 8 * tip, 2.8 * tip, 0, 0, tau);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - mast);
+        ctx.stroke();
+        glow(ctx, x, y, (selected ? 42 : 22) * tip, [255, 194, 127], selected ? .92 : .6);
+        if (selected && progress != null) {
+          ctx.globalAlpha = 1 - progress;
+          ctx.beginPath();
+          ctx.ellipse(x, y, (.03 + .07 * progress) * w, (.01 + .02 * progress) * w, 0, 0, tau);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath();
+        ctx.arc(x, y - mast, radius, 0, tau);
+        ctx.fillStyle = selected ? tint : "#110f21d9";
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = selected ? "#171420" : tint;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 " + 12 * tip + "px system-ui";
+        ctx.fillText(String(i + 1), x, y - mast);
+      });
+    }
+
+    function pick(u, v) {
+      const x = clamp(Math.floor(u * w), 0, w - 1);
+      const y = clamp(Math.floor(v * h), 0, h - 1);
+      return hits[x + y * w];
+    }
+    function marker(path, u, v) {
+      const mast = Math.min(72 * dpr, .07 * h);
+      return path.findIndex(key => {
+        const pos = project(key);
+        return pos && Math.hypot(pos.x - u * w, pos.y - mast - v * h) < 19 * dpr;
+      });
+    }
+    function center() {
+      const u = .5, v = .61;
+      const hit = pick(u, v);
+      if (hit >= 0) return hit;
+      const d = 120;
+      return cell(camera.x + camera.si * d, camera.z - camera.co * d);
+    }
+    return {map, bio, resize, view, draw, pick, center, marker};
+  }
+  return {create};
+})();
+
+// The expedition owns its camera, per-world editing history and transport.
+// The concert owns the AudioContext, URL and portable document.
+const Expedition = (() => {
+  function create(host) {
+    const $ = id => document.getElementById(id);
+    const root = $("expedition"), screen = $("terrain"), radar = $("radar");
+    const tip = $("surface-tip"), defaultHint = $("hint").textContent;
+    const {wrap, clamp, mix, limit} = Terrain;
+    const keys = new Set();
+    const directions = new Set(["w", "a", "s", "d", "+", "-", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
+    const histories = Array.from({length: 5}, () => []);
+    let routes = Array(5).fill(null);
+    let world = null, scene, renderer, path, pose, selected, drag;
+    let source, audition, clock, started, clip, revision = 0;
+    let elapsed = 0, pending = false, moveFrame, playFrame, dropFrame, signalTimer;
+
+    function signal(text) {
+      clearTimeout(signalTimer);
+      $("signal").textContent = text;
+      signalTimer = setTimeout(() => { $("signal").textContent = ""; }, 2700);
+    }
+
+    function describe(key) {
+      return Terrain.describe(renderer.map, key, scene);
+    }
+    function readout(key) {
+      const {type, height, note} = describe(key);
+      return type + " · " + Math.round(height * 10) + " m · " + note.label;
+    }
+
+    function transport() {
+      $("fly").disabled = !path.length || pending;
+      root.classList.toggle("flying", !!source);
+      if (!source) $("hint").textContent = defaultHint;
+      $("fly").querySelector("span").textContent = source ? "Pause" : elapsed > 0 ? "Resume" : "Play route";
+    }
+
+    function draw(progress = null) {
+      tip.hidden = true;
+      renderer.draw(path, selected, progress);
+      if (source) {
+        $("hint").textContent = "Beacon " + (selected + 1) + " of " + path.length
+          + " · " + scene.score.voice + " · " + scene.score.bpm + " BPM";
+      }
+      $("probe").textContent = readout(source && selected >= 0 ? path[selected] : renderer.center());
+      Array.from($("flight-notes").children).forEach((tile, i) => {
+        if (i === selected) {
+          tile.setAttribute("aria-current", "true");
+          tile.style.setProperty("--passed", progress == null ? "0%" : (progress * 100) + "%");
+        } else tile.removeAttribute("aria-current");
+      });
+    }
+
+    function view() {
+      renderer.view(pose);
+      draw();
+    }
+
+    function paintScore() {
+      $("count").textContent = path.length + " / " + limit;
+      $("undo-point").disabled = !histories[world].length;
+      $("remove-point").disabled = selected < 0;
+      $("clear-path").disabled = !path.length;
+      $("plant").disabled = path.length >= limit;
+      const buttons = Array.from({length: limit}, (_, i) => {
+        if (i >= path.length) {
+          const empty = document.createElement("div");
+          empty.textContent = "·";
+          empty.setAttribute("aria-hidden", "true");
+          return empty;
+        }
+        const point = describe(path[i]);
+        const el = document.createElement("button");
+        const n = document.createElement("small"), b = document.createElement("b"), bar = document.createElement("i");
+        n.textContent = "0" + (i + 1);
+        b.textContent = point.note.label;
+        bar.style.height = Math.min(57, 12 + point.height * .44) + "%";
+        el.append(n, b, bar);
+        el.title = "Visit beacon " + (i + 1) + " · " + readout(path[i]);
+        el.setAttribute("aria-label", el.title);
+        el.onclick = () => visit(i);
+        return el;
+      });
+      $("flight-notes").replaceChildren(...buttons);
+      transport();
+      draw();
+    }
+
+    function kill(node) {
+      if (!node) return;
+      node.onended = null;
+      node.stop();
+      node.disconnect();
+    }
+
+    function pause(reset) {
+      revision++;
+      pending = false;
+      cancelAnimationFrame(playFrame);
+      if (source) elapsed = Math.max(0, clock.currentTime - started);
+      kill(source);
+      kill(audition);
+      source = audition = null;
+      if (reset) elapsed = 0;
+      if (path) transport();
+    }
+
+    function interrupt() {
+      cancelAnimationFrame(dropFrame);
+      if (source || audition || pending || elapsed) pause(true);
+    }
+
+    function synth(audio, gain, data) {
+      const sound = audio.createBuffer(2, data.left.length, data.sampleRate);
+      sound.copyToChannel(data.left, 0);
+      sound.copyToChannel(data.right, 1);
+      const node = audio.createBufferSource();
+      node.buffer = sound;
+      node.connect(gain);
+      return node;
+    }
+
+    async function preview(key) {
+      const token = ++revision;
+      try {
+        const {audio, gain} = await host.ready();
+        if (token !== revision || world == null) return;
+        kill(audition);
+        audition = synth(audio, gain, Music.synthesize([describe(key).note], 80, scene.score.voice));
+        audition.onended = () => { audition.disconnect(); audition = null; };
+        audition.start();
+      } catch { signal("Sound unavailable. You can still export the route."); }
+    }
+
+    function updateFlight() {
+      if (!source) return;
+      const progress = Math.min(path.length - .0001, (clock.currentTime - started) * path.length / source.buffer.duration);
+      selected = Math.floor(progress);
+      if (!host.reduced()) {
+        pose = Terrain.flight(path, progress);
+        renderer.view(pose);
+      }
+      draw(host.reduced() ? null : progress % 1);
+      const now = performance.now();
+      const tick = t => {
+        if (t - now >= (host.reduced() ? 80 : 24)) updateFlight();
+        else playFrame = requestAnimationFrame(tick);
+      };
+      playFrame = requestAnimationFrame(tick);
+    }
+
+    async function fly() {
+      if (!path.length || pending) return;
+      if (source) { pause(false); draw(); return; }
+      cancelAnimationFrame(dropFrame);
+      keys.clear();
+      kill(audition);
+      audition = null;
+      const token = ++revision;
+      pending = true;
+      transport();
+      try {
+        const {audio, gain} = await host.ready();
+        if (token !== revision || world == null) return;
+        clock = audio;
+        if (!clip) clip = Terrain.soundtrack(renderer.map, path, scene);
+        source = synth(audio, gain, clip);
+        if (elapsed >= source.buffer.duration) elapsed = 0;
+        started = clock.currentTime - elapsed;
+        source.onended = () => {
+          pause(true);
+          selected = path.length - 1;
+          draw();
+          signal("Flight complete");
+        };
+        source.start(0, elapsed);
+        pending = false;
+        transport();
+        updateFlight();
+      } catch {
+        pause(true);
+        signal("Playback unavailable. Save the route as WAV instead.");
+      }
+    }
+
+    function edit(next, remember = true, active = next.length - 1) {
+      interrupt();
+      const history = histories[world];
+      if (remember) {
+        history.push({path, selected});
+        if (history.length > 32) history.shift();
+      }
+      selected = active;
+      path = routes[world] = next;
+      clip = null;
+      paintScore();
+      host.changed();
+    }
+
+    function add(key) {
+      if (key < 0) { signal("Tap the ground or water to add a beacon."); return; }
+      if (path.length === limit) { signal("Route full. Remove a beacon before adding another."); return; }
+      edit([...path, key]);
+      signal("Beacon " + path.length + " · " + readout(key));
+      preview(key);
+    }
+
+    function visit(i) {
+      interrupt();
+      selected = i;
+      pose = Terrain.flight(path, i);
+      view();
+      signal("Beacon " + (i + 1) + " · " + readout(path[i]));
+      preview(path[i]);
+    }
+
+    function reset() {
+      interrupt();
+      pose = Terrain.home();
+      view();
+    }
+
+    function descend() {
+      const began = performance.now();
+      const step = now => {
+        const t = clamp((now - began) / 1450);
+        const home = Terrain.home(), ease = 1 - (1 - t) ** 3;
+        pose = {x: home.x, z: mix(home.z + 115, home.z, ease), yaw: mix(.36, 0, ease),
+          lift: mix(323, home.lift, ease), horizon: mix(.17, home.horizon, ease)};
+        view();
+        if (t < 1) dropFrame = requestAnimationFrame(step);
+      };
+      step(began);
+    }
+
+    function stopMoving() {
+      keys.clear();
+      drag = null;
+      cancelAnimationFrame(moveFrame);
+      cancelAnimationFrame(dropFrame);
+    }
+
+    function open(id, animate = true) {
+      stopMoving();
+      pause(true);
+      world = id;
+      scene = host.scene(id);
+      renderer = Landscape.create(scene, screen, radar);
+      pose = Terrain.home();
+      path = routes[id] || Terrain.example(id);
+      clip = null;
+      selected = path.length ? 0 : -1;
+      $("world-name").textContent = scene.title;
+      $("world-number").textContent = "Planet 0" + (id + 1) + " / 05";
+      $("biome").textContent = renderer.bio.name;
+      $("quiet").setAttribute("aria-pressed", host.muted());
+      $("still").setAttribute("aria-pressed", host.reduced());
+      $("signal").textContent = "";
+      $("concert").hidden = true;
+      $("sky").hidden = true;
+      root.hidden = false;
+      renderer.resize();
+      renderer.view(pose);
+      paintScore();
+      if (animate && !host.reduced()) descend();
+      screen.focus({preventScroll: true});
+      host.changed();
+    }
+
+    function close(restore = true) {
+      if (world == null) return;
+      const id = world;
+      stopMoving();
+      pause(true);
+      world = renderer = clip = null;
+      root.hidden = true;
+      $("concert").hidden = false;
+      $("sky").hidden = false;
+      if (restore) host.exit(id);
+    }
+
+    function section() {
+      const value = Terrain.encode(world, routes);
+      return value === "o" ? "" : "~" + value;
+    }
+    function restore(value) {
+      const state = Terrain.decode(value) || Terrain.decode("o");
+      routes = state.routes;
+      histories.forEach(list => { list.length = 0; });
+      if (state.world != null) open(state.world, false);
+    }
+
+    function steer(dt) {
+      const direction = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
+      const distance = direction("w", "s") * dt * 78;
+      const strafe = direction("d", "a") * dt * 62;
+      const yaw = pose.yaw + direction("arrowright", "arrowleft") * dt * 1.08;
+      pose = {
+        x: wrap(pose.x + distance * Math.sin(yaw) + strafe * Math.cos(yaw)),
+        z: wrap(pose.z - distance * Math.cos(yaw) + strafe * Math.sin(yaw)),
+        yaw,
+        horizon: clamp(pose.horizon + direction("arrowup", "arrowdown") * dt * .46, .12, .73),
+        lift: clamp(pose.lift + direction("+", "-") * dt * 82, 18, 220),
+      };
+      view();
+    }
+
+    function hold(key) {
+      if (keys.has(key)) return;
+      interrupt();
+      keys.add(key);
+      if (keys.size > 1) return;
+      cancelAnimationFrame(moveFrame);
+      steer(.105);
+      let last = performance.now();
+      const tick = t => {
+        if (!keys.size || world == null) return;
+        if (t - last > 18) {
+          steer(Math.min(.075, (t - last) / 1000));
+          last = t;
+        }
+        moveFrame = requestAnimationFrame(tick);
+      };
+      moveFrame = requestAnimationFrame(tick);
+    }
+
+    function locationOn(el, event) {
+      const b = el.getBoundingClientRect();
+      return {u: (event.clientX - b.left) / b.width, v: (event.clientY - b.top) / b.height};
+    }
+    screen.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      interrupt();
+      screen.setPointerCapture(e.pointerId);
+      tip.hidden = true;
+      drag = {x: e.clientX, y: e.clientY, yaw: pose.yaw, horizon: pose.horizon, moved: false};
+    };
+    screen.onpointerleave = () => { tip.hidden = true; };
+    screen.onpointermove = e => {
+      if (!e.isPrimary) return;
+      if (!drag) {
+        if (e.pointerType !== "mouse" || source || world == null) return;
+        const {u, v} = locationOn(screen, e);
+        const key = renderer.pick(u, v);
+        const marker = renderer.marker(path, u, v);
+        tip.hidden = marker < 0 && key < 0;
+        if (!tip.hidden) {
+          tip.textContent = marker >= 0
+            ? "Beacon " + (marker + 1) + " · " + readout(path[marker])
+            : readout(key);
+          tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + "px";
+          tip.style.top = Math.max(8, e.clientY - 40) + "px";
+        }
+        return;
+      }
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      drag.moved = true;
+      pose.yaw = drag.yaw - dx * 2.1 / screen.clientWidth;
+      pose.horizon = clamp(drag.horizon + dy / screen.clientHeight, .12, .73);
+      view();
+    };
+    screen.onpointerup = e => {
+      if (!drag || !e.isPrimary) return;
+      if (!drag.moved) {
+        const {u, v} = locationOn(screen, e);
+        const marker = renderer.marker(path, u, v);
+        if (marker >= 0) visit(marker);
+        else add(renderer.pick(u, v));
+      }
+      drag = null;
+    };
+    screen.onpointercancel = () => { drag = null; };
+    screen.onwheel = e => {
+      if (e.ctrlKey) return;
+      e.preventDefault();
+      interrupt();
+      pose.lift = clamp(pose.lift + e.deltaY * .16, 18, 220);
+      view();
+    };
+    radar.onclick = e => {
+      interrupt();
+      const {u, v} = locationOn(radar, e);
+      pose = {...Terrain.home(), x: u * Terrain.size, z: v * Terrain.size, yaw: pose.yaw};
+      view();
+    };
+    for (const button of root.querySelectorAll("[data-move]")) {
+      const key = button.dataset.move;
+      button.onpointerdown = e => {
+        button.setPointerCapture(e.pointerId);
+        hold(key);
+      };
+      button.onlostpointercapture = () => keys.delete(key);
+      button.onclick = e => { if (!e.detail) { hold(key); keys.delete(key); } };
+    }
+
+    const inputKey = e => (e.key === "=" ? "+" : e.key.toLowerCase());
+    addEventListener("keydown", e => {
+      if (world == null || document.querySelector("dialog[open]") || e.metaKey || e.altKey || e.ctrlKey) return;
+      const key = inputKey(e);
+      if (directions.has(key)) hold(key);
+      else if (key === "escape") close();
+      else if (key === "home") reset();
+      else if (key === "backspace") $("remove-point").click();
+      else if (key === "enter" && !e.target.closest("button")) $("plant").click();
+      else if (key === " " && !e.target.closest("button")) fly();
+      else return;
+      e.preventDefault();
+    });
+    addEventListener("keyup", e => keys.delete(inputKey(e)));
+    addEventListener("blur", stopMoving);
+    addEventListener("resize", () => {
+      if (world == null) return;
+      renderer.resize();
+      view();
+    });
+
+    $("return").onclick = () => close();
+    $("prev-world").onclick = () => open((world + 4) % 5);
+    $("next-world").onclick = () => open((world + 1) % 5);
+    $("home").onclick = reset;
+    $("fly").onclick = fly;
+    $("quiet").onclick = () => $("quiet").setAttribute("aria-pressed", host.mute());
+    $("still").onclick = () => {
+      cancelAnimationFrame(dropFrame);
+      $("still").setAttribute("aria-pressed", host.motion());
+    };
+    $("plant").onclick = () => add(renderer.center());
+    $("demo").onclick = () => {
+      reset();
+      edit(Terrain.example(world), true, 0);
+      signal("Sample route restored");
+    };
+    $("undo-point").onclick = () => {
+      const last = histories[world].pop();
+      if (last) edit(last.path, false, last.selected);
+    };
+    $("clear-path").onclick = () => edit([]);
+    $("remove-point").onclick = () => {
+      if (selected < 0) return;
+      const next = path.filter((_, i) => i !== selected);
+      edit(next, true, Math.min(next.length - 1, selected));
+    };
+    $("help").onclick = () => { stopMoving(); $("pilot-panel").showModal(); };
+    $("keep").onclick = () => {
+      stopMoving();
+      if (source || pending) pause(false);
+      $("route-info").textContent = scene.title + " · " + path.length + " beacons · " + scene.score.bpm + " BPM";
+      $("route-wav").disabled = $("route-midi").disabled = !path.length;
+      $("route-panel").showModal();
+    };
+    $("route-share").onclick = () => { $("route-panel").close(); host.share(); };
+    function filename() {
+      return "atlas-" + scene.title.toLowerCase().replaceAll(" ", "-");
+    }
+    $("route-html").onclick = () => { $("route-panel").close(); host.portable(filename()); };
+    function save(data, mime, ext) {
+      $("route-panel").close();
+      host.download(data, mime, ext, filename());
+    }
+    $("route-midi").onclick = () => {
+      save(Music.midi(Terrain.score(renderer.map, path, scene), scene.score.bpm, scene.score.voice), "audio/midi", "mid");
+    };
+    $("route-wav").onclick = () => {
+      if (!clip) clip = Terrain.soundtrack(renderer.map, path, scene);
+      save(Music.wav(clip), "audio/wav", "wav");
+    };
+    $("route-png").onclick = () => {
+      const image = document.createElement("canvas");
+      const w = image.width = screen.width, h = image.height = screen.height;
+      const ctx = image.getContext("2d");
+      ctx.drawImage(screen, 0, 0);
+      const gradient = ctx.createLinearGradient(0, h * .71, 0, h);
+      gradient.addColorStop(0, "#06071900");
+      gradient.addColorStop(1, "#060719eb");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, h * .71, w, h * .29);
+      ctx.fillStyle = "#fff6e4";
+      ctx.font = Math.min(w * .078, h * .068) + "px Georgia, serif";
+      ctx.fillText(scene.title, w * .045, h * .89);
+      ctx.font = Math.min(w * .028, h * .021) + "px monospace";
+      ctx.fillStyle = "#ffe3b7";
+      ctx.fillText("AETHER ATLAS   /   " + renderer.bio.name.toUpperCase(), w * .045, h * .946);
+      image.toBlob(blob => { if (blob) save(blob, "image/png", "png"); });
+    };
+
+    return {open, close, section, restore, active: () => world != null};
+  }
+  return {create};
 })();
 
 (() => {
@@ -835,8 +2224,15 @@ const Planet = (() => {
   const source = "<!doctype html>\n" + document.documentElement.outerHTML;
   const $ = id => document.getElementById(id);
   const catalogue = JSON.parse($("catalogue").textContent);
-  const initial = Concert.decode(document.documentElement.dataset.plan) || Concert.original();
-  let plan = Concert.decode(location.hash.slice(1)) || initial;
+  function readFragment(raw) {
+    if (/^surface=[0-4]$/.test(raw)) return {plan: Concert.original(), section: raw.slice(-1)};
+    const [main, section] = raw.split("~", 2);
+    const plan = Concert.decode(main);
+    return plan && {plan, section};
+  }
+  const initial = readFragment(document.documentElement.dataset.plan) || {plan: Concert.original()};
+  const opening = readFragment(location.hash.slice(1)) || initial;
+  let plan = opening.plan, resumeConcert = false;
   let scenes, seconds, movement, index = -1;
   let samples, audio, gain, buffer, player, startedAt, offset = 0;
   let dimensions, frame, previous, transition, ticker, draft, messageTimeout;
@@ -865,6 +2261,7 @@ const Planet = (() => {
   }
 
   function measure() {
+    if (expedition.active()) return;
     const b = $("orbit").getBoundingClientRect();
     const dpr = Math.min(2, devicePixelRatio || 1);
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -956,7 +2353,7 @@ const Planet = (() => {
   }
 
   function render() {
-    if (!dimensions) return;
+    if (!dimensions || expedition.active()) return;
     cancelAnimationFrame(ticker);
     const at = position();
     const current = Math.min(scenes.length - 1, Math.floor(at / movement + 1e-8));
@@ -1047,18 +2444,23 @@ const Planet = (() => {
     render();
   }
 
+  async function ready() {
+    if (!audio) {
+      audio = new AudioContext();
+      gain = audio.createGain();
+      gain.connect(audio.destination);
+      volume();
+    }
+    await audio.resume();
+    return {audio, gain};
+  }
+
   async function toggle() {
     if (player) { stop(); render(); return; }
     $("play").disabled = true;
     try {
-      if (!audio) {
-        audio = new AudioContext();
-        gain = audio.createGain();
-        gain.connect(audio.destination);
-        volume();
-      }
-      await audio.resume();
-      start();
+      await ready();
+      if (!expedition.active()) start();
     } catch {
       message("Playback needs Web Audio. You can still save the WAV soundtrack.");
     } finally {
@@ -1144,16 +2546,16 @@ const Planet = (() => {
     }));
   }
 
-  function download(data, type, name) {
+  function download(data, type, name, stem = "aether-sky-concert") {
     const a = document.createElement("a");
     const url = URL.createObjectURL(new Blob([data], {type}));
     a.href = url;
-    a.download = "aether-sky-concert." + name;
+    a.download = stem + "." + name;
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    $("save-panel").close();
+    if ($("save-panel").open) $("save-panel").close();
   }
 
   $("remix").onclick = () => {
@@ -1178,17 +2580,24 @@ const Planet = (() => {
   $("apply").onclick = () => {
     $("mix-panel").close();
     load(draft);
-    try { history.replaceState(null, "", "#" + Concert.encode(plan)); }
-    catch { /* Some local file viewers restrict history changes. */ }
+    syncFragment();
     $("play").focus({preventScroll: true});
   };
-  addEventListener("hashchange", () => load(Concert.decode(location.hash.slice(1)) || initial));
+  addEventListener("hashchange", () => {
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    const next = readFragment(location.hash.slice(1)) || initial;
+    resumeConcert = false;
+    expedition.close(false);
+    load(next.plan);
+    expedition.restore(next.section);
+  });
   for (const button of document.querySelectorAll(".close")) button.onclick = () => button.closest("dialog").close();
   $("save").onclick = () => $("save-panel").showModal();
-  $("html").onclick = () => {
-    const html = source.replace(/data-plan="[^"]*"/, 'data-plan="' + Concert.encode(plan) + '"');
-    download(html, "text/html;charset=utf-8", "html");
-  };
+  function portable(stem) {
+    const html = source.replace(/data-plan="[^"]*"/, 'data-plan="' + fragment() + '"');
+    download(html, "text/html;charset=utf-8", "html", stem);
+  }
+  $("html").onclick = () => portable();
   $("wav").onclick = () => download(Music.wav(soundtrack()), "audio/wav", "wav");
   $("share").onclick = () => {
     const local = location.protocol === "file:";
@@ -1196,8 +2605,8 @@ const Planet = (() => {
       ? "Share your offline HTML file with a friend. This link only works on your device."
       : location.hostname === "127.0.0.1" || location.hostname === "localhost"
         ? "This link uses your local server. Save the offline HTML to share the concert with others."
-        : "This link restores the order, tempo, instruments and star paths. Playback starts when your listener presses Play.";
-    $("link").value = location.href.split("#")[0] + "#" + Concert.encode(plan);
+        : "This link restores your arrangement and flight routes. Playback starts when your listener presses Play.";
+    $("link").value = location.href.split("#")[0] + "#" + fragment();
     $("copy").textContent = "Copy link";
     $("share-panel").showModal();
   };
@@ -1241,7 +2650,7 @@ const Planet = (() => {
     document.onfullscreenchange = () => $("full").setAttribute("aria-pressed", !!document.fullscreenElement);
   }
   addEventListener("keydown", event => {
-    if (document.querySelector("dialog[open]") || event.target.closest("input,select")
+    if (expedition.active() || document.querySelector("dialog[open]") || event.target.closest("input,select")
       || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === "Space" && !event.target.closest("button,a")) $("play").click();
     else if (event.key === "ArrowRight") $("next").click();
@@ -1249,8 +2658,41 @@ const Planet = (() => {
     else return;
     event.preventDefault();
   });
+  const muted = () => $("mute").getAttribute("aria-pressed") === "true" || +$("volume").value === 0;
+  const expedition = Expedition.create({
+    scene: id => scenes.find(scene => scene.id === id),
+    ready, download, muted, reduced: () => reduced,
+    mute: () => { $("mute").click(); return muted(); },
+    motion: () => { $("motion").click(); return reduced; },
+    changed: syncFragment,
+    portable,
+    share: () => $("share").click(),
+    exit: id => {
+      const target = scenes.findIndex(scene => scene.id === id);
+      if (target !== index) seek(target * movement);
+      measure();
+      syncFragment();
+      $("explore").focus({preventScroll: true});
+      if (resumeConcert) toggle();
+      resumeConcert = false;
+    },
+  });
+  function fragment() {
+    return Concert.encode(plan) + expedition.section();
+  }
+  function syncFragment() {
+    try { history.replaceState(null, "", "#" + fragment()); }
+    catch { /* Some local file viewers restrict history changes. */ }
+  }
+  $("explore").onclick = () => {
+    resumeConcert = !!player;
+    stop();
+    cancelAnimationFrame(ticker);
+    expedition.open(scenes[index].id);
+  };
   volume();
   load(plan);
+  expedition.restore(opening.section);
   new ResizeObserver(measure).observe($("orbit"));
 })();
 </script>

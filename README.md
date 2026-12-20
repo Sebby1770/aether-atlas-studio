@@ -2,7 +2,31 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
-**[Download Sky Concert](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/sky-concert.html)** · Open the downloaded HTML in a browser, press **Play concert** or tap a star. The whole performance runs offline.
+**[Download Sky Concert and Planet Expeditions](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/sky-concert.html)** · Open the HTML in a browser and select **Explore planet**. You can fly, compose, play and export entirely offline.
+
+![Violet Current’s Amethyst Reach, with a ringed moon over the mountains and five connected musical beacons](docs/expedition.jpg)
+
+## Planet Expeditions
+
+Fly below the clouds of any of the five concert worlds. The first descent opens on a five-beacon route. Choose **Play route** to hear it as you fly over the valley, then select **Clear** and tap a river, a ridge and a summit to compose your own.
+
+Each planet has a seeded 1,024 × 1,024 terrain. The renderer keeps the ground coordinate behind each visible pixel so you can place a beacon on the surface from any viewing angle. The map wraps at the edges. The fields, elevations and celestial views are fictional.
+
+| Planet | Landing site | Direct link with Studio running locally |
+| --- | --- | --- |
+| Violet Current | Amethyst Reach | [Silver river and crystal shelves](http://127.0.0.1:8765/concert#surface=0) |
+| Salt Lantern | Twin Sun Mesa | [Terraced mesas and salt lakes](http://127.0.0.1:8765/concert#surface=1) |
+| Echo Atrium | Prism Fjord | [Glacial ridges and melt channels](http://127.0.0.1:8765/concert#surface=2) |
+| Bloom Circuit | Coral Sound | [Rose lagoons and coral shoals](http://127.0.0.1:8765/concert#surface=3) |
+| Glass Engine | Cobalt Rift | [Obsidian summits and luminous rifts](http://127.0.0.1:8765/concert#surface=4) |
+
+- **Explore.** Drag to turn, hold the direction controls to fly, or tap the map to jump to a new position. Use + and − to change altitude. The crosshair button restores the landing view. The arrows beside the planet number switch worlds.
+- **Compose.** Hover to inspect a location, tap to drop a beacon, or choose **Add beacon** at the crosshair. A route holds eight beacons. Choose any note to revisit it, then **Remove** to delete it. **Undo** reverses edits on the current planet. **Sample** restores its original route.
+- **Listen.** Each beacon plays four beats in the current concert instrument and scale. Elevation and north–south position set pitch, east–west position controls stereo placement, and water gives a long sustain. Two stars from the concert answer on beats two and four. The camera follows the audio clock. Reduce motion for a fixed viewpoint.
+- **Take it with you.** **Save route** offers an offline HTML edition with all five routes and the concert arrangement, a PNG postcard of the current view, a stereo WAV, MIDI and a share link. Links preserve the route coordinates, including intentional repeats and cleared paths. Send the HTML file when sharing outside a local server.
+- **Return.** **Concert** restores the orbital view. If music was playing before descent, it resumes. Switch planets on the surface to return to a different movement.
+
+With the terrain focused, W and S fly forward and back, A and D move sideways, and the arrow keys turn or tilt. Enter adds a beacon. Backspace removes the selected beacon. Space plays or pauses the flight. Home resets the view. Escape returns to the concert.
 
 ![Sky Concert opens on Violet Current, one of five playable worlds with rings, a twelve-star melody and a synchronized audio transport](docs/concert.jpg)
 
@@ -21,7 +45,13 @@ Five fictional worlds form a 75-second stereo concert. Each movement draws its t
 python3 -m aether_atlas.concert --output dist/index.html
 ```
 
-Open `dist/index.html` directly or host that one file under any static URL. It contains the five curated fields and the complete player, with no network requests or third-party runtime. The Python editor below supports arbitrary seeds, gallery management and the full API.
+To start on the surface instead of in orbit, supply a zero-based planet number from 0 to 4.
+
+```bash
+python3 -m aether_atlas.concert --surface 0 --output dist/expedition.html
+```
+
+Open the generated HTML directly or host that one file under any static URL. It contains the five curated fields and the complete player, with no network requests or third-party runtime. The Python editor below supports arbitrary seeds, gallery management and the full API.
 
 After changing the concert or shared music code, refresh the download with `python3 -m aether_atlas.concert --output docs/sky-concert.html`. The [build workflow](.github/workflows/pages.yml) runs both test suites on pushes to main and pull requests, then compares that download with a fresh build. To publish the player, configure GitHub Pages to use GitHub Actions and manually run **Test and build Sky Concert** from main with **Publish Sky Concert to GitHub Pages** checked. The deployment artifact contains only the generated player.
 
@@ -284,6 +314,7 @@ aether-atlas-studio/
     concert.html
   docs/
     sky-concert.html (generated download)
+    expedition.jpg
   data/
     gallery.json (runtime, gitignored)
   static/
@@ -295,6 +326,10 @@ aether-atlas-studio/
     concert.js
     concert-model.js
     planet.js
+    expedition.css
+    expedition.js
+    terrain-model.js
+    landscape.js
     music.js
     audio-worker.js
     sequencer.js
@@ -308,4 +343,5 @@ aether-atlas-studio/
     test_score.cjs
     test_concert.py
     test_concert.cjs
+    test_expedition.cjs
 ```

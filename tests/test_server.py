@@ -3,7 +3,6 @@ import socket
 import tempfile
 import threading
 import unittest
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,7 +24,7 @@ class ServerApiTests(unittest.TestCase):
         cls._gallery_file_patch.start()
 
         cls.port = cls._free_port()
-        cls.server = ThreadingHTTPServer(("127.0.0.1", cls.port), app.AtlasHandler)
+        cls.server = app.AtlasServer(("127.0.0.1", cls.port), app.AtlasHandler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
 
