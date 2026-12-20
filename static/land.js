@@ -256,10 +256,25 @@
       Math.round(camera.lift * 10) + " m  ·  Drag to look around";
   }
 
+  // A newly mounted srcdoc frame can have an empty layout box until its
+  // first paint. Window resize is not guaranteed when that box becomes visible.
+  let width, height, scale;
+  function sizeTerrain() {
+    width = screen.clientWidth;
+    height = screen.clientHeight;
+    scale = devicePixelRatio;
+    renderer.resize(width || innerWidth || 390, height || innerHeight || 720);
+  }
+
   function resize() {
     if (!renderer) return;
-    renderer.resize();
+    sizeTerrain();
     view();
+  }
+
+  function onLayout() {
+    if (!renderer || !screen.clientWidth || !screen.clientHeight) return;
+    if (screen.clientWidth !== width || screen.clientHeight !== height || devicePixelRatio !== scale) resize();
   }
 
   function home() {
@@ -531,7 +546,7 @@
     $("candidate").value = String(mission.index);
     $("notice").textContent = "";
     setExpanded(false);
-    renderer.resize();
+    sizeTerrain();
     refresh();
     animateShard();
   }
@@ -680,7 +695,8 @@
   });
   addEventListener("keyup", e => held.delete(keyName(e)));
   addEventListener("blur", () => { held.clear(); drag = null; });
-  addEventListener("resize", resize);
+  addEventListener("resize", onLayout);
+  new ResizeObserver(onLayout).observe(screen);
   if (embedded) {
     document.body.classList.add("embedded");
     $("new").hidden = $("brand").hidden = $("hub").hidden = true;
