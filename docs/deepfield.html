@@ -231,10 +231,126 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
 @media (max-width: 319px) {
   #brand { display: none }
 }
+
+#deploy-rover { width: auto; color: #122428; background: var(--ice); border-color: var(--ice) }
+#deploy-rover:hover { background: #bdfff4 }
+#rover { position: relative; isolation: isolate; height: 100vh; height: 100dvh; min-height: 320px; overflow: hidden; user-select: none }
+#rover-view { position: absolute; width: 100%; height: 100%; inset: 0; z-index: -2; cursor: crosshair; touch-action: none; outline: 0 }
+#rover .shade { background: linear-gradient(#080b12b8,transparent 33%,transparent 70%,#080b12cb 100%), radial-gradient(ellipse at 0 0,#080b12a6,transparent 46%) }
+.r-head, .r-dash, .r-route, .r-drive, .r-tools, #r-notes { display: flex; align-items: center; gap: 7px }
+.r-head { justify-content: space-between; padding: var(--top) var(--pad) 0 }
+.r-heading { position: absolute; left: var(--pad); top: calc(var(--top) + 68px); width: 66%; pointer-events: none; text-shadow: 0 2px 13px #0009 }
+#r-world { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#r-title { font-size: clamp(36px, 4.1vw, 85px); margin: 7px 0 10px }
+#r-brief { max-width: 410px; text-wrap: balance }
+#r-count { color: var(--ice); font: 13px var(--mono) }
+#rover-map { position: absolute; right: var(--pad); top: calc(var(--top) + 61px); width: clamp(124px,min(15vw,22vh),260px); aspect-ratio: 1; border: 1px solid #ffecd579; border-radius: 50%; box-shadow: 0 0 25px #05091e55; cursor: crosshair }
+#r-mark { position: absolute; color: #ffe9be; font: 12px var(--mono); background: #091321c7; padding: 3px 8px; border-radius: 5px; transform: translate(-50%,-112%); pointer-events: none }
+#r-mark::after { position: absolute; content: ""; top: 100%; left: calc(50% - 5px); border: 5px solid transparent; border-top-color: #ffe9be }
+.r-dash { position: absolute; bottom: var(--top); left: var(--pad); right: var(--pad); justify-content: space-between; gap: 20px }
+#r-speed { margin-bottom: 8px; color: #fff }
+.r-drive button { touch-action: none; width: 43px; height: 43px; padding: 0; font-size: 20px }
+.r-drive button:active { color: var(--amber); background: #1b1521 }
+.r-route { background: #070e1cd9; border: 1px solid var(--edge); border-radius: 17px; padding: 12px; gap: 12px; backdrop-filter: blur(14px); box-shadow: 0 8px 40px #10012a26; order: 1 }
+.r-route strong { display: block; font-size: 20px; font-weight: 550; letter-spacing: -.036em }
+#r-site { letter-spacing: .075em; margin-bottom: 2px }
+.r-route > div { width: 190px }
+#r-prev, #r-next { width: 34px; padding: 0; font-size: 24px; font-weight: 300; border: none; background: #f9ffff0e }
+#rover-action { width: 153px; padding: 0 12px }
+#rover-finish { order: 2; min-height: 44px }
+#r-status { position: absolute; bottom: 23%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90%; pointer-events: none; text-align: center; background: #09111ddb; padding: 7px 14px; border-radius: 8px }
+#r-status:empty { display: none }
+#r-find { padding: 0; width: 795px; max-width: 93vw; background: #0a111f }
+#r-find[open] { display: grid; align-items: center; grid-template-columns: 1fr 1fr }
+#r-plate { background: radial-gradient(circle, color-mix(in srgb,var(--glow) 20%,transparent),transparent 70%); pointer-events: none; position: relative; overflow: hidden }
+#r-plate::before { position: absolute; content: ""; inset: 8%; border-radius: 50%; border: 1px dashed #a2caff36; box-shadow: 0 0 0 23px #ffffff04 }
+#r-plate canvas { width: 100%; display: block; position: relative }
+.r-finding { padding: 46px 36px 36px 10px }
+#r-find-name, #r-book-title { margin: 10px 0; font-size: clamp(26px, 3vw, 40px) }
+#r-position { color: #aebad1 }
+#r-score { margin-left: 12px; font: 15px var(--mono) }
+#r-notes { margin-top: 14px; gap: 4px }
+#r-notes button { padding: 0; width: 100%; height: 51px }
+#r-notes .r-lit { color: var(--navy); background: var(--ice) }
+#r-book { width: 805px; max-width: 94vw; background: #0a111f }
+#r-place { padding-right: 35px; overflow-wrap: anywhere }
+#r-entries, #r-pictures { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px }
+#r-entries button { padding: 0 0 12px; display: block; background: #141c2c; font-size: 13px }
+#r-entries img, #r-pictures img { width: 100%; display: block }
+.r-unknown img { filter: grayscale(1) brightness(.42) }
+#r-pictures { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 14px }
+#r-pictures img { border-radius: 10px; max-height: 230px; object-fit: contain; background: #060913 }
+#r-pictures p { margin: 6px 0; font: 11px var(--mono); color: var(--ice) }
+#r-pictures button { padding: 0 10px; font-size: 12px }
+.r-tools { margin-top: 20px; flex-wrap: wrap }
+.r-tools button { min-height: 43px; flex: auto }
+#r-book-save { width: auto }
+@media (max-width:990px) {
+  #deploy-rover { width: 100% }
+  .r-dash { gap: 10px; flex-wrap: wrap }
+  .r-drive { gap: 4px }
+  .r-drive button { width: 38px; height: 39px }
+  .r-route { gap: 6px; padding: 8px }
+  .r-route > div { width: 150px }
+  .r-route strong { font-size: 16px }
+  #r-site { font-size: 10px }
+  #rover-action { width: 122px; font-size: 14px; padding: 0 5px; min-height: 48px }
+}
+@media (max-width:810px) {
+  .r-route { width: 100%; order: 3 }
+  .r-route > div { width: auto; flex: 1 }
+  #rover-action { width: 38% }
+  #r-speed { display: none }
+  .r-heading { width: 61% }
+  #r-title { font-size: clamp(25px,5.3vw,41px) }
+  #r-brief { font-size: 13px }
+  #rover-map { width: 26vw }
+  #rover-finish { min-height: 39px }
+  #r-status { bottom: 31%; font-size: 13px }
+}
+@media (max-width:610px) {
+  #rover { --pad: 13px; --top: 14px }
+  .r-head button, #rover-finish { padding-inline: 10px; gap: 5px; font-size: 13px }
+  #rover-map { width: 29vw }
+  #r-world { font-size: 10px; letter-spacing: .06em }
+  .r-heading { top: 77px }
+  .r-route { padding: 6px; border-radius: 12px }
+  .r-route strong { font-size: 15px; line-height: 1.15 }
+  #r-prev, #r-next { width: 27px; min-height: 44px }
+  #rover-action { width: 33%; font-size: 13px }
+  #r-find[open] { display: block }
+  #r-plate { max-width: min(76vw,38vh); margin: auto }
+  .r-finding { padding: 0 20px 22px }
+  #r-book { padding: 22px 14px }
+  #r-entries { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #r-pictures button { font-size: 11px; padding-inline: 6px }
+}
+@media (max-width:380px) {
+  #rover { --pad: 8px; --top: 9px }
+  #rover-journal svg { display:none }
+  .r-drive button { width: 35px }
+  #r-site { font-size: 9px; letter-spacing: 0 }
+  #rover-action { font-size: 12px }
+}
+@media (max-height:560px) and (min-width:535px) {
+  #rover { --pad: 12px; --top: 8px }
+  #rover-map { top: 54px; width: min(17vw,30vh) }
+  .r-heading { top: 58px; width: 40% }
+  #r-world, #r-brief, #r-speed { display: none }
+  #r-title { font-size: 23px; margin: 0 }
+  .r-route { width: auto; order: 1; padding: 5px; gap: 5px }
+  .r-route > div { width: 130px }
+  .r-route strong { font-size: 14px }
+  #r-prev, #r-next { width: 24px }
+  #rover-action { width: 110px; font-size: 12px; min-height: 39px }
+  .r-dash { flex-wrap: nowrap }
+  .r-drive { display: grid; grid-template-columns: repeat(2,1fr) }
+  #rover-finish { padding: 0 7px; font-size: 12px }
+}
 </style>
 </head>
 <body>
-<main>
+<main id="survey">
   <canvas id="terrain" tabindex="0" aria-label="Survey terrain. Tap to position a receiver, drag to look around. Use W and S to travel, arrows to turn, Enter to scan."></canvas>
   <div class="shade"></div>
   <header>
@@ -287,6 +403,7 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
         <p id="hint"></p>
       </div>
       <div class="stations" id="sites" role="group" aria-label="Survey readings"></div>
+      <button id="deploy-rover" class="primary" hidden>Explore by rover →</button>
       <div class="actions">
         <button id="advance" class="primary"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         <button id="report" class="quiet" hidden>Save report</button>
@@ -294,6 +411,83 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
     </div>
   </section>
 </main>
+<section id="rover" aria-label="Rover expedition" hidden>
+  <canvas id="rover-view" tabindex="0" aria-label="Tap terrain to drive or drag to orbit the rover. Arrow keys steer. Space to drive or scan."></canvas>
+  <div class="shade"></div>
+  <div class="r-head">
+    <button id="rover-exit">← Landing</button>
+    <nav aria-label="Rover tools">
+      <button id="rover-photo" title="Take field photo (P)" aria-label="Take field photo"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="rover-journal"><svg viewBox="0 0 24 24"><path d="M4 4q3-2 8 1 5-3 8-1v16q-3-2-8 0-5-2-8 0zM12 5v15"/></svg>Journal <span id="r-count"></span></button>
+      <button id="r-help" class="round" aria-label="Driving guide and settings">?</button>
+    </nav>
+  </div>
+  <div class="r-heading">
+    <div id="r-world" class="label"></div>
+    <h1 id="r-title"></h1>
+    <p id="r-brief"></p>
+  </div>
+  <canvas id="rover-map" width="386" height="386" aria-label="Radar. Tap a marker to choose a specimen, or tap elsewhere to drive. North is up."></canvas>
+  <div id="r-mark" hidden></div>
+  <div class="r-dash">
+    <div class="r-pilot">
+      <div class="label" id="r-speed"></div>
+      <div class="r-drive" role="group" aria-label="Manual drive">
+        <button data-drive="a" aria-label="Steer left">←</button>
+        <button data-drive="w" aria-label="Forward">↑</button>
+        <button data-drive="s" aria-label="Reverse">↓</button>
+        <button data-drive="d" aria-label="Steer right">→</button>
+      </div>
+    </div>
+    <button id="rover-finish"></button>
+    <div class="r-route">
+      <button id="r-prev" aria-label="Previous site">‹</button>
+      <div><div id="r-site" class="label"></div><strong id="r-name"></strong></div>
+      <button id="r-next" aria-label="Next site">›</button>
+      <button class="primary" id="rover-action"></button>
+    </div>
+  </div>
+  <div id="r-status" role="status"></div>
+</section>
+<dialog id="r-guide" aria-labelledby="r-guide-title">
+  <button class="round close" aria-label="Close guide">×</button>
+  <h2 id="r-guide-title">Drive the basin</h2>
+  <p>Collect six specimens. The seventh site opens at the transmitter when you bring back the five notes of the signal.</p>
+  <p>Hold the arrows or WASD to drive. Tap the ground to set a route or drag to look around. Select a dot on the radar or use [ and ] to change sites. Space starts or stops guidance and scans within 32 m. Manual steering cancels guidance.</p>
+  <p>P takes a photo. J opens the journal. Download your fieldbook before leaving to keep all the photos. The last photo illustrates your report.</p>
+  <label class="check"><input type="checkbox" id="r-muted">Mute sounds</label>
+  <label class="check"><input type="checkbox" id="r-reduce">Reduce motion and skip travel</label>
+</dialog>
+<dialog id="r-find" aria-labelledby="r-find-name">
+  <button class="round close" aria-label="Close specimen">×</button>
+  <div id="r-plate"></div>
+  <div class="r-finding">
+    <div id="r-kind" class="label"></div>
+    <h2 id="r-find-name"></h2>
+    <div class="label" id="r-position"></div>
+    <p id="r-detail"></p>
+    <div id="r-lock" hidden>
+      <button id="r-play">▷ Hear call</button>
+      <strong id="r-score"></strong>
+      <div id="r-notes"></div>
+      <p role="status" id="r-match"></p>
+    </div>
+    <button id="rover-next" class="primary"></button>
+  </div>
+</dialog>
+<dialog id="r-book" aria-labelledby="r-book-title">
+  <button class="round close" aria-label="Close journal">×</button>
+  <div id="r-place" class="label"></div>
+  <h2 id="r-book-title">Field journal</h2>
+  <p id="r-progress"></p>
+  <div id="r-entries"></div>
+  <div id="r-pictures"></div>
+  <div class="r-tools">
+    <button id="r-book-save" class="primary">Save fieldbook</button>
+    <button id="r-return">Keep exploring</button>
+  </div>
+</dialog>
+
 <dialog id="mission" aria-labelledby="mission-title">
   <button class="round close" aria-label="Close new mission">×</button>
   <h2 id="mission-title">Choose a system</h2>
@@ -1057,10 +1251,10 @@ const Landscape = (() => {
     };
   }
 
-  function create(scene, screen, radar) {
+  function create(scene, screen, radar, basin) {
     const bio = Terrain.biomes[scene.id];
     const rand = Terrain.random(141 + scene.id * 7 + (scene.seed || 0));
-    const map = Terrain.generate(scene.id, scene.seed);
+    const map = basin || Terrain.generate(scene.id, scene.seed);
     const colors = shade(map, bio, rand);
     const sky = makeSky(scene, bio, rand);
     const fog = rgb(bio.sky[3]);
@@ -1091,6 +1285,7 @@ const Landscape = (() => {
       ceiling = new Int32Array(w);
       focal = Math.min(w * .686, h * 1.25);
       vertical = Math.max(h * .77, focal);
+      if (basin) focal = vertical = Math.max(h * .53, focal);
     }
 
     // Follow a filtered ground height so crossing a narrow spur doesn't
@@ -1111,7 +1306,7 @@ const Landscape = (() => {
     function view(pose) {
       const {x, z, yaw} = pose;
       const target = pose.target || pose;
-      const altitude = Math.max(map[cell(x, z)] + 15, pose.lift + meanHeight(target.x, target.z));
+      const altitude = pose.altitude ?? Math.max(map[cell(x, z)] + 15, pose.lift + meanHeight(target.x, target.z));
       const horizon = Math.round(h * pose.horizon);
       const co = Math.cos(yaw), si = Math.sin(yaw);
       camera = {x, z, yaw, co, si, horizon, altitude};
@@ -1157,14 +1352,17 @@ const Landscape = (() => {
     }
 
     function project(key) {
+      return point(coords(key), map[key]);
+    }
+
+    function point(p, elevation) {
       const {x, z, co, si, horizon, altitude} = camera;
-      const p = coords(key);
       const dx = delta(p.x - x), dz = delta(p.z - z);
       const depth = dx * si - dz * co;
       if (depth < 4) return null;
       const u = w / 2 + (dx * co + dz * si) * focal / depth;
-      const v = horizon + (altitude - map[key]) * vertical / depth;
-      return {x: u, y: v};
+      const v = horizon + (altitude - elevation) * vertical / depth;
+      return {x: u, y: v, depth, scale: focal / depth};
     }
 
     function minimap(path, active) {
@@ -1278,7 +1476,7 @@ const Landscape = (() => {
     function background() {
       ctx.drawImage(overlay.canvas, 0, 0);
     }
-    return {map, bio, resize, view, draw, pick, center, marker, chart, project, background};
+    return {map, bio, resize, view, draw, pick, center, marker, chart, project, point, background};
   }
   return {create};
 })();
@@ -1398,6 +1596,1049 @@ const Survey = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Survey;
 
+// Rover space is a 440 m wide traverse centred on the transmitter.
+// One local unit is a metre. The parent survey has ten metres per cell.
+const Traverse = (() => {
+  const T = typeof module === "undefined" ? Terrain : require("./terrain-model.js");
+  const center = 512, radius = 220, reach = 32, stop = 22;
+  const tones = [0,2,4,7,9,12,14,16].map(offset => 220 * 2 ** (offset / 12));
+  const palettes = {
+    H2O: ["Frost lantern", "#7cfff1", "water", "Clear fins shelter a bead of liquid inside concentric layers of frost."],
+    CO2: ["Carbon sail", "#ffab69", "carbon dioxide", "Amber scales peel from the crystal and vanish in the sunlight."],
+    CH4: ["Methane prism", "#84c7ff", "methane", "Blue inclusions cast a moving lattice across the sand."],
+    O2: ["Oxygen veil", "#aff995", "oxygen", "Pale green cavities brighten in sequence as the probe passes."],
+    NH3: ["Ammonia spire", "#e4b7ff", "ammonia", "Violet needles carry a frost line that follows the shadow of the rover."],
+    CO: ["Smoke quartz", "#ffe182", "carbon monoxide", "Fine threads of suspended dust form a hollow spiral inside the lattice."],
+  };
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+  const angle = (a, b) => Math.atan2(b.x - a.x, a.z - b.z);
+  const safe = (v, fallback = 0) => Number.isFinite(v) ? v : fallback;
+  function constrain(x, z) {
+    const dx = x - center, dz = z - center;
+    const r = Math.max(1, Math.hypot(dx, dz) / radius);
+    return {x: center + dx / r, z: center + dz / r};
+  }
+
+  function expedition(mission, input = {}) {
+    const spectrum = input.discover?.spectrum, contact = input.listen?.contact;
+    const gases = Array.isArray(spectrum?.gases)
+      ? [...new Set(spectrum.gases.filter(g => typeof g === "string" && Object.hasOwn(palettes, g)))] : [];
+    const gas = typeof spectrum?.target === "string" && Object.hasOwn(palettes, spectrum.target)
+      ? spectrum.target : gases[0] || Object.keys(palettes)[mission.id];
+    if (!gases.includes(gas)) gases.unshift(gas);
+    const [gem, color, compound, observation] = palettes[gas];
+    const confidence = T.clamp(safe(spectrum?.confidence, .75));
+    const exposure = T.clamp(safe(spectrum?.exposure, 1), 0, 10000);
+    const motif = contact?.notes;
+    const notes = Array.isArray(motif) && motif.length === 5 && motif.every(n => Number.isInteger(n) && n >= 0 && n <= 7)
+      ? [...motif] : [0, 4, 2, 6, 4];
+    const reply = ["echo", "greet", "trace"].includes(contact?.reply) ? contact.reply : "echo";
+    const answer = typeof contact?.answer === "string" ? contact.answer.trim().slice(0, 118) : "";
+    const phase = notes.reduce((sum, n) => 8 * sum + n, 0) + 1709 * ["echo", "greet", "trace"].indexOf(reply);
+    const seed = (mission.seed + phase + Object.keys(palettes).indexOf(gas) * 21821) >>> 0;
+    const rand = T.random(seed);
+    const names = {echo: "Echo engine", greet: "Welcome light", trace: "Signal compass"};
+    const records = [
+      [gem, color, "Mineral", observation + " A scan of the stone reveals traces of " + compound + "."],
+      ["Tidal fan", "#ff90b4", "Colony", "A colony of branching fronds marks a buried channel. Each tip emits two flashes when the rover passes."],
+      ["Ember vault", "#ffac55", "Geode", "A black crust surrounds a bright inner seam. Its surface is " + Math.round(18 + 23 * rand()) + "° warmer than nearby stone."],
+      [names[reply], "#7beaff", "Resonator", "A suspended array answers the " + reply + " transmission. Its rings vibrate in the order " + notes.map(n => n + 1).join(" · ") + "."],
+      ["Cloud spindle", "#a2ffc4", "Vent", "A fountain of particles rises through a hollow stem. The plume carries traces of " + palettes[gases.at(-1)][2] + "."],
+      ["Nocturne bloom", "#e7a0ff", "Flower", "Translucent petals open in pairs. A ring of luminous pollen surrounds the seed pod."],
+      ["The returning chord", "#ffe192", "Anomaly", "The transmitter opened on the fifth note. " + (answer || "A second voice now follows the original call.")],
+    ];
+    const sites = records.map(([name, tint, kind, detail], id) => {
+      // No overlaps. The first specimen is already in scan range.
+      const theta = (id - 1) * Math.PI * .4 + (rand() - .5) * .21 - .28;
+      const d = 137 + rand() * 44;
+      const x = id === 0 ? 523 : id === 6 ? center : center + d * Math.sin(theta);
+      const z = id === 0 ? 490 : id === 6 ? center : center - d * Math.cos(theta);
+      return {id, x, z, name, color: tint, kind, detail, seed: Math.floor(rand() * 1e8)};
+    });
+    return {seed, sites, gas, gases, color, confidence, exposure, notes, reply, answer,
+      pulse: 1 + confidence * .8, grain: .66 + Math.min(1.6, Math.log1p(exposure) / 4)};
+  }
+
+  function initial() {
+    return {x: center, z: center, yaw: 0, speed: 0, travel: 0, orbit: -.17, chosen: 0, found: []};
+  }
+
+  const unlocked = (state, id) => Number.isInteger(id) && id >= 0 && (id < 6 || (id === 6 && state.found.length >= 6));
+  function collect(state, site, code, notes) {
+    if (!unlocked(state, site.id) || distance(state, site) > reach || state.found.includes(site.id)) return false;
+    if (site.id === 6 && (!Array.isArray(code) || code.length !== 5 || !notes.every((n, i) => code[i] === n))) return false;
+    state.found.push(site.id);
+    return true;
+  }
+
+  function next(state, sites) {
+    return sites.filter(s => unlocked(state, s.id) && !state.found.includes(s.id))
+      .sort((a, b) => distance(state, a) - distance(state, b))[0];
+  }
+
+  function report(state, area, source) {
+    return state.found.map(id => {
+      const site = area.sites[id];
+      const normalized = (origin, offset) => +T.clamp((origin + (offset - center) / 10) / 1024).toFixed(6);
+      return {name: site.name.slice(0, 80), detail: site.detail.slice(0, 200),
+        x: normalized(source.x, site.x), y: normalized(source.z, site.z)};
+    });
+  }
+
+  function snapshot(area, state, active) {
+    return {seed: area.seed, active, x: +state.x.toFixed(3), z: +state.z.toFixed(3),
+      yaw: state.yaw, chosen: state.chosen, found: [...state.found]};
+  }
+
+  function restore(area, raw) {
+    const result = initial();
+    if (!raw || area.seed !== raw.seed || !Array.isArray(raw.found) || raw.found.length > 7) return result;
+    for (const id of raw.found) {
+      if (!unlocked(result, id) || result.found.includes(id)) return initial();
+      result.found.push(id);
+    }
+    const valid = value => Number.isFinite(value) && value >= center - radius && value <= center + radius;
+    if (valid(raw.x) && valid(raw.z)) Object.assign(result, constrain(raw.x, raw.z));
+    result.yaw = wrap(safe(raw.yaw));
+    if (unlocked(result, raw.chosen)) result.chosen = raw.chosen;
+    return result;
+  }
+
+  // Rate-limited steering, braking and acceleration. A route is interrupted
+  // immediately by the first manual input in the controller.
+  function advance(s, drive, destination, dt) {
+    let speed = drive.forward * (drive.forward > 0 ? 31 : 18);
+    if (destination) {
+      const remaining = distance(s, destination) - (destination.id == null ? 1 : stop);
+      if (remaining < .32) { s.speed = 0; return true; }
+      const change = wrap(angle(s, destination) - s.yaw);
+      s.yaw += T.clamp(change, -2.45 * dt, 2.45 * dt);
+      speed = Math.abs(change) > .45 ? 0 : Math.min(52, Math.sqrt(110 * remaining), remaining / dt);
+    } else s.yaw += drive.turn * dt * 1.6;
+    s.yaw = wrap(s.yaw);
+    s.speed += T.clamp(speed - s.speed, -72 * dt, 44 * dt);
+    const moved = s.speed * dt;
+    const q = constrain(s.x + moved * Math.sin(s.yaw), s.z - moved * Math.cos(s.yaw));
+    if (Math.abs(moved) > .001 && distance(s, q) < .001) s.speed = 0;
+    s.travel += distance(s, q) * Math.sign(s.speed);
+    s.x = q.x;
+    s.z = q.z;
+    return false;
+  }
+
+  // A metre-scale caldera inside the survey cell. Preserve the original
+  // mountain skyline, grading the centre into traversable dunes.
+  function basin(mission, area) {
+    const h = T.generate(mission.id, mission.seed);
+    const rand = T.random(area.seed), offset = rand() * 31;
+    for (let z = 0; z < T.size; z++) {
+      for (let x = 0; x < T.size; x++) {
+        const r = Math.sqrt((x - center) ** 2 + (z - center) ** 2);
+        const p = T.clamp((r - 264) / 164), t = p * p * (3 - 2 * p);
+        const drift = Math.sin(.031 * z + offset) * 1.7 + Math.sin(.03 * x + .019 * z) * 1.09;
+        const wave = Math.sin(.19 * z + .07 * x + drift) * .17;
+        const k = x + z * T.size;
+        h[k] = T.mix(9 + drift + wave + rand() * .11, 22 + h[k] * .55, t);
+      }
+    }
+    return h;
+  }
+  return {tones, expedition, initial, restore, collect, next, snapshot, report, basin, distance, angle, constrain,
+    advance, unlocked, wrap, reach, center, radius, stop};
+})();
+if (typeof module !== "undefined") module.exports = Traverse;
+
+// Procedural specimens, rover geometry and the surface camera. Specimen
+// plates are cached at full resolution for both the field and the notebook.
+const RoverArt = (() => {
+  const {clamp, cell, mix, random} = Terrain;
+  const tau = Math.PI * 2;
+  const canvas = (w, h) => {
+    const el = document.createElement("canvas");
+    el.width = w; el.height = h;
+    return el;
+  };
+  function circle(c, x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath(); c.arc(x, y, r, 0, tau); c.fill();
+  }
+  function glow(c, x, y, r, color, alpha = 1) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(.3, color + "66");
+    g.addColorStop(1, color + "00");
+    c.save(); c.globalAlpha *= alpha;
+    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+    c.restore();
+  }
+  function shape(c, points, color, stroke) {
+    c.beginPath();
+    points.forEach(([x, y]) => c.lineTo(x, y));
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+    if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+  }
+  function beam(c, x, y, a, b, width, color) {
+    c.beginPath(); c.moveTo(x, y); c.lineTo(a, b);
+    c.strokeStyle = color; c.lineWidth = width; c.stroke();
+  }
+  function prism(c, x, y, width, height, turn, color) {
+    c.save();
+    c.translate(x, y); c.rotate(turn); c.scale(width, height);
+    const tip = [.12, -1], left = [-.5, -.68], right = [.5, -.73], mid = [-.04, -.61];
+    const base = [0, 0];
+    const facet = c.createLinearGradient(0, -.92, 0, 0);
+    facet.addColorStop(0, "#eeffff");
+    facet.addColorStop(.42, color);
+    facet.addColorStop(1, "#151537");
+    shape(c, [tip, right, [.38, -.08], base, [-.39, -.02], left], facet);
+    shape(c, [tip, left, mid], "#ffffff99");
+    shape(c, [mid, tip, right], color + "a8");
+    shape(c, [mid, right, [.38, -.08], base], "#11152b75");
+    shape(c, [left, [-.39, -.02], [-.32, -.32]], "#ffffff59");
+    shape(c, [base, right, [.27, -.43]], color + "91");
+    beam(c, tip[0], tip[1], left[0], left[1], .015, "#ffffffda");
+    beam(c, mid[0], mid[1], base[0], base[1], .008, "#ffffffab");
+    for (let i = 0; i < 12; i++) {
+      const z = -.16 - .036 * i;
+      beam(c, -.41, z - .04, -.03, z, .004, "#ffffff39");
+    }
+    c.restore();
+  }
+
+  function specimen(site) {
+    const plate = canvas(600, 600), c = plate.getContext("2d");
+    const rand = random(site.seed);
+    const color = site.color;
+    c.translate(300, 300);
+    glow(c, 0, 0, 281, color, .32);
+    if (site.id === 0) {
+      for (let i = 0; i < 17; i++) {
+        const t = (rand() - .5) * 1.86;
+        prism(c, (rand() - .5) * 150, 206, 43 + rand() * 66, 157 + rand() * 155, t, color);
+      }
+      prism(c, 31, 196, 145, 448, -.115, color);
+      prism(c, -29, 187, 95, 349, -.57, color);
+      prism(c, 26, 215, 103, 277, .46, color);
+      for (let i = 0; i < 22; i++) {
+        const t = rand() - .5;
+        prism(c, t * 278, 208 + 23 * rand(), 33 + 46 * rand(), 42 + 106 * rand(), t * 1.6, color);
+      }
+      glow(c, -5, -228, 48, color, .65);
+    } else if (site.id === 1) {
+      c.lineCap = "round";
+      const branch = (x, y, rotation, length, depth) => {
+        const a = x + Math.sin(rotation) * length, b = y - Math.cos(rotation) * length;
+        beam(c, x, y, a, b, depth * 3.4 + 1.7, "#6a2148");
+        beam(c, x, y - 1, a, b - 1, depth * 2.1 + 1, depth ? "#ef648c" : "#ffc6ae");
+        if (depth) {
+          branch(a, b, rotation * .69 + .17 + rand() * .72, length * .79, depth - 1);
+          branch(a, b, rotation * .7 - .2 - rand() * .71, length * .81, depth - 1);
+        } else {
+          glow(c, a, b, 13, color, .67);
+          circle(c, a, b, 2 + rand() * 4, "#ffe9c4");
+        }
+      };
+      for (let i = 0; i < 5; i++) branch(0, 212, (i - 2) * .5, 94 + rand() * 31, 5);
+    } else if (site.id === 2) {
+      for (let i = 0; i < 38; i++) {
+        const t = i * tau / 38, a = Math.cos(t), b = Math.sin(t);
+        const l = 175 + rand() * 95;
+        const q = [a * (l - 40), b * (l - 40)], p = [a * l, b * l];
+        const r = [Math.cos(t + .44) * 178, Math.sin(t + .44) * 178];
+        const edge = i < 21 ? "#331e30" : "#7d5143";
+        shape(c, [q,p,r,[a * 116,b * 116]], edge, "#d39253");
+        shape(c, [q,p,r], "#1d192a96");
+      }
+      const g = c.createRadialGradient(-35, -35, 1, 0, 0, 180);
+      g.addColorStop(0, "#fff7be"); g.addColorStop(.5, "#f36a2f"); g.addColorStop(1, "#3d1730");
+      circle(c, 0, 0, 162, g);
+      for (let i = 0; i < 54; i++) {
+        const t = tau * rand();
+        prism(c, Math.sin(t) * 177, -Math.cos(t) * 177, 15 + rand() * 37,
+          43 + 99 * rand(), Math.PI + t, color);
+      }
+      glow(c, -28, -35, 104, "#ffeaa8", .64);
+    } else if (site.id === 3) {
+      for (let i = 0; i < 3; i++) {
+        c.save();
+        c.rotate(i * Math.PI / 3 + .2);
+        c.lineWidth = 16;
+        c.beginPath(); c.ellipse(0, 0, 95, 240, 0, 0, tau);
+        c.strokeStyle = "#1e4769"; c.stroke();
+        c.lineWidth = 3; c.strokeStyle = color; c.stroke();
+        for (let j = 0; j < 24; j++) {
+          const t = j * tau / 24;
+          circle(c, 95 * Math.sin(t), 240 * Math.cos(t), j % 6 ? 4 : 11, "#e2ffff");
+        }
+        c.restore();
+      }
+      glow(c, 0, 0, 125, color);
+      circle(c, 0, 0, 41, "#e8ffff");
+    } else if (site.id === 4) {
+      for (let i = 0; i < 135; i++) {
+        const x = (rand() - .5) * 433, y = -225 + rand() * 255;
+        c.beginPath(); c.moveTo(0, 222);
+        c.bezierCurveTo(-46, 188, 47, 25, x, y);
+        c.lineWidth = 1 + rand() * 2;
+        c.strokeStyle = color + "62"; c.stroke();
+        glow(c, x, y, 20, color, .49);
+        circle(c, x, y, 1 + rand() * 4.7, "#faffcf");
+      }
+      for (let i = 0; i < 11; i++) prism(c, 0, 220, 50, 68 + rand() * 73, rand() * 2 - 1, color);
+    } else {
+      const bloom = site.id === 6;
+      for (let j = 0; j < 3; j++) {
+        const count = bloom ? 8 : 13, r = 256 - j * 55;
+        for (let i = 0; i < count; i++) {
+          c.save(); c.rotate(i * tau / count + j * .2);
+          const g = c.createLinearGradient(0, 0, 0, -r);
+          g.addColorStop(0, "#181730"); g.addColorStop(.73, color + "8e"); g.addColorStop(1, "#fffddb");
+          c.beginPath(); c.moveTo(0, 0);
+          c.bezierCurveTo(-r * .23, -r * .27, -.29 * r, -.8 * r, 0, -r);
+          c.bezierCurveTo(.25 * r, -.78 * r, .23 * r, -.2 * r, 0, 0);
+          c.fillStyle = g; c.fill(); c.strokeStyle = color; c.lineWidth = 2; c.stroke();
+          beam(c, 0, 0, 0, -r, 2, "#ffeeb3ab");
+          c.restore();
+        }
+      }
+      glow(c, 0, 0, 92, color);
+      circle(c, 0, 0, 32, "#ffeb9d");
+      if (bloom) {
+        c.lineWidth = 2; circle(c, 0, 0, 27, "#211631");
+        for (let i = 0; i < 3; i++) {
+          c.beginPath(); c.arc(0, 0, 94 + 96 * i, 0, tau);
+          c.strokeStyle = "#fffddaaa"; c.stroke();
+        }
+      }
+    }
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 80; i++) {
+      const t = rand() * tau, r = rand() * 267;
+      const x = Math.cos(t) * r, y = Math.sin(t) * r;
+      circle(c, x, y, .6 + rand() * 2.4, color + "bd");
+      if (i % 17 === 0) {
+        beam(c, x - 7, y, x + 7, y, 1, ivory);
+        beam(c, x, y - 12, x, y + 12, 1, ivory);
+      }
+    }
+    return plate;
+  }
+
+  const ivory = "#fffbed";
+  function vehicle(c, state, height, project, t, focus) {
+    const cos = Math.cos(state.yaw), sin = Math.sin(state.yaw);
+    const pos = (x, z) => ({x: state.x + x * cos + z * sin, z: state.z + x * sin - z * cos});
+    const floor = height(state);
+    const slopeX = (height(pos(4, 0)) - height(pos(-4, 0))) / 8;
+    const slopeZ = (height(pos(0, 4)) - height(pos(0, -4))) / 8;
+    const point = ([x, y, z]) => project(pos(x, z), floor + y + slopeX * x + slopeZ * z);
+    const faces = [];
+    function face(points, fill, stroke, bias = 0) {
+      const vertices = points.map(point);
+      faces.push({vertices, fill, stroke, depth: vertices.reduce((sum, p) => sum + p.depth, 0) / vertices.length + bias});
+    }
+    function box(x, y, z, w, h, d, top, rear, side) {
+      const l = x - w / 2, r = x + w / 2, a = z - d / 2, b = z + d / 2;
+      const corners = [[l, y, a], [r, y, a], [r, y, b], [l, y, b]];
+      const cap = corners.map(([u, v, n]) => [u, v + h, n]);
+      face(cap, top, "#1a203450");
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        face([corners[i], corners[j], cap[j], cap[i]], i % 2 ? side : rear);
+      }
+    }
+    const center = point([0, 0, 0]), scale = center.scale;
+    c.save();
+    c.translate(center.x, center.y);
+    c.scale(1, .33);
+    glow(c, 0, 0, 8 * scale, "#090618", .9);
+    c.restore();
+    // Rocker arms, tread belts and anodised hubs.
+    for (const sign of [-1, 1]) {
+      box(sign * 2.83, .95, 0, .63, .65, 8.4, "#858493", "#262331", "#33313e");
+      for (const z of [-3.8, 0, 3.8]) {
+        const u = sign * 3.79, floorY = height(pos(u,z)) - floor - slopeX * u - slopeZ * z;
+        const y = 1.28 + floorY;
+        box(sign * 3, y - .31, z, 1.3, .62, .7, "#93897b", "#222239", "#191d26");
+        const rim = (a, width, r) => [u + width, y + Math.cos(a) * r, z + Math.sin(a) * r];
+        const angle = state.travel / 1.28;
+        for (let n = 0; n < 20; n++) {
+          const a = n * tau / 20 + angle, b = a + tau / 20;
+          const brightness = Math.round(17 + Math.max(0, Math.cos(a)) * 26);
+          face([rim(a,-.84,1.28), rim(a,.84,1.28), rim(b,.84,1.28), rim(b,-.84,1.28)],
+            "rgb(" + brightness + "," + (brightness + 2) + "," + (brightness + 12) + ")", "#090b18");
+          for (const side of [-.84,.84]) {
+            face([rim(a,side,1.28),rim(b,side,1.28),rim(b,side,.68),rim(a,side,.68)], "#181926");
+            face([rim(a,side,.68),rim(b,side,.68),rim(b,side,.44),rim(a,side,.44)], "#9494a0");
+            face([rim(a,side,.44),rim(b,side,.44),rim(a,side,0)], "#e08e44");
+          }
+        }
+      }
+    }
+    box(0, 1, 0, 5.25, 1.08, 7.6, "#4b5562", "#252635", "#131726");
+    box(0, 1.94, 0, 6.1, 1.6, 8.35, "#fff6e5", "#c3bbc2", "#8b8d9b");
+    box(0, 3.47, .18, 5.86, .21, 7.9, "#e89742", "#a65324", "#91452c");
+    box(0, 3.67, .1, 4.23, .2, 5.94, "#25304b", "#4e505a", "#66738a");
+    for (let j = -2; j <= 2; j++) {
+      box(0, 3.88, j * 1.1, 4.02, .02, .054, "#6c84ab", "#52688f", "#52688f");
+    }
+    box(0, 1.61, -4.28, 5.32, 1.33, .46, "#434451", "#171927", "#292530");
+    for (const side of [-1,1]) {
+      box(side * 2.09, 2.31, -4.59, .86, .25, .12, "#ffd4a0", "#ff7147", "#ac4122");
+      box(side * 2.65, 3.64, 2.72, .57, .52, .86, "#e3e4e6", "#4a5061", "#6b6a74");
+    }
+    box(0, 2.26, -4.62, 1.88, .21, .1, "#8dffdb", "#5cfbd8", "#295d58");
+    box(-.5, 3.9, .84, .36, 2.4, .38, "#dbd8c9", "#777688", "#2b3040");
+    box(-.5, 6, .84, 2.3, .85, 1.05, "#fffbea", "#dfd5c5", "#a6a29f");
+    box(-.5, 6.16, .26, 1.69, .46, .15, "#273143", "#162038", "#272c37");
+    box(-.5, 6.31, .16, .83, .16, .06, "#86ffff", "#5de2fa", "#257a9a");
+    box(2.38, 3.57, -2.18, .082, 3.56, .092, "#edeae4", "#4c4f5b", "#3a3d42");
+    box(2.38, 7, -2.18, .21, .38, .22, "#ffcb81", "#ff8854", "#dd7656");
+    c.lineWidth = Math.max(.65, scale * .037);
+    faces.sort((a, b) => b.depth - a.depth);
+    for (const f of faces) shape(c, f.vertices.map(p => [p.x, p.y]), f.fill, f.stroke);
+    for (const x of [-2.07, 2.07]) {
+      const light = point([x, 2.44, -4.69]);
+      glow(c, light.x, light.y, scale * .88, "#ff6845", .69);
+    }
+    const head = point([-.5, 6.49, .13]);
+    glow(c, head.x, head.y, .7 * scale, "#8cf4ff", .53);
+    if (focus) {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      const g = c.createLinearGradient(head.x, head.y, focus.x, focus.y);
+      g.addColorStop(0, "#74fff691"); g.addColorStop(1, "#98ffea19");
+      shape(c, [[head.x,head.y],[focus.x - 2 * scale, focus.y],[focus.x + 2 * scale,focus.y]],g);
+      beam(c, head.x, head.y, focus.x + Math.sin(t * 11) * scale, focus.y, scale * .084, "#8fffff");
+      c.restore();
+    }
+  }
+
+  function create(mission, area, screen, map) {
+    const local = Traverse.basin(mission, area);
+    const stage = Landscape.create(mission, screen, map, local);
+    const c = screen.getContext("2d");
+    const radar = map.getContext("2d");
+    const rand = random(area.seed);
+    const plates = area.sites.map(specimen);
+    const stones = Array.from({length: 2950}, () => {
+      const x = 512 + (rand() - .5) * 632, z = 512 + (rand() - .5) * 632;
+      return {x,z,r: .12 + rand() ** 5 * 1.29, quartz: rand() < .057, lean: rand() - .5};
+    });
+    const flecks = Array.from({length: 132}, () => ({x: rand(), y: rand(), s: rand()}));
+    const base = canvas(1,1);
+    let width, height, sky, lastView = "", lastMap = "";
+    const elevation = p => {
+      const u = p.x - Math.floor(p.x), v = p.z - Math.floor(p.z);
+      return mix(mix(local[cell(p.x,p.z)],local[cell(p.x + 1,p.z)],u),
+        mix(local[cell(p.x,p.z + 1)],local[cell(p.x + 1,p.z + 1)],u),v);
+    };
+    function resize(w, h, ratio) {
+      const dpr = ratio || Math.min(devicePixelRatio || 1, 2, 1450 / w, Math.sqrt(1280000 / (w*h)));
+      stage.resize(w,h,dpr);
+      width = base.width = screen.width;
+      height = base.height = screen.height;
+      sky = base.getContext("2d");
+      lastView = lastMap = "";
+    }
+    function drawGround(s) {
+      const yaw = s.yaw + s.orbit;
+      const horizon = .435;
+      const focal = Math.max(height * .53, Math.min(width * .686, height * 1.25));
+      const cam = {x:s.x - 35 * Math.sin(yaw), z:s.z + 35 * Math.cos(yaw),
+        horizon, yaw, altitude:elevation(s) + 35 * height * .275 / focal};
+      stage.view(cam);
+      stage.background();
+      sky.drawImage(screen, 0, 0);
+      // Cast tiny shadows and lay down outcrops in depth order.
+      const visible = [];
+      for (const rock of stones) {
+        const p = stage.point(rock, elevation(rock));
+        if (!p || p.x < -50 || p.x > width + 50 || p.y > height + 80 || p.depth < 12) continue;
+        visible.push({p,rock});
+      }
+      visible.sort((a,b) => b.p.depth - a.p.depth);
+      for (const {p, rock} of visible) {
+        const {x, y} = p, r = rock.r * p.scale;
+        sky.fillStyle = "#0f101c77";
+        sky.beginPath(); sky.ellipse(x + r * .42, y, r * 1.23, r * .2, .04, 0, tau); sky.fill();
+        if (rock.quartz) {
+          prism(sky,x,y,r * .72,r * 2.5,rock.lean,area.color);
+          prism(sky,x,y,r * .61,r * 1.5,rock.lean - .6,area.color);
+        } else {
+          shape(sky, [[x-r,y],[x-r*.38,y-r*.83],[x+r*.42,y-r*.71],[x+r,y],[x,y+.12*r]],"#292438ba");
+          shape(sky, [[x-r,y],[x-r*.38,y-r*.83],[x+r*.42,y-r*.71],[x-r*.24,y-.52*r]],"#ffdbaf9e");
+        }
+      }
+    }
+    function chart(s, trail) {
+      const key = [s.x,s.z,s.yaw,s.chosen,s.found.length].join(":");
+      if (lastMap === key) return;
+      lastMap = key;
+      const r = map.width / 2, unit = (r - 14) / Traverse.radius;
+      const at = v => r + unit * (v - 512);
+      radar.fillStyle = "#07101b"; radar.fillRect(0,0,2*r,2*r);
+      radar.save();
+      radar.globalAlpha = .28;
+      radar.drawImage(stage.chart, r-512*unit,r-512*unit,1024*unit,1024*unit);
+      radar.restore();
+      radar.strokeStyle = "#dcfbff4a";
+      radar.lineWidth = 1.6;
+      for (const dist of [75,150,220]) {
+        radar.beginPath(); radar.arc(r,r,dist*unit,0,tau); radar.stroke();
+      }
+      beam(radar,r,0,r,2*r,1,"#dcfbff4a"); beam(radar,0,r,2*r,r,1,"#dcfbff4a");
+      radar.beginPath(); trail.forEach(p=>radar.lineTo(at(p.x),at(p.z)));
+      radar.strokeStyle = "#e4ffff80"; radar.lineWidth = 3; radar.stroke();
+      const current = area.sites[s.chosen];
+      radar.setLineDash([5,7]);
+      beam(radar,at(s.x),at(s.z),at(current.x),at(current.z),2.5,"#ffb364");
+      radar.setLineDash([]);
+      for (const site of area.sites) {
+        if (!Traverse.unlocked(s,site.id)) continue;
+        const x = at(site.x), y = at(site.z);
+        if (site.id === s.chosen) {
+          radar.strokeStyle="#ffb364"; radar.lineWidth=3;
+          radar.beginPath();radar.arc(x,y,16,0,tau);radar.stroke();
+        }
+        circle(radar,x,y,9,"#081022");
+        circle(radar,x,y,s.found.includes(site.id) ? 4 : 7,site.color);
+      }
+      radar.save();
+      radar.translate(at(s.x),at(s.z));radar.rotate(s.yaw);
+      shape(radar,[[0,-16],[11,11],[0,7],[-11,11]],"#ffffff","#0c1023");
+      radar.restore();
+    }
+
+    function draw(s, time, trail, scanning) {
+      const key = [s.x, s.z, s.yaw, s.orbit].join(":");
+      if (key !== lastView) { drawGround(s); lastView = key; }
+      c.drawImage(base, 0, 0);
+      const complete = s.found.length === area.sites.length;
+      c.save();
+      c.globalCompositeOperation = "screen";
+      const intensity = (.12 + s.found.length * .05) * area.grain;
+      // Spectral ribbons grow brighter as the rover recovers the melody.
+      if (s.found.length >= 2) {
+        for (let i = 0; i < 64; i++) {
+          const f = i/64;
+          const a = time * .21 + s.yaw;
+          c.beginPath();
+          for (let j = 0; j <= 52; j++) {
+            const x = j/52;
+            const y = .118 + .105*f + .04*Math.sin(9*x+a) + .07*Math.sin(4*x+f*.9-a);
+            c.lineTo(x*width, y*height);
+          }
+          c.globalAlpha = Math.sin(Math.PI * f) * intensity * (complete ? .18 : .07);
+          c.lineWidth = height*.006;
+          c.strokeStyle = complete && i % 2 ? "#ffae63" : area.color;
+          c.stroke();
+        }
+      }
+      for (const particle of flecks) {
+        const x = (particle.x + time * (.003 + .009 * particle.s) + 1) % 1 * width;
+        const y = (.24 + .65 * particle.y + .016 * Math.sin(particle.x * 84 + time)) * height;
+        c.globalAlpha = (.26 + .3*Math.sin(time*area.pulse + particle.y*115)) * area.grain + .14;
+        circle(c,x,y,Math.max(.5,particle.s*1.7*width/1000),area.color);
+      }
+      c.restore();
+
+      for (const p of trail.slice(-85)) {
+        for (const side of [-1,1]) {
+          const off = side * 3.8;
+          const w = {x:p.x + off*Math.cos(p.yaw),z:p.z + off*Math.sin(p.yaw)};
+          const a = stage.point(w,elevation(w)+.06);
+          if (!a || a.y > height) continue;
+          c.fillStyle = "#19112664";
+          c.fillRect(a.x - .72*a.scale, a.y, 1.44*a.scale, Math.max(1,.17*a.scale));
+        }
+      }
+      let focus, target;
+      const objects = [];
+      for (const site of area.sites) {
+        if (!Traverse.unlocked(s,site.id)) continue;
+        const p = stage.point(site,elevation(site));
+        if (!p || p.depth < 10) continue;
+        const analyzed = s.found.includes(site.id);
+        const size = p.scale * (site.id === 6 ? 18 : 12.5);
+        if (site.id === s.chosen) {
+          target = {x:p.x/width,y:(p.y-size*.98)/height};
+          focus = {x:p.x,y:p.y-size*.48};
+        }
+        if (p.x < -size || p.x > width+size) continue;
+        objects.push({p,site,size,analyzed});
+      }
+      objects.sort((a,b) => b.p.depth-a.p.depth);
+      const drawVehicle = () => vehicle(c,s,elevation,stage.point,time, scanning ? focus : null);
+      let vehicleDrawn = false;
+      for (const {p,site,size,analyzed} of objects) {
+        if (p.depth < 35 && !vehicleDrawn) { drawVehicle(); vehicleDrawn = true; }
+        const y = p.y - .91*size - (site.id === 3 || site.id === 6 ? Math.sin(time*2)*size*.035 : 0);
+        c.save();
+        c.fillStyle = "#17132697";
+        c.beginPath();c.ellipse(p.x,p.y,size*.41,size*.06,0,0,tau);c.fill();
+        if (site.id === s.chosen || analyzed) {
+          const r = size * (.6 + .032 * Math.sin(time*area.pulse));
+          c.beginPath(); c.ellipse(p.x,p.y,r,r*.17,0,0,tau);
+          c.strokeStyle = analyzed ? "#7beadb" : "#ffe2aa"; c.lineWidth = 1.3; c.stroke();
+        }
+        c.globalCompositeOperation = "screen";
+        glow(c,p.x,p.y,size*.66,site.color,analyzed ? .75 : .44);
+        c.restore();
+        c.drawImage(plates[site.id],p.x-size*.5,y,size,size);
+        if (!analyzed) {
+          const r = Math.max(9, size * .14);
+          glow(c, p.x, y+size*.48,r,site.color,.32+.22*Math.cos(time*2));
+        }
+      }
+      if (!vehicleDrawn) drawVehicle();
+      chart(s,trail);
+      return target;
+    }
+    return {resize, draw, plates, pick: (x,z) => stage.pick(x,z), elevation};
+  }
+
+  return {create};
+})();
+
+// The survey owns transmission, audio and report export. Only small poses and
+// site IDs go into drafts. JPEGs stay in the fieldbook until the report is sent.
+const Rover = (() => {
+  const $ = id => document.getElementById(id);
+  const {tones} = Traverse;
+  const locationText = p => Math.round(p.x-512) + " m E   /   " + Math.round(512-p.z) + " m N";
+  const node = (tag, label) => {
+    const el = document.createElement(tag);
+    if (label) el.textContent = label;
+    return el;
+  };
+
+  function create(host) {
+    const root = $("rover"), view = $("rover-view"), radar = $("rover-map");
+    const find = $("r-find"), book = $("r-book"), action = $("rover-action");
+    const drive = new Set(), trail = [], photos = [];
+    let mission, area, s, art, dest, drag, scan, frame, stamp, status, playing;
+    let dirty = true, code = [], selected, reviewing, lastSave = 0;
+    const active = () => !root.hidden;
+    const site = () => area.sites[s.chosen];
+    const near = () => Traverse.distance(s,site()) <= Traverse.reach;
+    const locked = () => selected?.id === 6 && !s.found.includes(6);
+    const paused = () => document.querySelector("dialog[open]");
+    const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+    const stop = () => {
+      dest = drag = null;
+      drive.clear();
+      s.speed = 0;
+      clearTimeout(scan);
+      scan = null;
+      dirty = true;
+    };
+    const notify = text => {
+      set($("r-status"), text);
+      clearTimeout(status);
+      status = setTimeout(() => set($("r-status"),""), 2300);
+    };
+
+    function hud() {
+      const n = s.found.length;
+      set($("r-count"), n + "/7");
+      set($("r-brief"), n === 7 ? "Seven finds · Transmission restored"
+        : n === 6 ? "Return to the transmitter. Play its call."
+        : n === 0 ? "Scan six specimens to wake the transmitter."
+        : (6-n) + " more to wake the transmitter · " + area.gas);
+      set($("r-site"), site().kind + " · " + Math.round(Traverse.distance(s,site())) + " m");
+      set($("r-name"), site().name);
+      set($("r-speed"), String(Math.round((s.yaw * 180 / Math.PI + 360) % 360) % 360).padStart(3,"0")
+        + "°  /  " + Math.round(Math.abs(s.speed)) + " m/s");
+      set(action, scan ? "Scanning…" : dest ? "Stop rover" : !near() ? "Drive to site" :
+        s.found.includes(s.chosen) ? "Inspect" : site().id === 6 ? "Play signal" : "Scan sample");
+      action.disabled = !!scan;
+    }
+
+    function paint(time) {
+      const p = art.draw(s, host.reduced() ? 0 : time/1000, trail, !!scan);
+      const mark = $("r-mark");
+      mark.hidden = !p || p.x < .07 || p.x > .93 || p.y < .26 || p.y > .74;
+      if (!mark.hidden) {
+        mark.style.left = p.x * 100 + "%";
+        mark.style.top = p.y * 100 + "%";
+        set(mark, Math.round(Traverse.distance(s,site())) + " m");
+      }
+      hud();
+      dirty = false;
+    }
+
+    function tick(time) {
+      if (!active()) return;
+      frame = requestAnimationFrame(tick);
+      if (paused() || !view.clientWidth || !view.clientHeight) { stamp = time; return; }
+      const moving = !!(dest || drive.size || s.speed);
+      if (!dirty && (host.reduced() && !moving || time - stamp < (moving ? 23 : 54))) return;
+      const dt = Terrain.clamp((time - stamp)/1000, .001, .1);
+      stamp = time;
+      if (moving) {
+        const diff = (a,b) => Number(drive.has(a))-Number(drive.has(b));
+        const arrived = Traverse.advance(s,{forward:diff("w","s"),turn:diff("d","a")},dest,dt);
+        if (!trail.length || Traverse.distance(s,trail.at(-1)) > 1.2) {
+          trail.push({x:s.x,z:s.z,yaw:s.yaw});
+          if (trail.length > 260) trail.shift();
+        }
+        if (dest?.id == null && !near()) {
+          const nearby = Traverse.next(s,area.sites);
+          if (nearby && Traverse.distance(s,nearby) <= Traverse.reach) s.chosen = nearby.id;
+        }
+        if (arrived) {
+          dest = null;
+          host.ping(330);
+          notify(near() ? "Site in range" : "Waypoint reached");
+        }
+        if (arrived || time-lastSave > 850 || !(dest || drive.size || s.speed)) {
+          lastSave = time;
+          host.save();
+        }
+      }
+      paint(time);
+    }
+
+    function resize() {
+      if (!active() || !art || !view.clientWidth || !view.clientHeight) return;
+      art.resize(view.clientWidth, view.clientHeight);
+      dirty = true;
+    }
+    new ResizeObserver(resize).observe(view);
+    addEventListener("resize",resize);
+
+    function setup(m, input) {
+      mission = m;
+      art = null;
+      area = Traverse.expedition(m, input);
+      s = Traverse.restore(area, input.draft?.rover);
+      trail.length = photos.length = 0;
+      $("r-world").textContent = mission.planet + "   /   Rover 01";
+      $("r-title").textContent = mission.title;
+      $("r-place").textContent = mission.planet + " · " + mission.title;
+      $("rover-finish").textContent = host.embedded ? "Create story →" : "Save report";
+    }
+
+    function enter(event) {
+      if (active()) return;
+      host.enter();
+      $("survey").hidden = true;
+      root.hidden = false;
+      art ||= RoverArt.create(mission,area,view,radar);
+      stamp = performance.now();
+      resize();
+      hud();
+      frame = requestAnimationFrame(tick);
+      // A restoring sandboxed instrument has no user activation yet.
+      if (event || !host.embedded) view.focus({preventScroll:true});
+      host.save();
+    }
+    $("deploy-rover").onclick = enter;
+    $("rover-exit").onclick = () => {
+      stop();
+      cancelAnimationFrame(frame);
+      root.hidden = true;
+      $("survey").hidden = false;
+      host.exit();
+      host.save();
+      $("deploy-rover").focus();
+    };
+
+    function choose(id) {
+      stop();
+      s.chosen = id;
+      hud();
+      host.save();
+    }
+    function cycle(direction) {
+      const count = s.found.length >= 6 ? 7 : 6;
+      choose((s.chosen + count + direction) % count);
+    }
+    $("r-prev").onclick = () => cycle(-1);
+    $("r-next").onclick = () => cycle(1);
+
+    function route(target) {
+      stop();
+      s.orbit = -.17;
+      if (host.reduced()) {
+        s.yaw = Traverse.angle(s,target);
+        const r = target.id == null ? 0 : Traverse.stop;
+        Object.assign(s, Traverse.constrain(target.x-r*Math.sin(s.yaw),target.z+r*Math.cos(s.yaw)));
+        host.save();
+      } else dest = target;
+      hud();
+    }
+    function focus(id, review = false) {
+      stop();
+      selected = area.sites[id];
+      reviewing = review;
+      code = [];
+      $("r-plate").replaceChildren(art.plates[id]);
+      $("r-plate").style.setProperty("--glow",selected.color);
+      $("r-kind").textContent = selected.kind + "  /  0" + (id+1);
+      $("r-kind").style.color = selected.color;
+      $("r-find-name").textContent = selected.name;
+      $("r-position").textContent = locationText(selected);
+      $("r-detail").textContent = locked() ? "Match the five notes from the receiver. Press the numbers in order."
+        : selected.detail;
+      $("r-lock").hidden = !locked();
+      $("rover-next").hidden = locked();
+      $("rover-next").textContent = review ? "Back to journal" : s.found.length === 7 ? "View journal →"
+        : s.found.length === 6 ? "Return to signal →" : "Drive to next →";
+      if (locked()) match();
+      if (!find.open) find.showModal();
+    }
+
+    function record() {
+      if (!Traverse.collect(s,site(),code,area.notes)) return;
+      if (site().id !== 6) host.ping(tones[s.found.length]);
+      host.save();
+      hud();
+      focus(s.chosen);
+    }
+
+    action.onclick = () => {
+      if (scan) return;
+      if (dest) { stop(); hud(); host.save(); return; }
+      if (!near()) { route(site()); return; }
+      stop();
+      if (s.found.includes(s.chosen) || site().id === 6) { focus(s.chosen); return; }
+      host.ping(tones[site().id]);
+      if (host.reduced()) { record(); return; }
+      scan = setTimeout(record, 680);
+      hud();
+    };
+    $("rover-next").onclick = () => {
+      find.close();
+      const next = Traverse.next(s,area.sites);
+      if (!next || reviewing) { journal(); return; }
+      choose(next.id);
+      route(next);
+    };
+    find.addEventListener("close", () => {
+      clearInterval(playing);
+      dirty = true;
+      if (!paused()) view.focus({preventScroll:true});
+    });
+
+    function match() {
+      $("r-score").textContent = area.notes.map(n => n+1).join(" · ");
+      $("r-match").textContent = code.length + " of 5 matched";
+      for (const [i, el] of [...$("r-notes").children].entries()) {
+        el.classList.toggle("r-lit",i === area.notes[code.length]);
+      }
+    }
+    function key(n) {
+      if (!locked() || !find.open) return;
+      clearInterval(playing);
+      host.ping(tones[n]);
+      if (area.notes[code.length] === n) {
+        code.push(n);
+        if (code.length === 5) record();
+        else match();
+      } else {
+        code = [];
+        match();
+        $("r-match").textContent = "Signal lost. Start with " + (area.notes[0]+1) + ".";
+      }
+    }
+    for (let i=0; i<8; i++) {
+      const el = node("button", String(i+1));
+      el.onclick = () => key(i);
+      $("r-notes").append(el);
+    }
+    $("r-play").onclick = () => {
+      clearInterval(playing);
+      let i=0;
+      const play = () => {
+        if (i === 5) { clearInterval(playing); match(); return; }
+        const n = area.notes[i++];
+        host.ping(tones[n]);
+        [...$("r-notes").children].forEach((el,j) => el.classList.toggle("r-lit", n === j));
+      };
+      play();
+      playing = setInterval(play,450);
+    };
+
+    // Take an unlabelled frame with the same aspect and viewpoint as the driver.
+    function photo() {
+      const plate = node("canvas");
+      const scale = Math.min(1,1100 / Math.max(view.width,view.height));
+      plate.width = Math.round(view.width*scale);
+      plate.height = Math.round(view.height*scale);
+      plate.getContext("2d").drawImage(view,0,0,plate.width,plate.height);
+      for (const quality of [.92,.76,.5,.3]) {
+        const image = plate.toDataURL("image/jpeg",quality);
+        if (image.startsWith("data:image/jpeg;base64,") && image.length < 590000) return image;
+      }
+      return "";
+    }
+    $("rover-photo").onclick = () => {
+      if (photos.length >= 8) { notify("Eight photos saved. Remove one in the journal."); return; }
+      if (dirty && view.clientWidth && view.clientHeight) paint(performance.now());
+      const image = photo();
+      if (!image) { notify("Photo unavailable"); return; }
+      photos.push({image, label:locationText(s)});
+      host.ping(740);
+      notify("Photo " + photos.length + " in journal · Report cover");
+    };
+    $("rover-finish").onclick = () => {
+      stop();
+      host.save();
+      host.finish();
+    };
+
+    function journal() {
+      stop();
+      $("r-progress").textContent = s.found.length + " / 7 specimens   ·   " + photos.length +
+        " / 8 photos   ·   " + area.gases.join(" + ") + ". Select a specimen to review or set a course.";
+      const entries = $("r-entries"), pictures = $("r-pictures");
+      entries.replaceChildren();
+      pictures.replaceChildren();
+      for (const item of area.sites) {
+        const el = node("button"), known = s.found.includes(item.id);
+        el.disabled = !Traverse.unlocked(s,item.id);
+        const img = node("img");
+        img.src = art.plates[item.id].toDataURL();
+        img.alt = "";
+        el.append(img,node("span", known ? item.name : el.disabled ? "Locked" : "↗ " + item.kind));
+        el.classList.toggle("r-unknown",!known);
+        el.onclick = () => {
+          book.close();
+          if (known) focus(item.id,true);
+          else {
+            choose(item.id);
+            if (!near()) route(item);
+          }
+        };
+        entries.append(el);
+      }
+      photos.forEach(({image,label},i) => {
+        const item = node("div"), img = node("img");
+        img.src = image;
+        img.alt = "Surface at " + label;
+        const save = node("button","Save JPG"), remove = node("button","Remove");
+        save.onclick = () => host.download("rover-"+(i+1)+".jpg",image);
+        remove.onclick = () => { photos.splice(i,1); journal(); };
+        item.append(img,node("p",(i===photos.length-1 ? "Cover · " : "") + label),save,remove);
+        pictures.append(item);
+      });
+      $("r-book-save").disabled = !s.found.length && !photos.length;
+      if (!book.open) book.showModal();
+    }
+    $("rover-journal").onclick = journal;
+    $("r-return").onclick = () => book.close();
+    $("r-book-save").onclick = () => {
+      const doc = document.implementation.createHTMLDocument("Fieldbook · " + mission.planet);
+      const meta = node("meta");
+      meta.name = "viewport"; meta.content = "width=device-width, initial-scale=1";
+      doc.head.prepend(meta);
+      doc.head.append(node("style","body{background:#0c1221;color:#f4f5ef;font:17px/1.6 system-ui;max-width:760px;margin:auto;padding:5%}article{border-top:1px solid #ffffff40;margin-top:30px;padding-top:20px;display:flow-root}small{color:#8cf4e1}article img{width:32%;float:left;margin-right:5%}img{max-width:100%}"));
+      doc.body.append(node("small",mission.planet + "   /   " + mission.code),node("h1",mission.title),
+        node("p",s.found.length + " specimens · " + area.gases.join(" + ") + " · " + area.notes.map(n=>n+1).join("–")));
+      for (const id of s.found) {
+        const entry = node("article"), img = node("img"), item = area.sites[id];
+        img.src = art.plates[id].toDataURL();
+        img.alt = item.kind;
+        entry.append(img,node("small",locationText(item)),node("h2",item.name),node("p",item.detail));
+        doc.body.append(entry);
+      }
+      for (const {image,label} of photos) {
+        const img = node("img");
+        img.src = image; img.alt = "Rover view at " + label;
+        doc.body.append(node("p",label),img);
+      }
+      const charset = node("meta");
+      charset.setAttribute("charset", "utf-8");
+      doc.head.prepend(charset);
+      doc.documentElement.lang = "en";
+      const blob = new Blob(["<!doctype html>",doc.documentElement.outerHTML],{type:"text/html"});
+      const url = URL.createObjectURL(blob);
+      host.download("deepfield-fieldbook.html",url);
+      setTimeout(()=> URL.revokeObjectURL(url),30000);
+    };
+    $("r-help").onclick = () => {
+      stop();
+      $("r-muted").checked = host.muted();
+      $("r-reduce").checked = host.reduced();
+      $("r-guide").showModal();
+    };
+    $("r-muted").onchange = () => $("audio").click();
+    $("r-reduce").onchange = e => host.reduce(e.target.checked);
+
+    function steer(k) {
+      if (dest || scan) stop();
+      drive.add(k);
+      s.orbit = -.17;
+      dirty = true;
+    }
+    for (const el of document.querySelectorAll("[data-drive]")) {
+      const k = el.dataset.drive;
+      el.onpointerdown = e => { el.setPointerCapture(e.pointerId); steer(k); };
+      el.onlostpointercapture = () => drive.delete(k);
+      el.onclick = e => { if (!e.detail) { steer(k); setTimeout(() => drive.delete(k),200); } };
+    }
+    const names = {ArrowUp:"w",ArrowLeft:"a",ArrowRight:"d",ArrowDown:"s"};
+    const driveKey = e => names[e.key] || e.key.toLowerCase();
+    addEventListener("keydown", e => {
+      if (!active() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (paused()) {
+        if (find.open && /^[1-8]$/.test(e.key) && !e.repeat) key(+e.key-1);
+        return;
+      }
+      const k = driveKey(e);
+      if (["w","a","s","d"].includes(k)) steer(k);
+      else if (e.repeat) return;
+      else if (k === "j") journal();
+      else if (k === "p") $("rover-photo").click();
+      else if (k === "[" || k === "]") cycle(k === "[" ? -1 : 1);
+      else if (k === " " && !e.target.closest("button")) action.click();
+      else if (k === "escape") stop();
+      else return;
+      e.preventDefault();
+    });
+    addEventListener("keyup", e => drive.delete(driveKey(e)));
+    addEventListener("blur", () => { if (active()) stop(); });
+    view.onpointerdown = e => {
+      if (scan) return;
+      view.setPointerCapture(e.pointerId);
+      drag = {x:e.clientX,y:e.clientY,orbit:s.orbit};
+    };
+    view.onpointermove = e => {
+      if (!drag) return;
+      if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5) drag.moved = true;
+      if (drag.moved) {
+        s.orbit = drag.orbit - 5*(e.clientX-drag.x)/view.clientWidth;
+        dirty = true;
+      }
+    };
+    view.onpointerup = e => {
+      if (!drag || drag.moved) return;
+      const id = art.pick(e.offsetX/view.clientWidth,e.offsetY/view.clientHeight);
+      if (id >= 0) {
+        const {x,z} = Terrain.coords(id);
+        route(Traverse.constrain(x,z));
+      } else notify("Tap the ground to drive");
+    };
+    view.onlostpointercapture = () => { drag = null; };
+    radar.onclick = e => {
+      const r = radar.clientWidth/2, unit = Traverse.radius / (r * (1-28/radar.width));
+      const p = Traverse.constrain(512+(e.offsetX-r)*unit,512+(e.offsetY-r)*unit);
+      const closest = area.sites.filter(item=>Traverse.unlocked(s,item.id))
+        .sort((a,b)=>Traverse.distance(a,p)-Traverse.distance(b,p))[0];
+      if (Traverse.distance(p,closest)<Math.max(20,unit*10)) choose(closest.id);
+      else route(p);
+    };
+    return {active,enter,setup,cover:()=>photos.at(-1)?.image,
+      draft:()=>Traverse.snapshot(area,s,active()),samples:()=>Traverse.report(s,area,mission.source)};
+  }
+  return {create};
+})();
+
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -1432,7 +2673,7 @@ if (typeof module !== "undefined") module.exports = Survey;
   }
 
   function save() {
-    send("draft", Survey.snapshot(mission, stations, choice, landed));
+    send("draft", {...Survey.snapshot(mission, stations, choice, landed), rover: rover.draft()});
   }
 
   function notice(message) {
@@ -1841,6 +3082,8 @@ if (typeof module !== "undefined") module.exports = Survey;
         : "Scan three sites to trace the signal. Use the markers or tap terrain to move the next receiver.";
     action.textContent = landed ? embedded ? "Create story" : "Save report" : landing()
       ? "Land at " + (choice + 1) : "Scan site " + labels[count];
+    $("sites").hidden = landed;
+    $("deploy-rover").hidden = !landed;
     $("report").hidden = !landed;
     $("report").textContent = embedded ? "Save report" : "Save photo";
     $("undo").disabled = !count && !selected;
@@ -1914,7 +3157,8 @@ if (typeof module !== "undefined") module.exports = Survey;
     if (!landed) return;
     let record;
     try {
-      record = Survey.report(mission, stations, renderer.map, photograph());
+      record = Survey.report(mission, stations, renderer.map, rover.cover() || photograph());
+      record.samples = rover.samples();
     } catch {
       notice("Could not save the landscape. Retry in a browser with canvas image export.");
       return;
@@ -1935,6 +3179,13 @@ if (typeof module !== "undefined") module.exports = Survey;
     mission = Survey.create(data);
     renderer = Landscape.create(mission, screen, map);
     ({stations, choice, landed} = Survey.restore(mission, data.draft));
+    rover.setup(mission, data);
+    const demo = !embedded && location.hash === "#rover" && !data.name;
+    if (demo) {
+      for (const p of mission.sites) stations.push(Survey.sample(mission, stations, p));
+      choice = mission.candidates.indexOf(mission.source);
+      landed = true;
+    }
     resetPlan();
     camera = landed ? approach() : home();
     $("world").textContent = mission.planet;
@@ -1949,6 +3200,7 @@ if (typeof module !== "undefined") module.exports = Survey;
     sizeTerrain();
     refresh();
     animateShard();
+    if (landed && (demo || data.draft?.rover?.active)) rover.enter();
   }
 
   function travel(seconds) {
@@ -2080,7 +3332,7 @@ if (typeof module !== "undefined") module.exports = Survey;
   }
   const keyName = e => e.key === "=" ? "+" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
   addEventListener("keydown", e => {
-    if (document.querySelector("dialog[open]")) return;
+    if (rover.active() || document.querySelector("dialog[open]")) return;
     const key = keyName(e);
     if (key === "Escape" && expanded) setExpanded(false);
     else if ((e.metaKey || e.ctrlKey) && key === "z") $("undo").click();
@@ -2101,6 +3353,13 @@ if (typeof module !== "undefined") module.exports = Survey;
     document.body.classList.add("embedded");
     $("new").hidden = $("brand").hidden = $("hub").hidden = true;
   }
+  const rover = Rover.create({
+    embedded, save, ping, download, finish: () => exportReport(true),
+    enter() { stopFlight(); setExpanded(false); camera = approach(); },
+    exit() { sizeTerrain(); refresh(); animateShard(); },
+    reduced: () => reduced, muted: () => muted,
+    reduce(value) { reduced = $("reduced").checked = value; },
+  });
   open(input || {});
 })();
 </script>

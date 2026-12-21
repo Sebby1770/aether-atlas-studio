@@ -1,0 +1,76 @@
+<section id="rover" aria-label="Rover expedition" hidden>
+  <canvas id="rover-view" tabindex="0" aria-label="Tap terrain to drive or drag to orbit the rover. Arrow keys steer. Space to drive or scan."></canvas>
+  <div class="shade"></div>
+  <div class="r-head">
+    <button id="rover-exit">← Landing</button>
+    <nav aria-label="Rover tools">
+      <button id="rover-photo" title="Take field photo (P)" aria-label="Take field photo"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="rover-journal"><svg viewBox="0 0 24 24"><path d="M4 4q3-2 8 1 5-3 8-1v16q-3-2-8 0-5-2-8 0zM12 5v15"/></svg>Journal <span id="r-count"></span></button>
+      <button id="r-help" class="round" aria-label="Driving guide and settings">?</button>
+    </nav>
+  </div>
+  <div class="r-heading">
+    <div id="r-world" class="label"></div>
+    <h1 id="r-title"></h1>
+    <p id="r-brief"></p>
+  </div>
+  <canvas id="rover-map" width="386" height="386" aria-label="Radar. Tap a marker to choose a specimen, or tap elsewhere to drive. North is up."></canvas>
+  <div id="r-mark" hidden></div>
+  <div class="r-dash">
+    <div class="r-pilot">
+      <div class="label" id="r-speed"></div>
+      <div class="r-drive" role="group" aria-label="Manual drive">
+        <button data-drive="a" aria-label="Steer left">←</button>
+        <button data-drive="w" aria-label="Forward">↑</button>
+        <button data-drive="s" aria-label="Reverse">↓</button>
+        <button data-drive="d" aria-label="Steer right">→</button>
+      </div>
+    </div>
+    <button id="rover-finish"></button>
+    <div class="r-route">
+      <button id="r-prev" aria-label="Previous site">‹</button>
+      <div><div id="r-site" class="label"></div><strong id="r-name"></strong></div>
+      <button id="r-next" aria-label="Next site">›</button>
+      <button class="primary" id="rover-action"></button>
+    </div>
+  </div>
+  <div id="r-status" role="status"></div>
+</section>
+<dialog id="r-guide" aria-labelledby="r-guide-title">
+  <button class="round close" aria-label="Close guide">×</button>
+  <h2 id="r-guide-title">Drive the basin</h2>
+  <p>Collect six specimens. The seventh site opens at the transmitter when you bring back the five notes of the signal.</p>
+  <p>Hold the arrows or WASD to drive. Tap the ground to set a route or drag to look around. Select a dot on the radar or use [ and ] to change sites. Space starts or stops guidance and scans within 32 m. Manual steering cancels guidance.</p>
+  <p>P takes a photo. J opens the journal. Download your fieldbook before leaving to keep all the photos. The last photo illustrates your report.</p>
+  <label class="check"><input type="checkbox" id="r-muted">Mute sounds</label>
+  <label class="check"><input type="checkbox" id="r-reduce">Reduce motion and skip travel</label>
+</dialog>
+<dialog id="r-find" aria-labelledby="r-find-name">
+  <button class="round close" aria-label="Close specimen">×</button>
+  <div id="r-plate"></div>
+  <div class="r-finding">
+    <div id="r-kind" class="label"></div>
+    <h2 id="r-find-name"></h2>
+    <div class="label" id="r-position"></div>
+    <p id="r-detail"></p>
+    <div id="r-lock" hidden>
+      <button id="r-play">▷ Hear call</button>
+      <strong id="r-score"></strong>
+      <div id="r-notes"></div>
+      <p role="status" id="r-match"></p>
+    </div>
+    <button id="rover-next" class="primary"></button>
+  </div>
+</dialog>
+<dialog id="r-book" aria-labelledby="r-book-title">
+  <button class="round close" aria-label="Close journal">×</button>
+  <div id="r-place" class="label"></div>
+  <h2 id="r-book-title">Field journal</h2>
+  <p id="r-progress"></p>
+  <div id="r-entries"></div>
+  <div id="r-pictures"></div>
+  <div class="r-tools">
+    <button id="r-book-save" class="primary">Save fieldbook</button>
+    <button id="r-return">Keep exploring</button>
+  </div>
+</dialog>

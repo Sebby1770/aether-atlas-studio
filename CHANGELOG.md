@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a six-wheel rover and a 440-metre basin at the Deepfield landing site. Steer manually, orbit the camera, follow a guided route or drive to a point on the radar.
+- Added six procedural specimen studies, a musical transmitter challenge and a photo journal with standalone HTML export. Connected the atmospheric target and beacon melody to the expedition and added sample locations and field photos to landing reports.
+- Added Studio and offline shortcuts via `#rover`, compact expedition drafts, a reduced-motion travel mode and route tests across 30 worlds.
+
 - Added Deepfield, a procedural surface survey with movable receivers, three-range positioning, a landing challenge, terrain photography and report export.
 - Connected the survey to the Studio library and the four-stage mission. Added offline packaging, automated build comparisons and tests for survey geometry, draft restoration and server delivery.
 

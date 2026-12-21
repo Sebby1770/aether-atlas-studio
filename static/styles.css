@@ -449,3 +449,5 @@ body.scoring nav #undo, body.scoring nav #redo { display: none }
   nav button span { display: none }
   .brand { font-size: 22px }
 }
+
+@media (max-width: 1160px) { .rover-link { display: none } }

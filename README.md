@@ -2,6 +2,21 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
+## Deepfield rover expedition
+
+**[Drive the rover locally](http://127.0.0.1:8765/deepfield#rover)** · [Download the complete offline expedition](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/deepfield.html)
+
+![A six-wheel rover approaching a crystal on Amethyst Reach, with a ringed moon above the mountains](docs/rover.jpg)
+
+Start at the transmitter with **Rover** in the Studio header or **Library → Drive the rover**. To earn your landing, start the survey instead and select **Explore by rover** after triangulating the signal. Both routes work offline in the downloaded file. Append `#rover` to its address to skip the survey.
+
+1. **Scan the crystal.** The first site is within reach. Inspect its magnified structure, then choose **Drive to next**. Guidance brakes within scanning distance. Take the wheel at any time.
+2. **Explore the basin.** Hold WASD, the arrow keys or the on-screen controls. Drag to orbit the camera. Tap the terrain to set a destination or a radar dot to select a site. Use [ and ] to switch sites and Space to drive, stop or scan. The guide under **?** includes sound and reduced-motion settings. Reduced motion skips guided travel.
+3. **Wake the transmitter.** Scan six specimens within 32 metres. Return to the centre of the basin and repeat the five-note call on the numbered keys. A visible sequence lets you solve it with the sound off.
+4. **Keep a fieldbook.** Press P to photograph the scene, then J to review finds, save individual JPEGs or download an illustrated offline HTML journal. It holds eight photos. Save it before leaving the page. The latest shot becomes the report cover. Without a rover photo the report uses the original landing image.
+
+In [the connected mission](https://sebby1770.github.io/murmurarium/deepfield.html), the selected atmospheric molecule changes the mineral and terrain colours. The radio reply changes the resonator and the call you play. The report includes coordinates and observations for all recovered specimens. Compact mission drafts store the rover position and finds separately from the photos, which stay in this session. All readings and organisms are fictional.
+
 ## Deepfield surface survey
 
 **[Play the connected expedition](https://sebby1770.github.io/murmurarium/deepfield.html)** · [Download the offline survey](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/deepfield.html) · [Open a local survey](http://127.0.0.1:8765/deepfield)

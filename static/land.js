@@ -32,7 +32,7 @@
   }
 
   function save() {
-    send("draft", Survey.snapshot(mission, stations, choice, landed));
+    send("draft", {...Survey.snapshot(mission, stations, choice, landed), rover: rover.draft()});
   }
 
   function notice(message) {
@@ -441,6 +441,8 @@
         : "Scan three sites to trace the signal. Use the markers or tap terrain to move the next receiver.";
     action.textContent = landed ? embedded ? "Create story" : "Save report" : landing()
       ? "Land at " + (choice + 1) : "Scan site " + labels[count];
+    $("sites").hidden = landed;
+    $("deploy-rover").hidden = !landed;
     $("report").hidden = !landed;
     $("report").textContent = embedded ? "Save report" : "Save photo";
     $("undo").disabled = !count && !selected;
@@ -514,7 +516,8 @@
     if (!landed) return;
     let record;
     try {
-      record = Survey.report(mission, stations, renderer.map, photograph());
+      record = Survey.report(mission, stations, renderer.map, rover.cover() || photograph());
+      record.samples = rover.samples();
     } catch {
       notice("Could not save the landscape. Retry in a browser with canvas image export.");
       return;
@@ -535,6 +538,13 @@
     mission = Survey.create(data);
     renderer = Landscape.create(mission, screen, map);
     ({stations, choice, landed} = Survey.restore(mission, data.draft));
+    rover.setup(mission, data);
+    const demo = !embedded && location.hash === "#rover" && !data.name;
+    if (demo) {
+      for (const p of mission.sites) stations.push(Survey.sample(mission, stations, p));
+      choice = mission.candidates.indexOf(mission.source);
+      landed = true;
+    }
     resetPlan();
     camera = landed ? approach() : home();
     $("world").textContent = mission.planet;
@@ -549,6 +559,7 @@
     sizeTerrain();
     refresh();
     animateShard();
+    if (landed && (demo || data.draft?.rover?.active)) rover.enter();
   }
 
   function travel(seconds) {
@@ -680,7 +691,7 @@
   }
   const keyName = e => e.key === "=" ? "+" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
   addEventListener("keydown", e => {
-    if (document.querySelector("dialog[open]")) return;
+    if (rover.active() || document.querySelector("dialog[open]")) return;
     const key = keyName(e);
     if (key === "Escape" && expanded) setExpanded(false);
     else if ((e.metaKey || e.ctrlKey) && key === "z") $("undo").click();
@@ -701,5 +712,12 @@
     document.body.classList.add("embedded");
     $("new").hidden = $("brand").hidden = $("hub").hidden = true;
   }
+  const rover = Rover.create({
+    embedded, save, ping, download, finish: () => exportReport(true),
+    enter() { stopFlight(); setExpanded(false); camera = approach(); },
+    exit() { sizeTerrain(); refresh(); animateShard(); },
+    reduced: () => reduced, muted: () => muted,
+    reduce(value) { reduced = $("reduced").checked = value; },
+  });
   open(input || {});
 })();

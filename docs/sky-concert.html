@@ -1501,10 +1501,10 @@ const Landscape = (() => {
     };
   }
 
-  function create(scene, screen, radar) {
+  function create(scene, screen, radar, basin) {
     const bio = Terrain.biomes[scene.id];
     const rand = Terrain.random(141 + scene.id * 7 + (scene.seed || 0));
-    const map = Terrain.generate(scene.id, scene.seed);
+    const map = basin || Terrain.generate(scene.id, scene.seed);
     const colors = shade(map, bio, rand);
     const sky = makeSky(scene, bio, rand);
     const fog = rgb(bio.sky[3]);
@@ -1535,6 +1535,7 @@ const Landscape = (() => {
       ceiling = new Int32Array(w);
       focal = Math.min(w * .686, h * 1.25);
       vertical = Math.max(h * .77, focal);
+      if (basin) focal = vertical = Math.max(h * .53, focal);
     }
 
     // Follow a filtered ground height so crossing a narrow spur doesn't
@@ -1555,7 +1556,7 @@ const Landscape = (() => {
     function view(pose) {
       const {x, z, yaw} = pose;
       const target = pose.target || pose;
-      const altitude = Math.max(map[cell(x, z)] + 15, pose.lift + meanHeight(target.x, target.z));
+      const altitude = pose.altitude ?? Math.max(map[cell(x, z)] + 15, pose.lift + meanHeight(target.x, target.z));
       const horizon = Math.round(h * pose.horizon);
       const co = Math.cos(yaw), si = Math.sin(yaw);
       camera = {x, z, yaw, co, si, horizon, altitude};
@@ -1601,14 +1602,17 @@ const Landscape = (() => {
     }
 
     function project(key) {
+      return point(coords(key), map[key]);
+    }
+
+    function point(p, elevation) {
       const {x, z, co, si, horizon, altitude} = camera;
-      const p = coords(key);
       const dx = delta(p.x - x), dz = delta(p.z - z);
       const depth = dx * si - dz * co;
       if (depth < 4) return null;
       const u = w / 2 + (dx * co + dz * si) * focal / depth;
-      const v = horizon + (altitude - map[key]) * vertical / depth;
-      return {x: u, y: v};
+      const v = horizon + (altitude - elevation) * vertical / depth;
+      return {x: u, y: v, depth, scale: focal / depth};
     }
 
     function minimap(path, active) {
@@ -1722,7 +1726,7 @@ const Landscape = (() => {
     function background() {
       ctx.drawImage(overlay.canvas, 0, 0);
     }
-    return {map, bio, resize, view, draw, pick, center, marker, chart, project, background};
+    return {map, bio, resize, view, draw, pick, center, marker, chart, project, point, background};
   }
   return {create};
 })();

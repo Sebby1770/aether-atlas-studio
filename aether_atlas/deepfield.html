@@ -9,7 +9,7 @@
   <style>{{styles}}</style>
 </head>
 <body>
-<main>
+<main id="survey">
   <canvas id="terrain" tabindex="0" aria-label="Survey terrain. Tap to position a receiver, drag to look around. Use W and S to travel, arrows to turn, Enter to scan."></canvas>
   <div class="shade"></div>
   <header>
@@ -62,6 +62,7 @@
         <p id="hint"></p>
       </div>
       <div class="stations" id="sites" role="group" aria-label="Survey readings"></div>
+      <button id="deploy-rover" class="primary" hidden>Explore by rover →</button>
       <div class="actions">
         <button id="advance" class="primary"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         <button id="report" class="quiet" hidden>Save report</button>
@@ -69,6 +70,7 @@
     </div>
   </section>
 </main>
+{{rover}}
 <dialog id="mission" aria-labelledby="mission-title">
   <button class="round close" aria-label="Close new mission">×</button>
   <h2 id="mission-title">Choose a system</h2>
