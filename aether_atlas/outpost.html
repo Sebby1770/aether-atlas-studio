@@ -1,0 +1,96 @@
+<section id="outpost" aria-label="Moonfall outpost" hidden>
+  <div class="m-bar">
+    <div class="m-logo">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M23 4a14 14 0 1 0 6 21A14 14 0 0 1 23 4Z"/><path d="m23 10 1.8 4.2L29 16l-4.2 1.8L23 22l-1.8-4.2L17 16l4.2-1.8Z"/></svg>Moonfall
+    </div>
+    <nav aria-label="Expedition">
+      <button id="base-landing">← Landing</button>
+      <button id="base-rover">Rover</button>
+    </nav>
+    <nav aria-label="Outpost tools">
+      <button id="base-help" aria-label="How to play and settings" aria-haspopup="dialog" title="How to play">?</button>
+      <button id="base-photo" aria-label="Take outpost photo" title="Set report cover (P)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg><span>Photo</span>
+      </button>
+      <button id="base-finish"></button>
+    </nav>
+  </div>
+  <div class="m-stage">
+    <canvas id="base-view" tabindex="0" aria-label="Lunar construction grid. Choose a hex by tapping or using the arrow keys. Enter builds. Q and E orbit the camera."></canvas>
+    <div class="m-place">
+      <div class="label" id="base-world"></div>
+      <h1 id="base-name"></h1>
+      <div id="base-day"></div>
+    </div>
+    <div id="base-message" role="status"></div>
+    <div class="m-camera" role="group" aria-label="Camera">
+      <button id="base-left" title="Rotate left (Q)" aria-label="Rotate left"><svg viewBox="0 0 24 24"><path d="m3 12 4-5m-4 5 5 4m-5-4c2-8 21-5 18 1-1 3-4 4-8 4"/></svg></button>
+      <button id="base-right" title="Rotate right (E)" aria-label="Rotate right"><svg viewBox="0 0 24 24"><path d="m21 12-4-5m4 5-5 4m5-4c-2-8-21-5-18 1 1 3 4 4 8 4"/></svg></button>
+      <button id="base-zoom" title="Inspect site (Z)" aria-label="Inspect site" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></svg></button>
+      <button id="base-map" title="Overhead view (M)" aria-label="Overhead view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button>
+    </div>
+    <button id="base-download" hidden>Save JPEG ↓</button>
+  </div>
+  <div class="m-resources" role="group" aria-label="Current reserves">
+    <div><span><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3q4 2 3 7"/></svg>Crew</span><strong id="base-crew"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4m-8 4v10"/></svg>Alloy</span><strong id="base-alloy"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><path d="M5 18C-1 6 14 6 20 3c0 11-4 20-15 15Zm-2 3 11-11"/></svg>Meals</span><strong id="base-food"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8L20 9h-7Z"/></svg>Grid</span><strong id="base-power"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="2"/><path d="M22 10v4M6 10v4m4-4v4m4-4v4"/></svg>Stored</span><strong id="base-charge"></strong></div>
+  </div>
+  <aside id="base-planner" aria-label="Station planning">
+    <section class="m-objective" aria-live="polite">
+      <div class="m-between">
+        <div id="base-mission" class="label">First transmission</div>
+        <div id="base-checks" aria-hidden="true"></div>
+      </div>
+      <h2 id="base-status"></h2>
+      <p id="base-advice"></p>
+    </section>
+    <section class="m-yard">
+      <div class="m-between">
+        <div class="label" id="module-title">Construction · alloy cost</div>
+        <button id="base-undo" title="Undo last action (U)">↶ Undo</button>
+      </div>
+      <div id="base-modules" role="group" aria-labelledby="module-title"></div>
+      <div class="m-decision">
+        <div class="m-plot" role="status">
+          <strong id="base-plot"></strong>
+          <p id="base-effect"></p>
+        </div>
+        <button class="primary" id="base-build"></button>
+      </div>
+    </section>
+    <section class="m-cycle">
+      <div class="m-between">
+        <div class="label">Power forecast · kW</div>
+        <button id="base-ledger" aria-haspopup="dialog">Details ↗</button>
+      </div>
+      <div id="base-forecast"></div>
+      <button id="base-step" class="primary"></button>
+    </section>
+  </aside>
+</section>
+<dialog id="base-guide" aria-labelledby="base-guide-title">
+  <button class="round close" aria-label="Close guide">×</button>
+  <h2 id="base-guide-title">First transmission</h2>
+  <p>Bring six crew through dusk and night with a working battery, greenhouse and relay. The dish sends its first signal at dawn. Keep building to sustain three nights in a row.</p>
+  <p>Choose a module. A hologram suggests a site. Tap any open hex beside the station to move the plan, then confirm. A blue ice deposit boosts crops, gold ridges boost sunlight and orange seams boost drills. Select a structure to recycle it at full cost if its neighbours can still reach the hub.</p>
+  <p>Advance time to produce supplies. Two settlers arrive each bright shift with beds, power and four spare meals. Each group of three eats one meal per shift. Shortages evacuate two crew. The hub always salvages two alloy. Check Details to plan around eclipses.</p>
+  <p>Arrows select sites. Keys 1–6 choose modules. Enter builds, Space advances time and U undoes a move. Q and E rotate, Z inspects, M tilts and P sets the photo cover.</p>
+  <p id="base-origin"></p>
+  <label class="check"><input id="base-muted" type="checkbox">Mute tones</label>
+  <label class="check"><input id="base-reduced" type="checkbox">Reduce motion</label>
+</dialog>
+<dialog id="base-stats" aria-labelledby="base-stats-title">
+  <button class="round close" aria-label="Close forecast">×</button>
+  <h2 id="base-stats-title">Next four shifts</h2>
+  <p id="base-grid"></p>
+  <table>
+    <thead><tr><th>Shift</th><th>Net kW</th><th>kWh left</th><th>Meals left</th></tr></thead>
+    <tbody id="base-rows"></tbody>
+  </table>
+  <p id="base-warning"></p>
+  <p id="base-log"></p>
+  <p>The forecast keeps the current layout. Each game day compresses a full cycle into four one-hour shifts. Solar arrays and the hub charge storage by day. Drills and crops run at dawn and noon. Dusk gives 20% sunlight and the night gives none.</p>
+</dialog>

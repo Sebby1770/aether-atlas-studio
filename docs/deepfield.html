@@ -347,6 +347,185 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
   .r-drive { display: grid; grid-template-columns: repeat(2,1fr) }
   #rover-finish { padding: 0 7px; font-size: 12px }
 }
+
+#deployments { display:flex; gap:8px; align-items:stretch }
+#deploy-outpost { background:#122335cb; color:#bcf7ff; border-color:#a5f8ff9f }
+#deploy-outpost:hover { background:#154661 }
+#deployments .primary { padding-inline:16px; width:auto; flex:auto }
+#rover-outpost { color:var(--ice) }
+@media(max-width:1100px) and (min-width:701px) {
+  #deployments { flex-direction:column }
+  #deployments .primary { min-height:38px; font-size:13px; padding:0 10px }
+}
+@media(max-width:700px) {
+  #deployments .primary { min-height:40px; padding-inline:7px; font-size:13px }
+}
+@media(max-width:490px) {
+  .r-head nav, .r-head { gap:4px }
+  .r-head button { font-size:12px; padding:0 7px }
+  #rover-exit span, #rover-journal svg { display:none }
+  #rover-exit { min-width:34px; font-size:18px }
+}
+#outpost {
+  --faint:#a7b0c6; --line:#e0edff20;
+  --bar:clamp(56px,7.35vh,75px);
+  --side:clamp(322px,26.5vw,420px);
+  --gap:clamp(16px,1.6vw,30px);
+  background:#090f1b;
+  display:grid; grid-template-columns:minmax(0,1fr) var(--side);
+  grid-template-rows:var(--bar) 1fr clamp(74px,10vh,105px);
+  height:100vh; height:100dvh; min-height:615px; user-select:none;
+}
+.m-bar, .m-logo,.m-between,.m-camera,.m-resources,.m-resources span,#base-checks { display:flex; align-items:center }
+.m-bar { grid-column:1/-1; justify-content:space-between; padding:0 var(--gap); gap:24px; border-bottom:1px solid var(--line) }
+.m-logo { gap:10px; font-size:22px; font-weight:570; letter-spacing:-.047em }
+.m-logo svg { color:#ffb565; width:30px; height:30px; stroke-width:1.5 }
+.m-bar nav:first-of-type { margin-right:auto; gap:0; border-left:1px solid var(--line); padding-left:12px }
+.m-bar nav:first-of-type button { color:#c4cbdb; border-color:transparent; background:transparent; font-size:13px; padding:0 10px }
+.m-bar nav:first-of-type button:hover { color:var(--ice) }
+#base-help { font-size:17px; padding:0; width:38px; border-radius:50% }
+#base-finish { color:var(--ice); background:#8cf4e10e; border-color:#8cf4e16e }
+#base-finish:hover { background:#8cf4e126 }
+#outpost button { touch-action:manipulation }
+.m-stage { position:relative; overflow:hidden; grid-column:1; grid-row:2 }
+#base-view { display:block; width:100%; height:100%; position:absolute; inset:0; touch-action:none; cursor:crosshair; outline-offset:-3px }
+.m-place { position:absolute; top:clamp(20px,3vw,52px); left:clamp(20px,3vw,60px); width:59%; text-shadow:0 2px 16px #06091b9c; pointer-events:none }
+.m-place>* { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#base-name { font-size:clamp(30px,min(4vw,6.3vh),74px); letter-spacing:-.05em; margin:9px 0 11px; line-height:1.13; font-weight:520 }
+#base-day { font:13px var(--mono); letter-spacing:.025em; color:#fff7e6 }
+.m-camera { position:absolute; bottom:16px; left:18px; gap:5px; border:1px solid #ffffff38; padding:4px; border-radius:12px; background:#070c1cac; backdrop-filter:blur(10px) }
+.m-camera button { width:38px; min-height:37px; border:none; padding:0; background:transparent }
+.m-camera button[aria-pressed=true] { background:#22444e; color:var(--ice) }
+#base-download { position:absolute; bottom:17px; right:18px }
+#base-message { position:absolute; bottom:13%; left:50%; transform:translateX(-50%); background:#070d1aec; border:1px solid var(--edge); padding:9px 14px; border-radius:12px; text-align:center; color:#f3fbff; font-size:14px; max-width:90%; width:max-content; pointer-events:none }
+#base-message:empty { display:none }
+.m-resources { grid-column:1; grid-row:3; justify-content:space-evenly; border-top:1px solid var(--line); background:#0a111f }
+.m-resources > div { padding-left:clamp(12px,2vw,45px); flex:auto; border-left:1px solid var(--line) }
+.m-resources > div:first-child { border:none }
+.m-resources span { gap:6px; font:11px var(--mono); letter-spacing:.07em; text-transform:uppercase; color:#bcc8dc; margin-bottom:5px }
+.m-resources svg { width:16px; height:16px; color:var(--ice) }
+.m-resources > div:nth-child(2) svg, .m-resources > div:nth-child(4) svg { color:var(--amber) }
+.m-resources strong { font-size:clamp(18px,1.55vw,25px); letter-spacing:-.03em; font-variant-numeric:tabular-nums; font-weight:540 }
+.m-resources small { font:12px var(--mono); color:var(--ice); margin-left:6px; letter-spacing:-.05em }
+#base-planner { grid-column:2; grid-row:2/4; display:flex; flex-direction:column; justify-content:space-between; gap:10px; border-left:1px solid var(--line); padding:var(--gap); background:#0d1524; overflow:auto }
+#base-planner p { color:#b9c3d7; line-height:1.42; font-size:13px; text-wrap:pretty }
+#base-planner .label { font-size:10.5px; color:var(--faint); letter-spacing:.105em }
+#base-planner #base-mission { color:var(--ice) }
+.m-between { justify-content:space-between; gap:8px }
+#base-status { font-size:clamp(21px,1.86vw,31px); margin:7px 0; font-weight:540 }
+#base-checks { gap:4px }
+#base-checks i { display:inline-block; height:6px; width:11px; border-radius:1px; background:#384156 }
+#base-checks i.ready { background:var(--ice) }
+.m-yard,.m-cycle { padding-top:clamp(7px,1.8vh,26px); border-top:1px solid var(--line) }
+.m-between button { padding:0 4px; font-size:12px; min-height:28px; background:none; color:#dfe9ff; border-color:transparent }
+#base-modules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:8px 0 16px }
+#base-modules button { position:relative; flex-direction:column; gap:0; background:#141f32; border:1px solid #26364c; padding:4px 0 8px; min-height:76px; font-size:12px; letter-spacing:-.025em; overflow:hidden; justify-content:flex-end; border-radius:11px }
+#base-modules button[aria-pressed=true] { background:#1d3b44; border-color:var(--ice); color:#afffee }
+#base-modules button:hover { border-color:var(--ice) }
+#base-modules canvas { display:block; height:clamp(52px,7.6vh,92px); width:100%; object-fit:contain }
+#base-modules small { position:absolute; top:6px; right:6px; padding:1px 4px; font:11px var(--mono); color:#ffd6a0; background:#141827da; border-radius:5px }
+#base-plot { font-size:15px; font-weight:580; margin-bottom:4px; display:block }
+#base-effect { min-height:2.83em }
+#base-planner .primary { min-height:clamp(42px,5.8vh,55px); margin-top:12px; padding:0 12px }
+#base-build { background:var(--ice); border-color:var(--ice); color:#0b2424 }
+#base-build:hover:not(:disabled) { background:#bdfff4 }
+#base-forecast { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:5px }
+#base-forecast div { display:flex; flex-direction:column; gap:3px; padding-top:6px; border-top:2px solid #334059; font:11px var(--mono); color:#a7b5ce }
+#base-forecast div:first-child { border-color:var(--amber); color:var(--paper) }
+#base-forecast b { font:500 15px var(--mono); color:var(--ice) }
+#base-forecast .loss,#outpost .loss { color:#ffbe7d }
+#base-forecast .fault,#outpost .fault,#base-stats .fault { color:#ff978c }
+#base-stats table { border-collapse:collapse; width:100%; text-align:right; font:13px var(--mono) }
+#base-stats td,#base-stats th { border-bottom:1px solid var(--line,#ffffff29); padding:9px 1px }
+#base-stats td:first-child,#base-stats th:first-child { text-align:left }
+#base-stats th { font-size:11px; color:var(--ice) }
+#base-guide-title, #base-stats-title { margin-right:35px }
+@media(min-width:821px) and (max-height:780px) {
+  #outpost { --gap:15px }
+  #base-planner { gap:7px }
+  #base-modules { margin:4px 0 9px }
+  #base-modules button { padding-bottom:5px; min-height:64px }
+  #base-modules canvas { height:clamp(42px,7.1vh,56px) }
+  #base-status { font-size:21px; margin:5px 0 }
+  #base-planner p { font-size:12px }
+  .m-yard,.m-cycle { padding-top:6px }
+  #base-planner .primary { margin-top:6px }
+}
+@media(max-width:1050px) {
+  .m-resources > div { padding-left:10px }
+  .m-resources span { font-size:10px; gap:4px }
+  .m-resources small { font-size:10px; margin-left:4px }
+  .m-resources strong { font-size:16px }
+}
+@media(max-width:820px) {
+  #outpost { --bar:50px; --gap:13px; grid-template-columns:1fr; grid-template-rows:var(--bar) minmax(310px,1fr) 59px auto; min-height:655px; height:auto; min-height:max(655px,100dvh) }
+  .m-stage { min-height:clamp(310px,calc(100dvh - 470px),720px) }
+  .m-bar { gap:5px }
+  .m-logo { font-size:18px; gap:6px }
+  .m-logo svg { width:24px; height:24px }
+  .m-bar button,.m-bar nav:first-of-type button { min-height:34px; padding:0 9px; font-size:13px }
+  .m-bar nav:first-of-type { padding-left:0; border:none }
+  #base-help { width:34px }
+  #base-name { font-size:clamp(23px,5.6vw,33px); margin:3px 0 5px }
+  #base-world { font-size:9px; letter-spacing:.08em }
+  #base-day { font-size:11px }
+  .m-camera { left:10px; bottom:7px; gap:3px; padding:2px }
+  .m-camera button { width:32px; min-height:32px }
+  .m-place { left:15px; top:15px }
+  #base-download { bottom:8px; right:10px; font-size:12px; padding:0 8px; min-height:34px }
+  .m-resources { padding-block:9px }
+  .m-resources svg { width:14px; height:14px }
+  .m-resources span { margin-bottom:3px }
+  #base-planner { grid-column:1; grid-row:4; display:flex; gap:9px; padding:12px var(--gap); border-left:0; border-top:1px solid var(--line); overflow:visible }
+  #base-mission { display:none }
+  #base-checks { float:right; position:absolute; right:var(--gap); margin-top:16px }
+  #base-status { font-size:18px; margin:0 0 3px }
+  #base-planner p { font-size:12px }
+  .m-yard,.m-cycle { padding:0; border:0 }
+  #base-modules { grid-template-columns:repeat(6,minmax(0,1fr)); margin:3px 0 9px; gap:4px }
+  #base-modules button { min-height:64px; border-radius:7px; padding:2px 0 4px; font-size:11px }
+  #base-modules canvas { height:clamp(46px,10vw,80px) }
+  #base-modules small { font-size:10px; top:2px; right:2px }
+  .m-decision,.m-cycle { display:grid; grid-template-columns:minmax(0,1fr) 38%; align-items:center; gap:0 11px }
+  #base-plot { font-size:13px; margin:0 }
+  #base-effect { min-height:0 }
+  #base-planner .primary { min-height:47px; white-space:normal; font-size:13px; margin:0; line-height:1.23 }
+  #base-planner #base-step { grid-row:1/3; grid-column:2; padding-inline:4px }
+  #base-forecast { margin:0 }
+  #base-forecast div { font-size:10px; gap:2px; padding-top:4px }
+  #base-forecast b { font-size:13px }
+  #base-planner .label { font-size:9.5px }
+}
+@media(max-width:540px) {
+  #outpost { --gap:10px }
+  .m-bar { gap:3px }
+  .m-logo, #base-photo span { display:none }
+  .m-bar nav:first-of-type button,.m-bar button { padding:0 7px; font-size:12px }
+  .m-resources > div { padding-left:7px }
+  .m-resources span { font-size:9px; letter-spacing:0 }
+  .m-resources strong { font-size:14px }
+  #base-modules button { font-size:10px }
+  #base-modules [data-module=greenhouse] span { font-size:0 }
+  #base-modules [data-module=greenhouse] span::before { content:"Farm"; font-size:10px }
+  #base-forecast div { font-size:9px }
+  .m-cycle .m-between button { font-size:11px; padding:0 }
+}
+@media(max-width:371px) {
+  #outpost { --gap:7px }
+  .m-resources strong { font-size:13px }
+  .m-resources small { margin-left:2px; font-size:9px }
+  .m-resources svg { display:none }
+  #base-modules button { font-size:9px }
+  #base-planner .label { font-size:8px }
+  #base-planner .primary { padding:0 5px; font-size:12px }
+  .m-bar nav:first-of-type button, .m-bar button { padding:0 5px }
+}
+
+#base-view:focus-visible { outline:1px dashed #add7e2aa; outline-offset:-3px }
+@media(max-width:410px) {
+  #base-planner #base-step { font-size:12px }
+  #base-advice { min-height:2.84em }
+}
 </style>
 </head>
 <body>
@@ -403,7 +582,10 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
         <p id="hint"></p>
       </div>
       <div class="stations" id="sites" role="group" aria-label="Survey readings"></div>
-      <button id="deploy-rover" class="primary" hidden>Explore by rover →</button>
+      <div id="deployments" hidden>
+        <button id="deploy-rover" class="primary">Explore by rover →</button>
+        <button id="deploy-outpost" class="primary">Build outpost →</button>
+      </div>
       <div class="actions">
         <button id="advance" class="primary"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         <button id="report" class="quiet" hidden>Save report</button>
@@ -415,8 +597,9 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
   <canvas id="rover-view" tabindex="0" aria-label="Tap terrain to drive or drag to orbit the rover. Arrow keys steer. Space to drive or scan."></canvas>
   <div class="shade"></div>
   <div class="r-head">
-    <button id="rover-exit">← Landing</button>
+    <button id="rover-exit" aria-label="Return to landing">← <span>Landing</span></button>
     <nav aria-label="Rover tools">
+      <button id="rover-outpost">Outpost</button>
       <button id="rover-photo" title="Take field photo (P)" aria-label="Take field photo"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button id="rover-journal"><svg viewBox="0 0 24 24"><path d="M4 4q3-2 8 1 5-3 8-1v16q-3-2-8 0-5-2-8 0zM12 5v15"/></svg>Journal <span id="r-count"></span></button>
       <button id="r-help" class="round" aria-label="Driving guide and settings">?</button>
@@ -486,6 +669,103 @@ a { display: block; margin-top: 16px; color: var(--ice); font-size: 14px }
     <button id="r-book-save" class="primary">Save fieldbook</button>
     <button id="r-return">Keep exploring</button>
   </div>
+</dialog>
+
+<section id="outpost" aria-label="Moonfall outpost" hidden>
+  <div class="m-bar">
+    <div class="m-logo">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M23 4a14 14 0 1 0 6 21A14 14 0 0 1 23 4Z"/><path d="m23 10 1.8 4.2L29 16l-4.2 1.8L23 22l-1.8-4.2L17 16l4.2-1.8Z"/></svg>Moonfall
+    </div>
+    <nav aria-label="Expedition">
+      <button id="base-landing">← Landing</button>
+      <button id="base-rover">Rover</button>
+    </nav>
+    <nav aria-label="Outpost tools">
+      <button id="base-help" aria-label="How to play and settings" aria-haspopup="dialog" title="How to play">?</button>
+      <button id="base-photo" aria-label="Take outpost photo" title="Set report cover (P)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg><span>Photo</span>
+      </button>
+      <button id="base-finish"></button>
+    </nav>
+  </div>
+  <div class="m-stage">
+    <canvas id="base-view" tabindex="0" aria-label="Lunar construction grid. Choose a hex by tapping or using the arrow keys. Enter builds. Q and E orbit the camera."></canvas>
+    <div class="m-place">
+      <div class="label" id="base-world"></div>
+      <h1 id="base-name"></h1>
+      <div id="base-day"></div>
+    </div>
+    <div id="base-message" role="status"></div>
+    <div class="m-camera" role="group" aria-label="Camera">
+      <button id="base-left" title="Rotate left (Q)" aria-label="Rotate left"><svg viewBox="0 0 24 24"><path d="m3 12 4-5m-4 5 5 4m-5-4c2-8 21-5 18 1-1 3-4 4-8 4"/></svg></button>
+      <button id="base-right" title="Rotate right (E)" aria-label="Rotate right"><svg viewBox="0 0 24 24"><path d="m21 12-4-5m4 5-5 4m5-4c-2-8-21-5-18 1 1 3 4 4 8 4"/></svg></button>
+      <button id="base-zoom" title="Inspect site (Z)" aria-label="Inspect site" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></svg></button>
+      <button id="base-map" title="Overhead view (M)" aria-label="Overhead view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button>
+    </div>
+    <button id="base-download" hidden>Save JPEG ↓</button>
+  </div>
+  <div class="m-resources" role="group" aria-label="Current reserves">
+    <div><span><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3q4 2 3 7"/></svg>Crew</span><strong id="base-crew"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4m-8 4v10"/></svg>Alloy</span><strong id="base-alloy"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><path d="M5 18C-1 6 14 6 20 3c0 11-4 20-15 15Zm-2 3 11-11"/></svg>Meals</span><strong id="base-food"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8L20 9h-7Z"/></svg>Grid</span><strong id="base-power"></strong></div>
+    <div><span><svg viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="2"/><path d="M22 10v4M6 10v4m4-4v4m4-4v4"/></svg>Stored</span><strong id="base-charge"></strong></div>
+  </div>
+  <aside id="base-planner" aria-label="Station planning">
+    <section class="m-objective" aria-live="polite">
+      <div class="m-between">
+        <div id="base-mission" class="label">First transmission</div>
+        <div id="base-checks" aria-hidden="true"></div>
+      </div>
+      <h2 id="base-status"></h2>
+      <p id="base-advice"></p>
+    </section>
+    <section class="m-yard">
+      <div class="m-between">
+        <div class="label" id="module-title">Construction · alloy cost</div>
+        <button id="base-undo" title="Undo last action (U)">↶ Undo</button>
+      </div>
+      <div id="base-modules" role="group" aria-labelledby="module-title"></div>
+      <div class="m-decision">
+        <div class="m-plot" role="status">
+          <strong id="base-plot"></strong>
+          <p id="base-effect"></p>
+        </div>
+        <button class="primary" id="base-build"></button>
+      </div>
+    </section>
+    <section class="m-cycle">
+      <div class="m-between">
+        <div class="label">Power forecast · kW</div>
+        <button id="base-ledger" aria-haspopup="dialog">Details ↗</button>
+      </div>
+      <div id="base-forecast"></div>
+      <button id="base-step" class="primary"></button>
+    </section>
+  </aside>
+</section>
+<dialog id="base-guide" aria-labelledby="base-guide-title">
+  <button class="round close" aria-label="Close guide">×</button>
+  <h2 id="base-guide-title">First transmission</h2>
+  <p>Bring six crew through dusk and night with a working battery, greenhouse and relay. The dish sends its first signal at dawn. Keep building to sustain three nights in a row.</p>
+  <p>Choose a module. A hologram suggests a site. Tap any open hex beside the station to move the plan, then confirm. A blue ice deposit boosts crops, gold ridges boost sunlight and orange seams boost drills. Select a structure to recycle it at full cost if its neighbours can still reach the hub.</p>
+  <p>Advance time to produce supplies. Two settlers arrive each bright shift with beds, power and four spare meals. Each group of three eats one meal per shift. Shortages evacuate two crew. The hub always salvages two alloy. Check Details to plan around eclipses.</p>
+  <p>Arrows select sites. Keys 1–6 choose modules. Enter builds, Space advances time and U undoes a move. Q and E rotate, Z inspects, M tilts and P sets the photo cover.</p>
+  <p id="base-origin"></p>
+  <label class="check"><input id="base-muted" type="checkbox">Mute tones</label>
+  <label class="check"><input id="base-reduced" type="checkbox">Reduce motion</label>
+</dialog>
+<dialog id="base-stats" aria-labelledby="base-stats-title">
+  <button class="round close" aria-label="Close forecast">×</button>
+  <h2 id="base-stats-title">Next four shifts</h2>
+  <p id="base-grid"></p>
+  <table>
+    <thead><tr><th>Shift</th><th>Net kW</th><th>kWh left</th><th>Meals left</th></tr></thead>
+    <tbody id="base-rows"></tbody>
+  </table>
+  <p id="base-warning"></p>
+  <p id="base-log"></p>
+  <p>The forecast keeps the current layout. Each game day compresses a full cycle into four one-hour shifts. Solar arrays and the hub charge storage by day. Drills and crops run at dawn and noon. Dusk gives 20% sunlight and the night gives none.</p>
 </dialog>
 
 <dialog id="mission" aria-labelledby="mission-title">
@@ -2483,6 +2763,7 @@ const Rover = (() => {
       const image = photo();
       if (!image) { notify("Photo unavailable"); return; }
       photos.push({image, label:locationText(s)});
+      host.onRoverPhoto();
       host.ping(740);
       notify("Photo " + photos.length + " in journal · Report cover");
     };
@@ -2639,6 +2920,1226 @@ const Rover = (() => {
   return {create};
 })();
 
+// Moonfall uses a small hex grid. One shift integrates one model hour of
+// production and demand. Four shifts make a compressed day in the game.
+const Moonfall = (() => {
+  const T = typeof module === "undefined" ? Terrain : require("./terrain-model.js");
+  const SurveyModel = typeof module === "undefined" ? Survey : require("./land-model.js");
+  const types = {
+    battery: {title:"Battery", cost:14, effect:"Stores 24 kWh for dusk and night."},
+    greenhouse: {title:"Greenhouse", cost:18, effect:"Grows 6 meals per bright shift. Draws 2 kW."},
+    relay: {title:"Relay", cost:20, effect:"Transmits at dawn after a healthy night. Draws 2 kW."},
+    solar: {title:"Solar array", cost:18, effect:"Generates up to 20 kW. No output at night."},
+    habitat: {title:"Habitat", cost:16, effect:"Adds four beds. Draws 2 kW."},
+    drill: {title:"Drill", cost:22, effect:"Mines 10 alloy per bright shift. Draws 2 kW in daylight."},
+  };
+  const shifts = ["Dawn","Noon","Dusk","Night"];
+  const richness = {ridge:"solar", ice:"greenhouse", ore:"drill"};
+  const bonuses = {solar:"+5 kW peak", greenhouse:"+3 meals", drill:"+5 alloy"};
+  const number = (x, fallback, min, max) => Number.isFinite(x) ? T.clamp(x,min,max) : fallback;
+  const short = (x, fallback) => typeof x === "string" && x.trim() ? x.trim().slice(0,48) : fallback;
+  const dist = (a,b) => Math.max(Math.abs(a.q-b.q), Math.abs(a.r-b.r), Math.abs(a.q+a.r-b.q-b.r));
+  const origin = {q:0,r:0};
+
+  function world(mission,input = {}) {
+    const m = input.discover?.moon, f = input.listen?.flight;
+    const name = short(m?.name,short(f?.destination,["Iona","Tethra","Selene","Vela","Orison"][mission.id]));
+    const period = number(m?.period,4.8,.01,10000), phase = number(m?.phase,.3,0,1);
+    const radius = number(m?.radius,.21,.001,1), confidence = number(m?.confidence,.8,0,1);
+    const window = number(m?.window,4,0,1000);
+    const fuel = number(f?.fuel,45,0,100), beacons = Math.floor(number(f?.beacons,1,0,3));
+    const time = number(f?.time,120,0,100000);
+    const seed = (SurveyModel.hash(name) ^ mission.seed ^ Math.round(phase*10000 + period*107)) >>> 0;
+    const rand = T.random(seed);
+    const sites = [];
+    for (let q=-3;q<=3;q++) {
+      for (let r=-3;r<=3;r++) {
+        const ring = dist({q,r},origin);
+        // The last sector is reserved for the incoming supply shuttle.
+        if (ring>3 || (q===0 && r===3)) continue;
+        const x = q+r/2, z = r*Math.sqrt(.75);
+        sites.push({q,r,x,z,ring,bonus:null});
+      }
+    }
+    sites.sort((a,b)=> a.ring-b.ring || Math.atan2(a.z,a.x)-Math.atan2(b.z,b.x));
+    sites.forEach((site,i)=>{
+      site.id = i;
+      site.neighbors = sites.filter(s=>dist(s,site)===1).map(s=>sites.indexOf(s));
+    });
+    const at = (q,r) => sites.find(s=>s.q===q&&s.r===r).id;
+    const starters = [
+      {id:0,type:"hub"}, {id:at(-1,0),type:"solar"},
+      {id:at(1,0),type:"habitat"}, {id:at(0,-1),type:"drill"},
+    ];
+    // Each start has a nearby ice deposit and a choice of ore/solar bonuses.
+    sites[at(-1,1)].bonus = "ice";
+    const pool = sites.filter(s=>s.ring>=2);
+    for (let i=0;i<12+Math.floor(confidence*3);i++) {
+      const index = Math.floor(rand()*pool.length);
+      pool.splice(index,1)[0].bonus = ["ore","ridge","ice"][i%3];
+    }
+    const supplies = 34 + Math.floor(fuel/15) + beacons;
+    const food = 12 + Math.min(5,Math.floor(window)) + (time<150 ? 2 : 0);
+    const reserve = 3 + Math.min(3,beacons) + (f?.assisted === true ? 1 : 0);
+    return {seed,name,period,phase,radius,sites,starters,supplies,food,reserve,
+      eclipseEvery:3 + (Math.floor(period*3)%3), eclipseOffset:Math.floor(phase*3)};
+  }
+
+  function initial(w) {
+    return {modules:w.starters.map(m=>({...m})),alloy:w.supplies,food:w.food,charge:w.reserve,crew:2,
+      turn:0,nights:0,streak:0,evening:false,stable:false};
+  }
+  function occupant(s,id) { return s.modules.find(m=>m.id===id); }
+  function adjacent(w,s,id) {
+    return w.sites[id].neighbors.some(n=>occupant(s,n));
+  }
+  function connected(w,modules) {
+    const seen = new Set([0]);
+    for (const id of seen) {
+      for (const n of w.sites[id].neighbors) {
+        if (modules.some(m=>m.id===n)) seen.add(n);
+      }
+    }
+    return seen.size===modules.length;
+  }
+  const count = (s,type) => s.modules.filter(m=>m.type===type).length;
+  const hasBonus = (site,type) => richness[site.bonus]===type;
+  const bonus = (s,w,type) => s.modules.filter(m=>m.type===type && hasBonus(w.sites[m.id],type)).length;
+  function metrics(w,s) {
+    const shift = s.turn%4, day = Math.floor(s.turn/4);
+    const eclipse = day>=2 && (day+w.eclipseOffset)%w.eclipseEvery===0 && shift===1;
+    const light = eclipse ? .25 : [.85,1,.2,0][shift];
+    const bright = shift<2;
+    const generate = Math.round(light*(4+20*count(s,"solar")+5*bonus(s,w,"solar")));
+    const load = 2 + 2*(count(s,"habitat")+count(s,"greenhouse")+count(s,"relay")+(bright?count(s,"drill"):0));
+    const net = generate-load;
+    const storage = 8+24*count(s,"battery");
+    const beds = 2+4*count(s,"habitat");
+    const powered = s.charge+net>=0;
+    const alloy = 2+(bright&&powered ? 10*count(s,"drill")+5*bonus(s,w,"drill") : 0);
+    const harvest = bright&&powered ? 6*count(s,"greenhouse")+3*bonus(s,w,"greenhouse") : 0;
+    const meals = harvest-Math.ceil(s.crew/3);
+    return {day,shift,storage,beds,load,generate,net,powered,alloy,meals,harvest,eclipse};
+  }
+  function ready(s) {
+    return s.crew>=6 && count(s,"relay")>0 && count(s,"greenhouse")>0 && count(s,"battery")>0;
+  }
+  function advance(w,s) {
+    const m = metrics(w,s);
+    const hungry = s.food+m.meals<0;
+    s.charge = T.clamp(s.charge+m.net,0,m.storage);
+    s.alloy = Math.min(9999,s.alloy+m.alloy);
+    s.food = T.clamp(s.food+m.meals,0,9999);
+    if (!m.powered||hungry) {
+      s.crew = Math.max(2,s.crew-2);
+      s.stable = false;
+      s.streak = 0;
+    } else if (m.shift<2 && s.food>=4) s.crew = Math.min(m.beds,s.crew+2);
+    const online = ready(s) && m.powered && !hungry;
+    if (m.shift===2) s.evening = online;
+    let signal = false;
+    if (m.shift===3) {
+      signal = s.evening && online;
+      s.evening = false;
+      s.stable = signal;
+      s.nights += Number(signal);
+      s.streak = signal ? s.streak+1 : 0;
+    }
+    s.turn++;
+    return {signal,hungry,blackout:!m.powered};
+  }
+  // Estimate the next full day under current orders, including each shift's
+  // population changes. No randomness is consumed by a preview or undo.
+  function forecast(w,state) {
+    const s = {...state};
+    return shifts.map(()=>{
+      const values = metrics(w,s);
+      const result = advance(w,s);
+      return {...values,...result,charge:s.charge,food:s.food};
+    });
+  }
+  function problem(w,s,id,type) {
+    if (!w.sites[id] || !Object.hasOwn(types,type)) return "Select a site";
+    const m = occupant(s,id);
+    if (m) {
+      if (!id) return "Core module";
+      if (!connected(w,s.modules.filter(p=>p!==m))) return "Supports a link";
+      if (m.type==="habitat" && metrics(w,s).beds-4<s.crew) return "Beds occupied";
+      return "";
+    }
+    if (!adjacent(w,s,id)) return "Build next to a module";
+    if (s.alloy<types[type].cost) return "Need "+(types[type].cost-s.alloy)+" alloy";
+    return "";
+  }
+  function build(w,s,id,type) {
+    if (problem(w,s,id,type)) return false;
+    const m = occupant(s,id);
+    if (m) {
+      s.modules.splice(s.modules.indexOf(m),1);
+      s.alloy+=types[m.type].cost;
+      s.charge=Math.min(metrics(w,s).storage,s.charge);
+      if (!ready(s)) { s.stable = s.evening = false; s.streak = 0; }
+    } else {
+      s.modules.push({type,id});
+      s.alloy-=types[type].cost;
+    }
+    return true;
+  }
+  function recommend(w,s) {
+    for (const type of ["solar","habitat","battery","greenhouse","relay"]) if (!count(s,type)) return type;
+    const m = metrics(w,s);
+    if (forecast(w,s).some(f=>f.blackout)) return m.storage<m.load*2 ? "battery" : "solar";
+    if (count(s,"solar")<2) return "solar";
+    if (m.beds<=s.crew) return "habitat";
+    return count(s,"greenhouse")*6<m.beds ? "greenhouse" : "drill";
+  }
+  function suggestSite(w,s,type) {
+    const vacant = w.sites.filter(p=>!occupant(s,p.id)&&adjacent(w,s,p.id));
+    const score = p=> 4*hasBonus(p,type)-p.ring-(p.bonus?.length ? 1.3 : 0) + (type==="relay"?-.15*p.z:.12*p.z);
+    return vacant.sort((a,b)=>score(b)-score(a))[0]?.id ?? 0;
+  }
+  function snapshot(w,s,active) {
+    return {...s,modules:s.modules.map(m=>({...m})),seed:w.seed,active};
+  }
+  function restore(w,d) {
+    const empty = initial(w);
+    if (d?.seed!==w.seed || !Array.isArray(d.modules) || d.modules.length>36 || d.modules[0]?.type!=="hub"
+      || d.modules[0]?.id!==0) return empty;
+    const modules = [];
+    for (const m of d.modules) {
+      if (!Number.isInteger(m?.id)||!w.sites[m.id]||modules.some(p=>p.id===m.id)
+        || (m.id && (typeof m.type!=="string" || !Object.hasOwn(types,m.type)))) return empty;
+      modules.push({id:m.id,type:m.type});
+    }
+    if (!connected(w,modules)) return empty;
+    const s={modules};
+    for (const key of ["alloy","food","charge","turn","crew","nights","streak"]) {
+      if (!Number.isInteger(d[key])||d[key]<0||d[key]>40000) return empty;
+      s[key]=d[key];
+    }
+    const m=metrics(w,s);
+    if (s.charge>m.storage||s.crew<2||s.crew>m.beds||s.streak>s.nights||s.nights>m.day) return empty;
+    s.stable=!!s.streak && ready(s) && d.stable===true;
+    s.evening=m.shift===3 && ready(s) && d.evening===true;
+    return s;
+  }
+  function report(w,s) {
+    return {name:w.name+" Station",crew:s.crew,power:metrics(w,s).net,days:Math.min(10000,Math.floor(s.turn/4)),
+      stable:s.stable,modules:s.modules.map(({id,type})=>{
+        const p=w.sites[id];
+        return {type,x:+(.5+p.x/7).toFixed(6),y:+(.5+p.z/7).toFixed(6)};
+      })};
+  }
+  return {types,shifts,richness,bonuses,world,initial,occupant,adjacent,count,metrics,advance,forecast,
+    problem,build,recommend,suggestSite,snapshot,restore,report};
+})();
+if (typeof module!=="undefined") module.exports=Moonfall;
+
+// Software 3-D renderer. Build each surface once from local coordinates.
+// A depth buffer keeps struts, window recesses and sloped arrays correct at
+// every camera angle, including the near-overhead construction view.
+const MoonMesh = (() => {
+  const tau = Math.PI * 2;
+  const add = (a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+  const sub = (a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const mul = (a,d)=>[a[0]*d,a[1]*d,a[2]*d];
+  const cross = (a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot = (a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const norm = a=>mul(a,1/(Math.hypot(...a)||1));
+  const up=[0,1,0], side=[1,0,0], back=[0,0,1];
+  const ivory=0xfff5de, snow=0xf1f8ff, metal=0xa4b2c6, brass=0xfe9a33, copper=0xbd552c;
+  const ink=0x22293e, glass=0x264561, dark=0x354461, rim=0x6c7990;
+  // The high bit flags surfaces with their own light.
+  const blue=0x17cffff, amber=0x1ffe084, lime=0x1ceff97, red=0x1ff6346;
+  function model(type) {
+    const faces=[], lamps=[];
+    function face(a,b,c,color) { faces.push({a,b,c,color}); }
+    function quad(a,b,c,d,color) { face(a,b,c,color); face(c,d,a,color); }
+    function ring(p,r,n,U=side,V=back,phase=0) {
+      return Array.from({length:n},(_,i)=>{
+        const a = i*tau/n + phase;
+        return add(add(p,mul(U,r*Math.cos(a))),mul(V,r*Math.sin(a)));
+      });
+    }
+    function belt(A,B,color) {
+      const n=A.length;
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n;
+        quad(A[i],A[j],B[j],B[i],typeof color==="function"?color(i):color);
+      }
+    }
+    function solid(a,b,r,R,color,n=12,U=side,V=back) {
+      const A=ring(a,r,n,U,V), B=ring(b,R,n,U,V);
+      belt(A,B,color);
+      for(let i=0;i<n;i++){
+        face(a,A[i],A[(i+1)%n],color);
+        face(b,B[i],B[(i+1)%n],color);
+      }
+    }
+    function drum(x,z,y,h,r,color,R=r,n=16) {
+      solid([x,y,z],[x,y+h,z],r,R,color,n);
+    }
+    function beam(a,b,w,color,n=5) {
+      const dir = norm(sub(b,a));
+      const u=norm(cross(dir,Math.abs(dir[1])>.9 ? side : up));
+      solid(a,b,w,w,color,n,u,cross(dir,u));
+    }
+    function box(x,y,z,w,h,d,color,u=side,v=up,k=back) {
+      const P=(i,j,l)=>[x+i*w*u[0]+j*h*v[0]+l*d*k[0],y+i*w*u[1]+j*h*v[1]+l*d*k[1],z+i*w*u[2]+j*h*v[2]+l*d*k[2]];
+      const A=[],B=[];
+      for(const [i,l] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]) {
+        A.push(P(i,-.5,l)); B.push(P(i,.5,l));
+      }
+      belt(A,B,color);
+      quad(...B,color); quad(...A,color);
+    }
+    function beacon(x,y,z,h,color) {
+      drum(x,z,y,h,.011,dark,.007,7);
+      drum(x,z,y+h,.033,.013,color,.013,7);
+      lamps.push([x,y+h+.01,z,color]);
+    }
+    function hoops(x,z,y,r,h,n) {
+      for (let i=0;i<n;i++) {
+        const a=i*tau/n;
+        drum(x+r*Math.cos(a),z+r*Math.sin(a),y,h,.013,ivory,.012,6);
+      }
+    }
+    // Common bolted footing and four illuminated docking lugs.
+    drum(0,0,0,.043,.448,ink,.443,12);
+    drum(0,0,.043,.017,.441,metal,.424,12);
+    drum(0,0,.06,.012,.406,dark,.398,12);
+    for (let i=0; i<12;i++){
+      const x=.425*Math.cos(i*tau/12), z=.425*Math.sin(i*tau/12);
+      drum(x,z,.03,.043,.021,i%3===0 ? amber : rim,.02,6);
+    }
+    if(type==="hub") {
+      drum(0,0,.072,.164,.349,ivory,.323,12);
+      drum(0,0,.12,.067,.349,ink,.341,12);
+      drum(0,0,.139,.023,.351,blue,.346,12);
+      hoops(0,0,.08,.344,.136,12);
+      drum(0,0,.23,.038,.327,brass,.33,12);
+      drum(0,0,.268,.045,.352,snow,.33,12);
+      drum(0,0,.313,.036,.256,dark,.208,12);
+      drum(0,0,.349,.165,.192,ivory,.208,12);
+      drum(0,0,.415,.041,.216,copper,.214,12);
+      drum(0,0,.508,.048,.214,metal,.292,12);
+      drum(0,0,.556,.118,.276,glass,.30,12);
+      drum(0,0,.601,.026,.288,blue,.296,12);
+      hoops(0,0,.554,.288,.119,12);
+      drum(0,0,.674,.035,.32,snow,.309,12);
+      drum(0,0,.709,.034,.286,ivory,.24,12);
+      drum(0,0,.743,.008,.224,brass,.215,12);
+      drum(0,0,.751,.009,.175,rim);
+      drum(0,0,.76,.045,.116,metal,.065);
+      beacon(0,.805,0,.285,red);
+      beacon(-.146,.75,.05,.172,amber);
+      box(.048,1.017,0,.092,.056,.009,brass);
+      box(0,.156,.33,.16,.175,.108,snow);
+      box(0,.142,.389,.119,.135,.018,glass);
+      box(0,.183,.399,.088,.018,.009,amber);
+      for(let i=0;i<3;i++)box(0,.025+i*.019,.456-i*.021,.157,.024,.044,rim);
+    } else if (type==="solar") {
+      for (const x of [-.195,.195]) {
+        drum(x,0,.065,.205,.045,snow,.031);
+        drum(x,0,.11,.052,.052,brass);
+        const V=[0,.8,.6], K=[0,-.6,.8];
+        box(x,.268,0,.372,.036,.696,snow,side,V,K);
+        for(let row=0;row<6;row++)for(let j=0;j<3;j++){
+          const k=(row-2.5)*.111;
+          box(x+(j-1)*.116,.288-.6*k,.015+.8*k,.108,.015,.106,
+            [0x327bd3,0x18439d,0x3468ce,0x224ebd][(j+row*3)%4],side,V,K);
+        }
+        for(let i=-2;i<=2;i++) {
+          const k=i*.111;
+          box(x,.293-.6*k,.018+.8*k,.36,.007,.004,0x179b2ff,side,V,K);
+        }
+        box(x,.066,.29,.34,.05,.02,brass);
+      }
+    } else if(type==="habitat") {
+      for(const z of [-.156,.156]) {
+        box(0,.113,z,.54,.082,.22,rim);
+        const tube=(a,b,r,color,R=r)=>solid([a,.243,z],[b,.243,z],r,R,color,12,up,back);
+        tube(-.31,.31,.15,snow);
+        for(const x of [-.273,.273])tube(x-.014,x+.014,.158,brass);
+        for(const x of [-.135,0,.135])tube(x-.009,x+.009,.156,metal);
+        for(const i of [-1,1]) {
+          tube(.31*i,.345*i,.148,ivory,.106);
+          tube(.345*i,.353*i,.083,dark);
+          tube(.353*i,.356*i,.05,amber);
+          box(.01,.265,z+.144*i,.47,.071,.022,ink);
+          for(let j=-2;j<=2;j++)box(.01+j*.092,.268,z+.156*i,.061,.036,.007,amber);
+        }
+        for(let j=-2;j<=2;j++)box(j*.044,.395,z,.034,.008,.085,rim);
+      }
+      beacon(-.26,.39,0,.16,blue);
+    } else if(type==="battery") {
+      for (const [x,z] of [[-.177,.093],[.177,.093],[0,-.203]]){
+        drum(x,z,.07,.329,.151,ivory,.143,12);
+        drum(x,z,.095,.043,.155,brass,.153,12);
+        drum(x,z,.158,.172,.157,glass,.151,12);
+        for(let j=0;j<3;j++)drum(x,z,.18+.047*j,.023,.158,blue,.158,12);
+        hoops(x,z,.15,.155,.18,6);
+        drum(x,z,.395,.021,.15,metal,.132,12);
+        drum(x,z,.416,.009,.095,ink);
+        drum(x,z,.425,.008,.068,brass);
+      }
+    } else if (type==="greenhouse") {
+      drum(0,0,.063,.081,.376,ivory,.39,16);
+      drum(0,0,.103,.035,.4,0x38c294,.398,16);
+      const n=14;
+      for(let j=0;j<5;j++) {
+        const dome=(i)=>ring([0,.145+.402*Math.sin(i*.307),0],.381*Math.cos(i*.307),n,side,back,i%2?.5*tau/n:0);
+        const a=dome(j), b=dome(j+1);
+        for(let i=0;i<n;i++){
+          const k=(i+1)%n;
+          face(a[i],a[k],b[i],[0x11acae,0x42d1a1,0x78d992,0xaeefbb,0xbafded][j]);
+          face(b[i],b[k],a[k],[0x36d382,0x60e886,0x98ffac,0x83f5cb,0x68e2d8][j]);
+          beam(a[i],a[k],.006,ivory,4);
+          beam(a[i],b[i],.006,snow,4);
+          beam(a[k],b[i],.005,metal,4);
+        }
+      }
+      drum(0,0,.54,.02,.058,ivory,.051);
+      lamps.push([0,.28,.17,lime]);
+    } else if(type==="drill") {
+      drum(0,0,.07,.095,.244,brass,.217);
+      drum(0,0,.165,.108,.156,ink,.117);
+      drum(0,0,.273,.38,.058,metal);
+      for(let i=0;i<6;i++)drum(0,0,.295+.052*i,.023,.073,brass);
+      for(const x of [-1,1]) for(const z of [-1,1]){
+        box(.22*x,.126,.22*z,.137,.133,.144,snow);
+        box(.22*x,.179,.22*z,.146,.048,.147,copper);
+        beam([x*.23,.183,z*.23],[x*.09,.655,z*.09],.033,brass);
+        beam([x*.22,.22,z*.22],[-x*.143,.451,z*.143],.012,metal);
+        beam([x*.16,.419,z*.16],[x*.093,.628,-z*.093],.013,snow);
+      }
+      box(0,.666,0,.263,.087,.263,brass);
+      box(0,.715,0,.184,.022,.182,rim);
+      beacon(0,.73,0,.067,red);
+    } else if(type==="relay") {
+      drum(0,0,.07,.081,.302,ivory,.21);
+      drum(0,0,.151,.355,.148,metal,.078);
+      for(let i=0;i<3;i++)drum(0,0,.214+i*.075,.019,.135,brass);
+      const D=norm([.52,.86,.53]), U=norm(cross(D,up)), V=cross(U,D);
+      const top=t=>add([0,.51,0],mul(D,t));
+      for(let i=0;i<4;i++){
+        const p=j=>ring(top(.012*j*j),.101*j,24,U,V);
+        belt(p(i),p(i+1),j=>j%6===0 ? metal : snow);
+      }
+      const edge=ring(top(.192),.404,24,U,V);
+      edge.forEach((v,j)=>{
+        beam(v,edge[(j+1)%24],.008,brass);
+        if(j%6===0)beam(v,top(.376),.008,ink);
+      });
+      solid(top(.352),top(.411),.044,.038,brass,8,U,V);
+      lamps.push([...top(.418),blue]);
+    }
+    return {faces,lamps};
+  }
+
+  const library={};
+  const light = [
+    [-.75,.53,.35],[-.47,.84,.23],[.78,.38,.39],[-.21,.72,-.68],
+  ].map(norm);
+  function render(type,angle,tilt,phase,unit=272) {
+    const data=library[type] ||= model(type);
+    const C=Math.cos(angle), S=Math.sin(angle), h=Math.sin(tilt), k=Math.cos(tilt);
+    const camera=[S*k,h,C*k], sun=light[phase], night=phase===3;
+    const half=norm(add(camera,sun));
+    const project=([x,y,z])=>[(.7+C*x-S*z)*unit,(1.25+(S*x+C*z)*h-y*k)*unit,(S*x+C*z)*k+y*h];
+    const canvas=document.createElement("canvas");
+    const W=canvas.width=Math.ceil(unit*1.4), H=canvas.height=Math.ceil(unit*1.95);
+    const ctx=canvas.getContext("2d");
+    const pixels=ctx.createImageData(W,H), depth=new Float32Array(W*H).fill(-10);
+    const rgb=pixels.data;
+    function triangle(a,b,c,color) {
+      const p=project(a), q=project(b), r=project(c);
+      const u=sub(q,p), v=sub(r,p);
+      const area=u[0]*v[1]-v[0]*u[1];
+      if (Math.abs(area)<.005) return;
+      const x0=Math.max(0,Math.ceil(Math.min(p[0],q[0],r[0])));
+      const x1=Math.min(W-1,Math.floor(Math.max(p[0],q[0],r[0])));
+      const y0=Math.max(0,Math.ceil(Math.min(p[1],q[1],r[1])));
+      const y1=Math.min(H-1,Math.floor(Math.max(p[1],q[1],r[1])));
+      if (x0>x1 || y0>y1) return;
+      let n=norm(cross(sub(b,a),sub(c,a)));
+      if (dot(n,camera)<0) n=mul(n,-1);
+      const specular=65*Math.pow(Math.max(0,dot(n,half)),12);
+      const indirect=.48+.14*n[1]+.13*Math.min(.8,a[1]);
+      const direct=.64*Math.max(0,dot(n,sun));
+      const gain=night?.34:phase===2?.82:1;
+      const sideLight=night?24:phase===2?17:7;
+      const tone=(base,channel)=>{
+        if (color>0xffffff) return base;
+        const shade=channel===0?1.05:channel===1?.98:.88;
+        return base*(indirect+direct*shade)*gain + specular*.88 + sideLight*channel;
+      };
+      const red=tone(color>>16&255,0),green=tone(color>>8&255,1),blue=tone(color&255,2);
+      const ax=v[1]/area, ay=-v[0]/area, bx=-u[1]/area, by=u[0]/area;
+      for(let y=y0;y<=y1;y++){
+        let f=(x0-p[0])*ax+(y-p[1])*ay,g=(x0-p[0])*bx+(y-p[1])*by;
+        for(let x=x0;x<=x1;x++,f+=ax,g+=bx){
+          if (f<-.0001 || g<-.0001 || f+g>1.0001) continue;
+          const z=p[2]+f*u[2]+g*v[2];
+          const i=x+y*W;
+          if (depth[i]>z) continue;
+          depth[i]=z;
+          const j=i*4;
+          rgb[j]=red; rgb[j+1]=green; rgb[j+2]=blue; rgb[j+3]=255;
+        }
+      }
+    }
+    for(const {a,b,c,color} of data.faces) triangle(a,b,c,color);
+    // Cast the silhouette onto the ground plane. The same world-space
+    // light direction drives both the shadow and the surface normals.
+    const projected = new Map();
+    const shade = document.createElement("canvas");
+    shade.width=shade.height=unit*4;
+    const shadow=shade.getContext("2d");
+    function floor(p) {
+      if(!projected.has(p)) {
+        const t=p[1]*.69/Math.max(.50,sun[1]);
+        const [x,y]=project([p[0]-sun[0]*t,0,p[2]-sun[2]*t]);
+        projected.set(p,[x+1.3*unit,y+.75*unit]);
+      }
+      return projected.get(p);
+    }
+    shadow.fillStyle=shadow.strokeStyle="#170e26";
+    for(const {a,b,c} of data.faces) {
+      shadow.beginPath(); shadow.moveTo(...floor(a));
+      shadow.lineTo(...floor(b)); shadow.lineTo(...floor(c));
+      shadow.closePath(); shadow.fill(); shadow.stroke();
+    }
+    ctx.putImageData(pixels,0,0);
+    return {canvas,shade,unit,lamps:data.lamps.map(p=>[...project(p).slice(0,2),"#"+(p[3]&0xffffff).toString(16).padStart(6,"0")])};
+  }
+  return {render,light};
+})();
+
+// The lunar camera combines a seeded height field at the horizon with an
+// orthographic local building grid. Keep the static plate and moving lights
+// separate so an idle outpost need only draw a few moving pixels.
+const MoonArt = (() => {
+  const {clamp,mix,random} = Terrain;
+  const tau=Math.PI*2;
+  const accent={ridge:"#ffdb7d",ice:"#8ef6ff",ore:"#ff9d68"};
+  const palettes=[
+    ["#070e2b","#434473","#ec8279","#ffde96",[147,116,116],[210,166,140]],
+    ["#080d2a","#1d4075","#8cc7dd","#fce7bd",[116,120,149],[189,190,203]],
+    ["#100e29","#63285a","#dd5470","#ffb158",[115,73,101],[175,97,106]],
+    ["#05081d","#0c1a46","#254578","#6e9dad",[41,53,93],[61,73,112]],
+  ];
+  function layer(w,h) {
+    const canvas=document.createElement("canvas");
+    canvas.width=w;canvas.height=h;
+    return canvas;
+  }
+  function circle(c,x,y,r,color) {
+    c.fillStyle=color;
+    c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+  }
+  function halo(c,x,y,r,color,alpha=1) {
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color); g.addColorStop(.22,color+"80"); g.addColorStop(1,color+"00");
+    c.save(); c.globalAlpha*=alpha; c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r); c.restore();
+  }
+  function line(c,a,b,color,width) {
+    c.beginPath(); c.moveTo(...a); c.lineTo(...b);
+    c.lineWidth=width; c.strokeStyle=color; c.stroke();
+  }
+  function path(c,points,fill,stroke,width=1) {
+    c.beginPath(); for (const p of points) c.lineTo(...p);
+    c.closePath();
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+  }
+  function sky(c,w,h,moon,world,state,phase,dark,yaw) {
+    const p=palettes[phase], rand=random(world.seed);
+    const g=c.createLinearGradient(0,0,0,.31*h);
+    for(let i=0;i<4;i++) g.addColorStop([0,.43,.78,1][i],p[i]);
+    c.fillStyle=g; c.fillRect(0,0,w,h);
+    for(let i=0;i<w*.65;i++) {
+      const x=rand()*w,y=rand()*.29*h,r=.38+rand()**4*w*.0011;
+      c.globalAlpha=rand()*(1-y/(.3*h));
+      circle(c,x,y,r,"#fff8ea");
+      if(r>1.1)halo(c,x,y,r*5,"#f3edff",.42);
+    }
+    c.globalAlpha=1;
+    const disk=Math.min(h*.18,w*.187)*(1+.12*world.radius);
+    const dx=w*(.735+.039*Math.sin(yaw+world.phase*tau)),dy=h*.208;
+    c.save();
+    c.globalCompositeOperation="screen";
+    c.drawImage(moon,dx-disk*2.5,dy-disk*2,disk*5,disk*4);
+    if(!dark) {
+      const x=w*[.287,.465,.82][phase], y=h*[.242,.124,.257][phase];
+      const r=Math.min(w,h)*.029;
+      halo(c,x,y,r*10,"#ff8344",.96);
+      halo(c,x,y,r*4,"#ffb954",.88);
+      circle(c,x,y,r,"#fffadc");
+      c.fillStyle="#ffce995c"; c.fillRect(x-r*3,y,w*.43,.9);
+    }
+    if(dark||state.stable){
+      for(let i=0;i<64;i++){
+        c.beginPath();
+        for (let j=0;j<64;j++) {
+          const x=j/63,y=.14+.038*Math.sin(x*10+world.phase+i/68)+.03*Math.sin(7*x)+i/1100;
+          c.lineTo(w*x,h*y);
+        }
+        c.lineWidth=h*.006;
+        c.strokeStyle= i<32?"#31bbff":"#6cfcc3";
+        c.globalAlpha=Math.sin(i*Math.PI/64)*(state.stable?.065:.027);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  function noiseField(seed) {
+    const rand=random(seed), lattice=Float32Array.from({length:256*256},rand);
+    return (x,y)=>{
+      const a=Math.floor(x), b=Math.floor(y);
+      const u=x-a,v=y-b;
+      const i=a&255,j=(a+1)&255,l=(b&255)*256,k=((b+1)&255)*256;
+      return mix(mix(lattice[l+i],lattice[l+j],u),mix(lattice[k+i],lattice[k+j],u),v);
+    };
+  }
+
+  // Sweep rock strata from the horizon to the foreground. A finite difference
+  // in both ground directions gives ridges changing highlights at each shift.
+  function relief(c,w,h,world,phase,angle) {
+    const rand=random(world.seed+13), noise=noiseField(world.seed);
+    const palette=palettes[phase], rim=palette[4], dust=palette[5];
+    const sign=phase===2?-1:1;
+    const image=c.getImageData(0,0,w,h), pixels=image.data;
+    const heights=new Float32Array(w), previous=new Int32Array(w);
+    const rows=Math.min(650,Math.round(h*.82));
+    const ratio=w/h;
+    for (let i=0;i<=rows;i++) {
+      const d=i/rows;
+      const depth=.217+d*.827;
+      const rough=clamp(1-5.6*d);
+      const height=rough*.185+.003;
+      const fog=clamp((.22-d)*3.8);
+      const scale=ratio*7.5/(.66+d*3.4);
+      const zz=d*23/(.55+d);
+      let last=0;
+      for(let x=0;x<w;x++){
+        const xx=angle*3.08+((x+.5)/w-.5)*scale;
+        const n=noise(xx,zz);
+        const t=noise(xx*3.2+n,zz*3.2);
+        const v=noise(xx*9.3+t,zz*9.3);
+        const f=noise(xx*26.1,zz*26.1);
+        const strata=.61*n+.25*t+.095*v+.045*f;
+        const value=(strata-.45)*height;
+        const y=Math.floor(h*(depth-value));
+        const slopeX=(value-last)*w/scale, slopeZ=(value-heights[x])*rows/28;
+        const light=clamp(.55+(sign*slopeX*.96+slopeZ*.28)*3.4,.08,1.07);
+        last=heights[x]=value;
+        const top=previous[x], bottom=i===rows?h:Math.min(h,y+1);
+        previous[x]=y;
+        const clarity=1-fog, ridge=clamp(rough*2.7);
+        const brightness=mix(.5+strata*.46,.34+light*.7,ridge);
+        const transition=mix(.065,1,clamp(d/.13));
+        const r=mix(rim[0],dust[0],transition)*brightness+fog*(phase===3?10:100);
+        const g=mix(rim[1],dust[1],transition)*brightness+fog*(phase===3?25:49);
+        const b=mix(rim[2],dust[2],transition)*brightness+fog*52+(1-light)*19;
+        for(let j=top;i && j<bottom;j++){
+          const at=(j*w+x)*4, grain=(rand()-.5)*(10+25*clarity);
+          pixels[at]=r+grain; pixels[at+1]=g+grain; pixels[at+2]=b+grain;
+        }
+      }
+    }
+    c.putImageData(image,0,0);
+    const haze=c.createLinearGradient(0,.181*h,0,.43*h);
+    haze.addColorStop(0,"#ffffff00");
+    haze.addColorStop(.41,phase===3?"#546ba855":phase===1?"#ffd9bd8a":"#ffb07973");
+    haze.addColorStop(1,"#ffffff00");
+    c.fillStyle=haze;c.fillRect(0,0,w,h);
+  }
+
+  function craters(c,w,h,world,phase,angle) {
+    const rand=random(world.seed+9);
+    for(let i=0;i<134;i++){
+      const x=((rand()+angle*2/tau+10)%1)*w,y=h*(.332+.71*rand());
+      const r=(.004+.085*rand()**5)*(y-.28*h);
+      if(r>.023*w && x>w*.2 && x<w*.8 && y<h*.9)continue;
+      c.save();
+      c.translate(x,y); c.scale(1,.23+(y/h-.32)*.43);
+      const g=c.createLinearGradient(-r,-r,r,r);
+      g.addColorStop(0,"#161126b0");g.addColorStop(.63,"#180e201d");
+      g.addColorStop(.93,"#ffddba56");g.addColorStop(1,"#3d1f3328");
+      circle(c,0,0,r,g);
+      c.lineWidth=Math.max(1,r*.115);
+      c.beginPath(); c.arc(0,0,r,3.55,5.42); c.strokeStyle="#ffe8c637";c.stroke();
+      c.restore();
+    }
+    for(let i=0;i<3100;i++) {
+      const x=((rand()+angle/tau+10)%1)*w,y=(.333+rand()*.7)*h;
+      const r=(.17+rand()**6*10)*(y/h-.305);
+      if(r>2.6&&Math.abs(x/w-.5)<.23)continue;
+      const d=phase===2?-1:1, a=rand()*.35+.7;
+      c.save();c.translate(x,y);c.scale(d*a,1);
+      c.fillStyle="#1b122a77";
+      c.beginPath(); c.ellipse(r*.79,0,r*1.9,r*.38,0,0,tau); c.fill();
+      path(c,[[-r,0],[-r*.5,-r*.82],[r*.4,-r*.77],[r,0],[0,r*.24]],phase===3?"#24243f":"#574558");
+      path(c,[[-r,0],[-r*.5,-r*.82],[r*.4,-r*.77],[r*.09,-r*.36],[0,r*.24]],phase===3?"#77839a":"#ffd2aa97");
+      c.restore();
+    }
+  }
+
+  function create(world,mission,canvas) {
+    const c=canvas.getContext("2d",{alpha:false});
+    const moon=Planet.moon({id:mission.id,seed:world.seed,color:["#70caff","#edb593","#d882fe","#78edda","#ff9e8c"][mission.id]});
+    const cache=new Map();
+    let key, scenery, base, u, width, height, angle, tilt, phase;
+    let dots=[], links=[], beacons=[], points=[], transmitter, success, black, chosen;
+    function sprite(type) {
+      if(!cache.has(type))cache.set(type,MoonMesh.render(type,angle,tilt,phase));
+      return cache.get(type);
+    }
+
+    function layout(state,cam,blank) {
+      width=canvas.width; height=canvas.height;
+      angle=cam.yaw; tilt=cam.map?1.16:.589;
+      phase=state.turn%4;
+      const metrics=Moonfall.metrics(world,state);
+      if(metrics.eclipse)phase=3;
+      const target=cam.zoom && !blank ? world.sites[cam.id] : world.sites[0];
+      u=Math.min(width/(cam.zoom&&!blank ? 3.15:7.13),
+        height*(cam.zoom&&!blank ? .27:.618)/(cam.zoom&&!blank ? 1 : 6*Math.sin(tilt)));
+      const center=cam.map?.591:.608;
+      const co=Math.cos(angle),si=Math.sin(angle),k=Math.sin(tilt);
+      points=world.sites.map(p=>{
+        const x=p.x-target.x,z=p.z-target.z;
+        return [width*.5+(x*co-z*si)*u,height*center+(x*si+z*co)*u*k];
+      });
+      const q=[width,height,angle,tilt,phase,state.stable].join(",");
+      if(key!==q){
+        key=q;
+        cache.clear();
+        const ratio=Math.min(1,1300/width,1040/height);
+        scenery=layer(Math.round(ratio*width),Math.round(ratio*height));
+        const skyCtx=scenery.getContext("2d",{willReadFrequently:true});
+        sky(skyCtx,scenery.width,scenery.height,moon,world,state,phase,phase===3,angle);
+        relief(skyCtx,scenery.width,scenery.height,world,phase,angle);
+        craters(skyCtx,scenery.width,scenery.height,world,phase,angle);
+      }
+      return metrics;
+    }
+
+    function scene(state,cam,blank=false) {
+      const metrics=layout(state,cam,blank);
+      base=layer(width,height);
+      const g=base.getContext("2d");
+      g.imageSmoothingQuality="high";
+      g.drawImage(scenery,0,0,width,height);
+      dots=[];beacons=[];links=[];transmitter=null;
+      chosen=blank?null:points[cam.id];
+      success=state.stable;
+      black=!metrics.powered;
+      const slope=Math.sin(tilt), night=phase===3;
+      const edge=(x,y,r)=>Array.from({length:6},(_,i)=>{
+        const a=tau*(i+.5)/6+angle;
+        return [x+Math.cos(a)*r,y+Math.sin(a)*r*slope];
+      });
+      if(!blank)for(const site of world.sites) {
+        const [x,y]=points[site.id];
+        if(Moonfall.occupant(state,site.id))continue;
+        const selected=cam.id===site.id;
+        const available=Moonfall.adjacent(world,state,site.id);
+        const contour=edge(x,y,u*.54);
+        const tone=selected?"#9cfff4":available?"#f8eed686":"#f8eed639";
+        const good=cam.type===Moonfall.richness[site.bonus];
+        path(g,contour,selected?"#135d70a8":available?"#1d223c30":"#19132617",tone,
+          Math.max(1,u*(selected?.022:.008)));
+        if(selected)path(g,edge(x,y,u*.48),"","#b8fdf4a1",Math.max(.8,u*.007));
+        if(selected || good || site.bonus) {
+          const tint=selected?"#bcfff4":accent[site.bonus];
+          const r=u*(selected?.135:.084);
+          const cy=y-(selected?u*.035:0);
+          circle(g,x,cy,r*1.19,"#101629a3");
+          if(selected||good) {
+            line(g,[x-r*.6,cy],[x+r*.6,cy],tint,r*.25);
+            line(g,[x,cy-r*.6],[x,cy+r*.6],tint,r*.25);
+          } else path(g,[[x-r*.59,cy],[x,cy-r*.69],[x+r*.59,cy],[x,cy+r*.69]],tint);
+        } else if(available)circle(g,x,y,u*.026,"#fff8d8c2");
+      }
+
+      // Contact shadows and low-angle cast shadows use the same light vector
+      // as the module shaders. Service conduits run beneath each building.
+      for(const m of state.modules) {
+        const [x,y]=points[m.id];
+        g.save();
+        g.globalAlpha=night?.22:.44;
+        g.drawImage(sprite(m.type).shade,x-2*u,y-2*u,4*u,4*u);
+        g.restore();
+        g.save();
+        g.translate(x,y);g.scale(1,slope);
+        halo(g,0,0,u*.86,"#11091e",.96);
+        g.restore();
+        for(const n of world.sites[m.id].neighbors){
+          if(n>=m.id||!Moonfall.occupant(state,n))continue;
+          const a=points[m.id],b=points[n];
+          line(g,a,b,"#14162a9f",u*.19);
+          line(g,a,b,"#596579",u*.145);
+          line(g,a,b,night?"#7895b4":"#eee0c2",u*.095);
+          line(g,a,b,"#272f43",u*.042);
+          line(g,a,b,black?"#ff7857":"#76e3fc",u*.017);
+          links.push([a,b]);
+        }
+        if(night && !black)halo(g,x,y,u*.82,"#58cbff",.4);
+      }
+
+      const sorted=[...state.modules].sort((a,b)=>points[a.id][1]-points[b.id][1]);
+      for(const m of sorted) {
+        const [x,y]=points[m.id], asset=sprite(m.type);
+        const a=x-u*.7, b=y-u*1.25;
+        const w=asset.canvas.width*u/asset.unit,h=asset.canvas.height*u/asset.unit;
+        g.drawImage(asset.canvas,a,b,w,h);
+        if(m.type==="relay")transmitter=[x,y-u*.62];
+        if(!blank && m.id===cam.id) {
+          path(g,edge(x,y,u*.526),"","#7fffea",Math.max(1.5,u*.019));
+        }
+        for(const [lx,ly,color] of asset.lamps){
+          beacons.push([a+lx*u/asset.unit,b+ly*u/asset.unit,black?"#ff7752":color]);
+        }
+        if(m.type==="greenhouse") halo(g,x,y-u*.22,u*.43,"#6dffbd",night?.47:.19);
+        if(black)halo(g,x,y-u*.2,u*.54,"#e43019",.28);
+        dots.push([x,y-u*(m.type==="hub"?.39:.18),m.id]);
+      }
+
+      if(!blank) {
+        const [x,y]=chosen;
+        const occupied=Moonfall.occupant(state,cam.id);
+        if(!occupied) {
+          // A hologram previews the actual mesh, without touching the model.
+          const asset=sprite(cam.type), k=u/asset.unit;
+          g.save();
+          g.globalAlpha=.5;g.globalCompositeOperation="screen";
+          g.drawImage(asset.canvas,x-.7*u,y-u*1.35,asset.canvas.width*k,asset.canvas.height*k);
+          g.restore();
+          for(let j=0;j<6;j++){
+            const [dx,dy]=edge(x,y,.48*u)[j];
+            line(g,[dx,dy],[dx,dy-u*.24],"#b9fff8af",u*.008);
+            circle(g,dx,dy-u*.24,u*.014,"#cefffa");
+          }
+        }
+      }
+      const shade=g.createLinearGradient(0,height*.82,0,height);
+      shade.addColorStop(0,"#0a071500"); shade.addColorStop(1,"#080b1985");
+      g.fillStyle=shade; g.fillRect(0,0,width,height);
+    }
+
+    function display(t) {
+      if(!base) return;
+      c.drawImage(base,0,0);
+      for (let i=0;i<links.length;i++) {
+        const [a,b]=links[i],p=(t*.39+.49*i)%1;
+        const x=mix(a[0],b[0],p), y=mix(a[1],b[1],p);
+        if(!black && p>.36 && p<.62) {
+          halo(c,x,y,u*.094,"#9adaff",.7);
+          circle(c,x,y,u*.014,"#e2fcff");
+        }
+      }
+      for(let i=0;i<beacons.length;i++) {
+        const [x,y,color]=beacons[i];
+        const strength=(.68+.29*Math.sin(t*3.2+i));
+        halo(c,x,y,u*(phase===3?.205:.126),color,strength);
+        circle(c,x,y,Math.max(1,u*.012),color);
+      }
+      if (success && transmitter){
+        const [x,y]=transmitter;
+        halo(c,x,y,.6*u,"#6cf9ff",.39);
+        const g=c.createLinearGradient(x,y,x,0);
+        g.addColorStop(0,"#a1fff6");
+        g.addColorStop(1,"#34cdff00");
+        line(c,[x,y],[x-u*.53,0],g,u*.03);
+        for(let i=0;i<5;i++){
+          const f=(t*.34+i/5)%1;
+          c.globalAlpha=1-f;
+          c.beginPath(); c.ellipse(x-u*.53*f,y*(1-f),u*(.12+.68*f),u*(.045+.2*f),0,0,tau);
+          c.lineWidth=Math.max(1,u*.012); c.strokeStyle="#b8ffed"; c.stroke();
+        }
+        c.globalAlpha=1;
+      }
+      if(chosen){
+        const [x,y]=chosen;
+        c.save();
+        c.lineWidth=Math.max(1,.012*u);
+        c.strokeStyle="#b4fff5";
+        c.setLineDash([.134*u,.174*u]); c.lineDashOffset=-u*t*.22;
+        c.beginPath(); c.ellipse(x,y,u*.57,u*.57*Math.sin(tilt),0,0,tau); c.stroke();
+        c.restore();
+      }
+    }
+    function pick(x,y) {
+      const d=([a,b])=>Math.hypot(a-x,(b-y)/Math.sin(tilt));
+      const hit=dots.findLast(p=>d(p)<.285*u);
+      if (hit) return hit[2];
+      const all=points.map(d), best=Math.min(...all);
+      return best<u*.57?all.indexOf(best):-1;
+    }
+    function navigate(id,dx,dy) {
+      const [x,y]=points[id];
+      const weight=([a,b])=>{
+        const dot=(a-x)*dx+(b-y)*dy;
+        return dot>u*.08 ? ((a-x)**2+(b-y)**2)/dot : Infinity;
+      };
+      const all=points.map(weight), best=Math.min(...all);
+      return isFinite(best)?all.indexOf(best):id;
+    }
+    return {scene,display,pick,navigate};
+  }
+  return {create};
+})();
+
+const Outpost = (() => {
+  const $=id=>document.getElementById(id);
+  const node=(tag,text)=>{
+    const element=document.createElement(tag);
+    if(text!==undefined) element.textContent=text;
+    return element;
+  };
+  const M=Moonfall;
+  const signed=value=>(value>0?"+":"")+value;
+  const order=Object.keys(M.types);
+  function create(host) {
+    const root=$("outpost"), view=$("base-view"), build=$("base-build");
+    const active=()=>!root.hidden;
+    const history=[];
+    let world,mission,state,art,cam,visited,frame,last=0,toast,drag,saved,coverSelected;
+    function notify(text) {
+      clearTimeout(toast);
+      $("base-message").textContent=text;
+      toast=setTimeout(()=>{ $("base-message").textContent=""; },2500);
+    }
+    function target(type) {
+      cam.type=type;
+      cam.id=M.suggestSite(world,state,type);
+    }
+    function setup(m,data) {
+      const stored=data.draft?.outpost;
+      mission=m;
+      world=M.world(m,data);
+      state=M.restore(world,stored);
+      visited=!!stored && stored.seed===world.seed;
+      history.length=0;
+      art=null;
+      saved=null;
+      coverSelected=false;
+      cam={yaw:-.22,zoom:false,map:false};
+      target(M.recommend(world,state));
+      $("base-world").textContent=mission.planet+"  /  Moonfall";
+      $("base-name").textContent=world.name+" Station";
+      $("base-day").textContent="";
+      $("base-download").hidden=true;
+      $("base-finish").textContent=host.embedded?"Create story →":"Save report";
+      $("base-origin").textContent="Orbit of "+world.name+" · "+world.period.toFixed(2)+
+        " days. The landing delivered "+world.supplies+" alloy, "+world.reserve+" kWh and "+
+        world.food+" meals. After day two, eclipses return every "+world.eclipseEvery+" days.";
+    }
+
+    function draw() {
+      if (!active() || !art || !view.clientWidth || !view.clientHeight) return;
+      art.scene(state,cam);
+      art.display(host.reduced()?0:performance.now()/1000);
+    }
+    function resize() {
+      if (!active() || !art || !view.clientWidth || !view.clientHeight) return;
+      const w=view.clientWidth,h=view.clientHeight;
+      const ratio=Math.min(devicePixelRatio||1,2.5,1750/w,Math.sqrt(1880000/(w*h)));
+      const width=Math.round(w*ratio),height=Math.round(h*ratio);
+      if (view.width===width&&view.height===height) return;
+      view.width=width;view.height=height;
+      draw();
+    }
+    new ResizeObserver(resize).observe(view);
+    addEventListener("resize",resize);
+    function tick(t) {
+      if(!active()) return;
+      frame=requestAnimationFrame(tick);
+      if(host.reduced() || document.querySelector("dialog[open]") || !view.clientWidth || t-last<65) return;
+      last=t;
+      art.display(t/1000);
+    }
+    function begin(event) {
+      if(active())return;
+      host.enter();
+      visited=true;
+      $("survey").hidden=true;
+      root.hidden=false;
+      if (!$("base-modules").childElementCount) modules();
+      art ||= MoonArt.create(world,mission,view);
+      resize();
+      refresh();
+      frame=requestAnimationFrame(tick);
+      if(event||!host.embedded)view.focus({preventScroll:true});
+    }
+    function leave(event) {
+      root.hidden=true;
+      drag=null;
+      cancelAnimationFrame(frame);
+      $("survey").hidden=false;
+      host.exit();
+      host.save();
+      if(event)$("deploy-outpost").focus();
+    }
+    $("deploy-outpost").onclick=begin;
+    $("rover-outpost").onclick=e=>{
+      $("rover-exit").click();
+      begin(e);
+    };
+    $("base-landing").onclick=leave;
+    $("base-rover").onclick=()=>{
+      leave();
+      $("deploy-rover").click();
+    };
+
+    function resource(id,value,delta) {
+      const target=$(id);
+      target.textContent=value;
+      if(delta!==undefined) {
+        const small=node("small",signed(delta));
+        if(delta<0)small.className="loss";
+        target.append(small);
+      }
+    }
+
+    function objective(m,forecast) {
+      const expanded=state.stable;
+      const flags=[M.count(state,"battery"),M.count(state,"greenhouse"),state.crew>=6,M.count(state,"relay"),state.stable];
+      const fine=expanded && state.streak>=3;
+      $("base-checks").replaceChildren(...flags.map(done=>{
+        const p=node("i"); if(done)p.className="ready";
+        return p;
+      }));
+      $("base-mission").textContent=expanded?"Signal received":"First transmission";
+      const type=M.recommend(world,state);
+      const shortage=forecast.find(f=>f.blackout||f.hungry);
+      let advice;
+      if (!m.powered) advice="Blackout ahead. Add solar power or undo and charge before night.";
+      else if(m.meals+state.food<0) advice="Food shortage. Grow more meals or undo to avoid an evacuation.";
+      else if(!flags[0] || !flags[1] || !M.count(state,"solar") || !M.count(state,"habitat"))
+        advice="Build a "+M.types[type].title.toLowerCase()+". Tap a connected hex or use the suggested site.";
+      else if(!flags[3]) advice=state.alloy<M.types.relay.cost?"Advance time to mine alloy and welcome crew. Build the relay by dusk.":"Add a relay and keep six crew supplied through dusk and night.";
+      else if(shortage)advice=(shortage.hungry?"Food shortage":"Power loss")+" forecast at "+M.shifts[shortage.shift].toLowerCase()+". Check Details.";
+      else if(!expanded)advice="Keep six crew, food and power through dusk and night. The dish calls at dawn.";
+      else advice=fine?"Three nights secured. Expand the station or capture the signal.":"Keep the signal alive for three nights. Watch the eclipse forecast.";
+      $("base-status").textContent=expanded?(fine?"Station established":("On air · "+state.streak+" / 3 nights")):
+        (m.shift===3 && state.evening?"Transmit at dawn":"Survive the night");
+      $("base-advice").textContent=advice;
+    }
+    function forecastTable(m,forecast) {
+      const current=$("base-forecast");
+      const rows=$("base-rows");
+      rows.replaceChildren();current.replaceChildren();
+      let warning="";
+      for (const f of forecast) {
+        const label=f.eclipse?"Eclipse":M.shifts[f.shift];
+        const box=node("div",label);
+        const net=node("b",signed(f.net));
+        net.className=f.blackout||f.hungry?"fault":f.net<0?"loss":"";
+        box.append(net);
+        current.append(box);
+        const row=node("tr");
+        if(f.blackout||f.hungry){
+          row.className="fault";
+          if(!warning)warning=(f.blackout?"Blackout":"Meal shortage")+" at "+label.toLowerCase()+". Two settlers may need to evacuate.";
+        }
+        for(const x of [label,signed(f.net),f.charge,f.food])row.append(node("td",x));
+        rows.append(row);
+      }
+      $("base-grid").textContent="Generation "+m.generate+" kW · Load "+m.load+" kW · Stored "+state.charge+" / "+m.storage+" kWh.";
+      $("base-log").textContent=state.modules.length+" / 36 sites in use. "+state.nights+" successful transmissions. The next shift yields "+m.alloy+" alloy and "+m.harvest+" meals before consumption.";
+      $("base-warning").textContent=warning||"No shortages forecast with the current layout.";
+    }
+
+    function selection() {
+      const site=world.sites[cam.id], built=M.occupant(state,site.id);
+      const spec=M.types[cam.type];
+      const bonus=M.richness[site.bonus];
+      const k="Site "+String(1+site.id).padStart(2,"0")+" · ";
+      for(const button of $("base-modules").children) {
+        button.setAttribute("aria-pressed",!built && cam.type===button.dataset.module);
+      }
+      const blocked=M.problem(world,state,site.id,cam.type);
+      const plot=$("base-plot"), effect=$("base-effect");
+      if(built) {
+        const info=M.types[built.type];
+        plot.textContent=k+(info?.title||"Command hub");
+        effect.textContent=info?.effect || "Two beds, 8 kWh storage, 4 kW peak and 2 alloy per shift.";
+        if (bonus===built.type) effect.textContent+=" "+M.bonuses[bonus]+".";
+        build.textContent=blocked||("Recycle · +"+info.cost+" alloy");
+      } else {
+        const name=site.bonus?({ice:"Ice field",ore:"Ore seam",ridge:"Sun ridge"})[site.bonus]:"Plain";
+        plot.textContent=k+name;
+        const benefit=bonus===cam.type?M.bonuses[bonus]+". ":"";
+        effect.textContent=benefit+spec.effect;
+        build.textContent=blocked||("Build "+spec.title.toLowerCase()+" · "+spec.cost);
+      }
+      build.disabled=!!blocked;
+      $("base-map").setAttribute("aria-pressed",cam.map);
+      $("base-zoom").setAttribute("aria-pressed",cam.zoom);
+    }
+    function refresh() {
+      const m=M.metrics(world,state);
+      $("base-day").textContent="Day "+String(m.day+1).padStart(2,"0")+"  /  "+(m.eclipse?"Eclipse":M.shifts[m.shift]);
+      resource("base-crew",state.crew+" / "+m.beds);
+      resource("base-alloy",state.alloy,m.alloy);
+      resource("base-food",state.food,m.meals);
+      resource("base-power",signed(m.net)+" kW");
+      $("base-power").className=!m.powered?"fault":m.net<0?"loss":"";
+      resource("base-charge",state.charge+"/"+m.storage);
+      $("base-charge").title="Stored energy in kWh";
+      $("base-step").textContent="Advance to "+M.shifts[(state.turn+1)%4].toLowerCase()+" →";
+      $("base-step").disabled=state.turn>=40000;
+      $("base-undo").disabled=!history.length;
+      const next=M.forecast(world,state);
+      forecastTable(m,next);
+      objective(m,next);
+      selection();
+      draw();
+      host.save();
+    }
+
+    function remember() {
+      history.push({save:M.snapshot(world,state,true),id:cam.id,type:cam.type});
+      if (history.length>24) history.shift();
+    }
+    $("base-undo").onclick=()=>{
+      if (!history.length)return;
+      const last=history.pop();
+      state=M.restore(world,last.save);
+      cam.id=last.id; cam.type=last.type;
+      notify("Last action undone");
+      host.ping(294);
+      refresh();
+    };
+    build.onclick=()=>{
+      const built=M.occupant(state,cam.id);
+      if(M.problem(world,state,cam.id,cam.type))return;
+      remember();
+      M.build(world,state,cam.id,cam.type);
+      host.ping(built?294:523);
+      notify(built?"Alloy recovered":M.types[cam.type].title+" online");
+      cam.zoom=false;
+      target(M.recommend(world,state));
+      refresh();
+    };
+    $("base-step").onclick=()=>{
+      remember();
+      const before=state.crew;
+      const result=M.advance(world,state);
+      host.ping(result.blackout||result.hungry?146:result.signal?784:392);
+      if (result.signal)notify(state.streak===3?"Colony established · Three nights online":"Signal received · Dawn transmission "+state.nights);
+      else if (result.hungry||result.blackout)notify((result.hungry?"Food shortage":"Blackout")+(before>state.crew?" · Two crew evacuated":" · Emergency shelter"));
+      else if (before<state.crew)notify((state.crew-before)+" crew arrived");
+      else notify("");
+      refresh();
+    };
+    function modules() {
+      order.forEach((type,i)=>{
+        const spec=M.types[type];
+        const button=node("button");
+        button.dataset.module=type;
+        button.setAttribute("aria-label",spec.title+", "+spec.cost+" alloy");
+        button.title=(i+1)+" · "+spec.title+" · "+spec.effect;
+        const art=node("canvas");
+        art.width=136;art.height=104;
+        const unit=type==="relay" ? 84 : type==="drill" ? 94 : 117;
+        const mesh=MoonMesh.render(type,-.47,.57,0,unit);
+        art.getContext("2d").drawImage(mesh.canvas,68-.7*unit,76-1.25*unit);
+        button.append(art,node("span",spec.title),node("small",spec.cost));
+        button.onclick=()=>{
+          target(type);
+          selection();draw();
+        };
+        $("base-modules").append(button);
+      });
+    }
+    function yaw(d) {
+      cam.yaw=(cam.yaw+d*Math.PI/6+2*Math.PI)%(2*Math.PI);
+      draw();
+    }
+    $("base-left").onclick=()=>yaw(-1);
+    $("base-right").onclick=()=>yaw(1);
+    $("base-map").onclick=()=>{cam.map=!cam.map;selection();draw();};
+    $("base-zoom").onclick=()=>{cam.zoom=!cam.zoom;selection();draw();};
+    $("base-ledger").onclick=()=>$("base-stats").showModal();
+    $("base-help").onclick=()=>{
+      $("base-muted").checked=host.muted();
+      $("base-reduced").checked=host.reduced();
+      $("base-guide").showModal();
+    };
+    $("base-muted").onchange=()=>$("audio").click();
+    $("base-reduced").onchange=e=>{host.reduce(e.target.checked);draw();};
+
+    function capture() {
+      const w=view.width,h=view.height;
+      try {
+        view.width=1300;view.height=840;
+        art.scene(state,cam,true);
+        art.display(1);
+        for(const q of [.93,.82,.66,.49,.28]){
+          const image=view.toDataURL("image/jpeg",q);
+          if(image.startsWith("data:image/jpeg;base64,")&&image.length<815000)return image;
+        }
+      } finally {
+        view.width=w;view.height=h;
+        draw();
+      }
+    }
+    $("base-photo").onclick=()=>{
+      const photo=capture();
+      if(!photo){notify("Unable to capture photo");return;}
+      saved=photo;
+      coverSelected=true;
+      $("base-download").hidden=false;
+      notify("Report cover set · Save JPEG to keep a copy");
+      host.ping(659);
+    };
+    $("base-download").onclick=()=>host.download("moonfall-station.jpg",saved);
+    $("base-finish").onclick=()=>host.finish();
+
+    view.onpointerdown=e=>{
+      view.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,y:e.clientY};
+    };
+    view.onpointerup=e=>{
+      if(!drag)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      drag=null;
+      if(Math.abs(dx)>26){yaw(Math.sign(dx));return;}
+      if(Math.abs(dy)>18)return;
+      const id=art.pick(view.width*e.offsetX/view.clientWidth,view.height*e.offsetY/view.clientHeight);
+      if(id<0) { notify("Choose an outlined hex");return; }
+      cam.id=id;
+      selection();draw();
+    };
+    view.onlostpointercapture=()=>{drag=null;};
+    const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]};
+    addEventListener("keydown",e=>{
+      if(!active()||e.altKey||e.metaKey||e.ctrlKey||document.querySelector("dialog[open]"))return;
+      if(Object.hasOwn(arrows,e.key)){
+        cam.id=art.navigate(cam.id,...arrows[e.key]);
+        selection();draw();
+      } else if (e.repeat) return;
+      else if (/^[1-6]$/.test(e.key)) $("base-modules").children[Number(e.key)-1].click();
+      else {
+        const action={q:"left",e:"right",p:"photo",u:"undo",m:"map",z:"zoom"," ":"step",enter:"build"}[e.key.toLowerCase()];
+        if(!action||(["enter"," "].includes(e.key.toLowerCase())&&e.target.closest("button")))return;
+        $("base-"+action).click();
+      }
+      e.preventDefault();
+    });
+    return {setup,active,begin,clearCover:()=>{coverSelected=false;},
+      cover:()=>coverSelected?saved:active()?capture():undefined,
+      draft:()=>visited?M.snapshot(world,state,active()):undefined,
+      report:()=>visited?M.report(world,state):undefined};
+  }
+  return {create};
+})();
+
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -2673,7 +4174,7 @@ const Rover = (() => {
   }
 
   function save() {
-    send("draft", {...Survey.snapshot(mission, stations, choice, landed), rover: rover.draft()});
+    send("draft", {...Survey.snapshot(mission, stations, choice, landed), rover: rover.draft(), outpost: outpost.draft()});
   }
 
   function notice(message) {
@@ -3083,7 +4584,7 @@ const Rover = (() => {
     action.textContent = landed ? embedded ? "Create story" : "Save report" : landing()
       ? "Land at " + (choice + 1) : "Scan site " + labels[count];
     $("sites").hidden = landed;
-    $("deploy-rover").hidden = !landed;
+    $("deployments").hidden = !landed;
     $("report").hidden = !landed;
     $("report").textContent = embedded ? "Save report" : "Save photo";
     $("undo").disabled = !count && !selected;
@@ -3157,8 +4658,10 @@ const Rover = (() => {
     if (!landed) return;
     let record;
     try {
-      record = Survey.report(mission, stations, renderer.map, rover.cover() || photograph());
+      record = Survey.report(mission, stations, renderer.map, outpost.cover() || rover.cover() || photograph());
       record.samples = rover.samples();
+      const station = outpost.report();
+      if (station) record.outpost = station;
     } catch {
       notice("Could not save the landscape. Retry in a browser with canvas image export.");
       return;
@@ -3180,7 +4683,8 @@ const Rover = (() => {
     renderer = Landscape.create(mission, screen, map);
     ({stations, choice, landed} = Survey.restore(mission, data.draft));
     rover.setup(mission, data);
-    const demo = !embedded && location.hash === "#rover" && !data.name;
+    outpost.setup(mission, data);
+    const demo = !embedded && ["#rover","#outpost"].includes(location.hash) && !data.name;
     if (demo) {
       for (const p of mission.sites) stations.push(Survey.sample(mission, stations, p));
       choice = mission.candidates.indexOf(mission.source);
@@ -3200,7 +4704,8 @@ const Rover = (() => {
     sizeTerrain();
     refresh();
     animateShard();
-    if (landed && (demo || data.draft?.rover?.active)) rover.enter();
+    if (landed && ((demo && location.hash === "#outpost") || data.draft?.outpost?.active)) outpost.begin();
+    else if (landed && (demo || data.draft?.rover?.active)) rover.enter();
   }
 
   function travel(seconds) {
@@ -3332,7 +4837,7 @@ const Rover = (() => {
   }
   const keyName = e => e.key === "=" ? "+" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
   addEventListener("keydown", e => {
-    if (rover.active() || document.querySelector("dialog[open]")) return;
+    if (rover.active() || outpost.active() || document.querySelector("dialog[open]")) return;
     const key = keyName(e);
     if (key === "Escape" && expanded) setExpanded(false);
     else if ((e.metaKey || e.ctrlKey) && key === "z") $("undo").click();
@@ -3353,13 +4858,16 @@ const Rover = (() => {
     document.body.classList.add("embedded");
     $("new").hidden = $("brand").hidden = $("hub").hidden = true;
   }
-  const rover = Rover.create({
+  const host = {
+    onRoverPhoto: () => outpost.clearCover(),
     embedded, save, ping, download, finish: () => exportReport(true),
     enter() { stopFlight(); setExpanded(false); camera = approach(); },
     exit() { sizeTerrain(); refresh(); animateShard(); },
     reduced: () => reduced, muted: () => muted,
     reduce(value) { reduced = $("reduced").checked = value; },
-  });
+  };
+  const rover = Rover.create(host);
+  const outpost = Outpost.create(host);
   open(input || {});
 })();
 </script>

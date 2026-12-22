@@ -2,6 +2,31 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
+## Moonfall · Build a lunar outpost
+
+**[Play with Studio running locally](http://127.0.0.1:8765/deepfield#outpost)** · [Download the complete offline expedition](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/deepfield.html) · [Start a connected mission](https://sebby1770.github.io/murmurarium/deepfield.html)
+
+![A seven-module settlement sending its first signal at dawn on Iona](docs/moonfall.jpg)
+
+Get six settlers through the night and send a message home. Start in **Library → Build a lunar outpost**, append `#outpost` to the downloaded HTML file’s address, or choose **Build outpost** after landing. The rover’s **Outpost** button takes you to the same settlement.
+
+### First night
+
+1. Place a battery and a greenhouse. Each module needs an open hex next to the station. You can use the suggested site, or select another hex to move the hologram. Blue ice boosts crops, gold ridges boost solar power and orange seams boost mining.
+2. Advance to noon, then dusk. The drill supplies alloy and four new crew fill the habitat. Build the relay before starting the dusk shift.
+3. Open **Details** to check stored energy and meals. Advance through night to dawn. A successful relay lights up the sky. Keep the signal alive for three nights, then try a larger settlement on the 36-site grid.
+
+Each game day has four one-hour shifts. The forecast accounts for daylight, eclipses, food, new arrivals and storage limits. A shortage evacuates two people. The hub always collects two alloy per shift. Select a module to recover its cost if the remaining structures stay connected and the crew still have beds. Undo works across builds, recycling and time advances.
+
+The connected mission uses the moon’s orbital data to seed the landscape and eclipse schedule. Flight fuel and recovered beacons affect starting supplies. Mission drafts retain the layout and economy. **Photo** sets the report cover and offers a JPEG download. Reports include the occupied sites, net power, crew and station status. Photo selections and undo history last for this session. This is a fictional management game with compressed time.
+
+| Action | Controls |
+| --- | --- |
+| Plan and build | Tap an open site or use arrow keys. Keys 1–6 select a module. Enter confirms when the grid has focus. |
+| Manage shifts | Space advances time when the grid has focus. U undoes a move. |
+| Inspect | Swipe sideways or press Q / E to rotate. Z zooms to a site. M toggles the overhead view. P takes a photo. |
+| Adjust sound and motion | Open **?** for settings, building advice and local mission details. |
+
 ## Deepfield rover expedition
 
 **[Drive the rover locally](http://127.0.0.1:8765/deepfield#rover)** · [Download the complete offline expedition](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/deepfield.html)

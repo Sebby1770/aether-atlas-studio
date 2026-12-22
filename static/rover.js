@@ -277,6 +277,7 @@ const Rover = (() => {
       const image = photo();
       if (!image) { notify("Photo unavailable"); return; }
       photos.push({image, label:locationText(s)});
+      host.onRoverPhoto();
       host.ping(740);
       notify("Photo " + photos.length + " in journal · Report cover");
     };

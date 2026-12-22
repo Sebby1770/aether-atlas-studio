@@ -451,3 +451,5 @@ body.scoring nav #undo, body.scoring nav #redo { display: none }
 }
 
 @media (max-width: 1160px) { .rover-link { display: none } }
+
+@media (max-width: 1280px) { .moon-link { display: none } }

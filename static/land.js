@@ -32,7 +32,7 @@
   }
 
   function save() {
-    send("draft", {...Survey.snapshot(mission, stations, choice, landed), rover: rover.draft()});
+    send("draft", {...Survey.snapshot(mission, stations, choice, landed), rover: rover.draft(), outpost: outpost.draft()});
   }
 
   function notice(message) {
@@ -442,7 +442,7 @@
     action.textContent = landed ? embedded ? "Create story" : "Save report" : landing()
       ? "Land at " + (choice + 1) : "Scan site " + labels[count];
     $("sites").hidden = landed;
-    $("deploy-rover").hidden = !landed;
+    $("deployments").hidden = !landed;
     $("report").hidden = !landed;
     $("report").textContent = embedded ? "Save report" : "Save photo";
     $("undo").disabled = !count && !selected;
@@ -516,8 +516,10 @@
     if (!landed) return;
     let record;
     try {
-      record = Survey.report(mission, stations, renderer.map, rover.cover() || photograph());
+      record = Survey.report(mission, stations, renderer.map, outpost.cover() || rover.cover() || photograph());
       record.samples = rover.samples();
+      const station = outpost.report();
+      if (station) record.outpost = station;
     } catch {
       notice("Could not save the landscape. Retry in a browser with canvas image export.");
       return;
@@ -539,7 +541,8 @@
     renderer = Landscape.create(mission, screen, map);
     ({stations, choice, landed} = Survey.restore(mission, data.draft));
     rover.setup(mission, data);
-    const demo = !embedded && location.hash === "#rover" && !data.name;
+    outpost.setup(mission, data);
+    const demo = !embedded && ["#rover","#outpost"].includes(location.hash) && !data.name;
     if (demo) {
       for (const p of mission.sites) stations.push(Survey.sample(mission, stations, p));
       choice = mission.candidates.indexOf(mission.source);
@@ -559,7 +562,8 @@
     sizeTerrain();
     refresh();
     animateShard();
-    if (landed && (demo || data.draft?.rover?.active)) rover.enter();
+    if (landed && ((demo && location.hash === "#outpost") || data.draft?.outpost?.active)) outpost.begin();
+    else if (landed && (demo || data.draft?.rover?.active)) rover.enter();
   }
 
   function travel(seconds) {
@@ -691,7 +695,7 @@
   }
   const keyName = e => e.key === "=" ? "+" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
   addEventListener("keydown", e => {
-    if (rover.active() || document.querySelector("dialog[open]")) return;
+    if (rover.active() || outpost.active() || document.querySelector("dialog[open]")) return;
     const key = keyName(e);
     if (key === "Escape" && expanded) setExpanded(false);
     else if ((e.metaKey || e.ctrlKey) && key === "z") $("undo").click();
@@ -712,12 +716,15 @@
     document.body.classList.add("embedded");
     $("new").hidden = $("brand").hidden = $("hub").hidden = true;
   }
-  const rover = Rover.create({
+  const host = {
+    onRoverPhoto: () => outpost.clearCover(),
     embedded, save, ping, download, finish: () => exportReport(true),
     enter() { stopFlight(); setExpanded(false); camera = approach(); },
     exit() { sizeTerrain(); refresh(); animateShard(); },
     reduced: () => reduced, muted: () => muted,
     reduce(value) { reduced = $("reduced").checked = value; },
-  });
+  };
+  const rover = Rover.create(host);
+  const outpost = Outpost.create(host);
   open(input || {});
 })();

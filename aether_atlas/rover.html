@@ -2,8 +2,9 @@
   <canvas id="rover-view" tabindex="0" aria-label="Tap terrain to drive or drag to orbit the rover. Arrow keys steer. Space to drive or scan."></canvas>
   <div class="shade"></div>
   <div class="r-head">
-    <button id="rover-exit">← Landing</button>
+    <button id="rover-exit" aria-label="Return to landing">← <span>Landing</span></button>
     <nav aria-label="Rover tools">
+      <button id="rover-outpost">Outpost</button>
       <button id="rover-photo" title="Take field photo (P)" aria-label="Take field photo"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button id="rover-journal"><svg viewBox="0 0 24 24"><path d="M4 4q3-2 8 1 5-3 8-1v16q-3-2-8 0-5-2-8 0zM12 5v15"/></svg>Journal <span id="r-count"></span></button>
       <button id="r-help" class="round" aria-label="Driving guide and settings">?</button>

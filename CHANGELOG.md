@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added **Moonfall**, a lunar settlement game with seven original 3D structures, 36 connected building sites, a four-shift forecast, eclipses, crop and mining bonuses, and a dawn transmission challenge.
+- Linked outposts to the landing site, rover, Studio library and offline `#outpost` shortcut. Added orbit and overhead cameras, photo covers, JPEG export, crew and resource drafts, station reports and automated tests for 50 different starts.
+
 - Added a six-wheel rover and a 440-metre basin at the Deepfield landing site. Steer manually, orbit the camera, follow a guided route or drive to a point on the radar.
 - Added six procedural specimen studies, a musical transmitter challenge and a photo journal with standalone HTML export. Connected the atmospheric target and beacon melody to the expedition and added sample locations and field photos to landing reports.
 - Added Studio and offline shortcuts via `#rover`, compact expedition drafts, a reduced-motion travel mode and route tests across 30 worlds.

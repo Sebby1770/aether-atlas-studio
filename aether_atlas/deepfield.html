@@ -62,7 +62,10 @@
         <p id="hint"></p>
       </div>
       <div class="stations" id="sites" role="group" aria-label="Survey readings"></div>
-      <button id="deploy-rover" class="primary" hidden>Explore by rover →</button>
+      <div id="deployments" hidden>
+        <button id="deploy-rover" class="primary">Explore by rover →</button>
+        <button id="deploy-outpost" class="primary">Build outpost →</button>
+      </div>
       <div class="actions">
         <button id="advance" class="primary"><span></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         <button id="report" class="quiet" hidden>Save report</button>
@@ -71,6 +74,7 @@
   </section>
 </main>
 {{rover}}
+{{outpost}}
 <dialog id="mission" aria-labelledby="mission-title">
   <button class="round close" aria-label="Close new mission">×</button>
   <h2 id="mission-title">Choose a system</h2>
