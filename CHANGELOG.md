@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added **The Singing Sea**, a coral nursery with four procedural species, twelve planting sites, rotating currents and six habitat combinations. Animals from your dive visit compatible colonies. A guided planner, undo and reduced motion are available.
+- Added a musical score based on the survey call, coral placement and visitors. Export a stereo WAV, a reef photograph or a portable interactive garden. The player runs offline and in the Deepfield mission hub.
+- Linked the garden from Studio and the standalone landing survey. Added reproducible Python builds and tests for the ecology, planner, save format, audio and local server.
+
 - Added **Moonfall**, a lunar settlement game with seven original 3D structures, 36 connected building sites, a four-shift forecast, eclipses, crop and mining bonuses, and a dawn transmission challenge.
 - Linked outposts to the landing site, rover, Studio library and offline `#outpost` shortcut. Added orbit and overhead cameras, photo covers, JPEG export, crew and resource drafts, station reports and automated tests for 50 different starts.
 

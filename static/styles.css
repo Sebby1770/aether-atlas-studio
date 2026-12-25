@@ -450,6 +450,7 @@ body.scoring nav #undo, body.scoring nav #redo { display: none }
   .brand { font-size: 22px }
 }
 
-@media (max-width: 1160px) { .rover-link { display: none } }
+@media (max-width: 1280px) { .rover-link { display: none } }
 
-@media (max-width: 1280px) { .moon-link { display: none } }
+@media (max-width: 1400px) { .moon-link { display: none } }
+@media (max-width: 1160px) { .reef-link { display: none } }

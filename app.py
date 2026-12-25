@@ -33,6 +33,7 @@ from aether_atlas import (
 )
 from aether_atlas.concert import compile_concert
 from aether_atlas.deepfield import compile_land
+from aether_atlas.ocean import compile_reef
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -548,8 +549,14 @@ class AtlasHandler(BaseHTTPRequestHandler):
             return
 
         script_hash = ""
-        if request_path in ("/concert", "/deepfield"):
-            content, script_hash = compile_land() if request_path == "/deepfield" else compile_concert()
+        instruments = {
+            "/concert": compile_concert,
+            "/deepfield": compile_land,
+            "/ocean": compile_reef,
+            "/ocean.html": compile_reef,
+        }
+        if request_path in instruments:
+            content, script_hash = instruments[request_path]()
             mime = "text/html; charset=utf-8"
         else:
             if not target.is_file():

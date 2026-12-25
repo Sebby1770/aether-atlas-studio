@@ -76,6 +76,17 @@ class ServerApiTests(unittest.TestCase):
         _, editor = self._request("GET", "/")
         self.assertIn(b'href="/deepfield"', editor)
 
+    def test_reef_demo_and_local_link_share_a_csp_hash(self):
+        html, digest = app.compile_reef()
+        self.assertEqual(html, (Path(__file__).resolve().parents[1] / "docs" / "ocean.html").read_bytes())
+        for path in ("/ocean", "/ocean.html"):
+            response, body = self._request("GET", path)
+            self.assertEqual(body, html)
+            self.assertIn(digest, response.getheader("Content-Security-Policy"))
+        studio, index = self._request("GET", "/")
+        self.assertIn(b'href="/ocean"', index)
+        self.assertNotIn(digest, studio.getheader("Content-Security-Policy"))
+
     def test_concert_policy_is_limited_to_the_bundled_player(self):
         expected, script_hash = app.compile_concert()
         get, html = self._request("GET", "/concert")

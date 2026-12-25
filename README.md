@@ -2,6 +2,23 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
+## The Singing Sea · Grow a musical reef
+
+**[Play the expedition](https://sebby1770.github.io/murmurarium/deepfield.html?view=ocean)** · [Open the local nursery](http://127.0.0.1:8765/ocean) · [Download the standalone reef](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/ocean.html)
+
+![Six animals from the dive swimming over eight mature colonies at Nacre Reef](docs/reef.jpg)
+
+Choose **Grow** after a dive to cultivate a reef beneath the ice. The nursery inherits your moon, survey depth, melody and photographed animals. A successful underwater song gives you two extra spores. The standalone demo includes all six animals.
+
+1. Select a coral and tap a **+** on one of the twelve rocks. Hover over a rock or focus it with the arrow keys to see its neighbours. Solid lines show which colonies can form a pair. Dotted lines show other neighbours.
+2. Choose **Next tide** twice. A bud matures in two tides, or just one if it matches the current. Each tide restores a spore and visitors provide up to two more. Tap a planted rock to inspect or prune it. Undo reverses both planting and tides.
+3. Open **Visitors** to see which coral pairs attract your animals. Grow three mature colours and attract a visitor to unlock **Create book**. Each mature colour adds ten percentage points of diversity. Each distinct pair adds another ten. Discover all six pairs for 100%.
+4. Try **Auto tend** to take one guided turn. On a full reef it can replace a colony. **Listen** plays the original five notes, followed by a stereo melody made from the twelve rocks. The number and position of the visitors change the ending.
+
+Open **?** for **Save WAV**, **Save garden** and reduced motion. The interactive HTML keeps the colonies, survey melody and visiting species. It opens directly in a browser. **Photo** captures a wide view of the live garden. The book receives a separate composition that places each visitor in view. Keep a copy before leaving the standalone page. In the connected expedition, the mission log stores the colony layout and growth, spores and elapsed tides. Undo history only lasts for this visit.
+
+All species and habitat rules are fictional. To reproduce the offline build, run `python3 -m aether_atlas.ocean --output docs/ocean.html`. The player uses inline scripts, procedural artwork and audio. It needs no network or third-party packages.
+
 ## Moonfall · Build a lunar outpost
 
 **[Play with Studio running locally](http://127.0.0.1:8765/deepfield#outpost)** · [Download the complete offline expedition](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/deepfield.html) · [Start a connected mission](https://sebby1770.github.io/murmurarium/deepfield.html)

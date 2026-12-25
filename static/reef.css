@@ -1,0 +1,212 @@
+:root {
+  color-scheme: dark;
+  --deep:#06121e;
+  --line:#badcf238;
+  --mint:#7df5d6;
+  --soft:#aec6d6;
+  --pad:clamp(20px,3.5vw,70px);
+  --gap:clamp(16px,2vw,42px);
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:var(--deep); color:#f5fbff; font:15px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+button, a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; color:inherit }
+button {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  border:1px solid var(--line); border-radius:30px; min-height:43px; padding:0 17px;
+  font:600 14px/1.18 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:#f2f9ff; background:#152c3d; cursor:pointer;
+}
+button:disabled { opacity:.48;cursor:default }
+button svg { width:19px;height:19px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round }
+button.primary, button[aria-pressed=true]:not(.seed) { background:var(--mint); border-color:var(--mint); color:#022527 }
+@media(hover:hover) {button:enabled:hover { border-color:#c5fbff; filter:brightness(1.13) }}
+button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #ffcd85;outline-offset:3px }
+h1,h2,h3,p { margin:0 }
+.eyebrow, #reef-spores {
+  font:600 11px/1.38 "SFMono-Regular",Menlo,Consolas,monospace;
+  color:var(--mint); letter-spacing:.12em; text-transform:uppercase;
+}
+#reef { display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:500px }
+.scene { position:relative; min-height:300px; flex:1; isolation:isolate; overflow:hidden;background:#083353 }
+#ocean,.scrim,#reef-sites { position:absolute; width:100%;height:100%;inset:0 }
+#ocean { z-index:-2 }
+.scrim { pointer-events:none;z-index:-1;background:
+  linear-gradient(180deg,#061220b3,transparent 25%),radial-gradient(ellipse at 0 0,#031328bd,transparent 52%),
+  radial-gradient(ellipse at 100% 0,#0313288a,transparent 44%) }
+header { display:flex;align-items:center;justify-content:space-between;height:clamp(68px,9vh,94px);padding-inline:var(--pad) }
+.brand, nav,.row,.dialog-actions {display:flex;gap:10px;align-items:center}
+.brand { font-weight:600;letter-spacing:-.035em;font-size:19px }
+.brand svg {width:33px;height:33px;stroke:var(--mint);stroke-width:1.8;stroke-linecap:round;fill:none}
+.brand .eyebrow { margin-left:10px;padding-left:18px;border-left:1px solid #b2d9f36b;color:#cbebf0 }
+nav button,#reef-life,#reef-exit {background:#041b2fc4;backdrop-filter:blur(10px)}
+nav button:not(:has(span)),#reef-help,.close {min-width:42px;padding:0;font-size:18px}
+.location { position:absolute;top:clamp(79px,12vh,132px);left:var(--pad);max-width:61%;text-shadow:0 2px 25px #042239b3;pointer-events:none }
+.location i {background:var(--mint);display:inline-block;width:7px;height:7px;border-radius:100%;vertical-align:middle;margin:0 9px 1px 0;box-shadow:0 0 16px #63ffde}
+.location .eyebrow {color:#cefff8}
+h1 {font:normal clamp(39px,min(5.4vw,8.5vh),95px)/1.05 Georgia,serif;letter-spacing:-.052em;margin-top:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#reef-life {position:absolute;right:var(--pad);top:clamp(79px,12vh,132px);border-radius:17px;padding:15px 14px 13px 22px;gap:18px;text-align:left}
+#reef-life .eyebrow {color:#abcbd4;font-size:10px;display:block}
+#reef-life b {font-size:24px;letter-spacing:-.035em;font-weight:500;display:block;margin-top:3px}
+#reef-life div+div {border-left:1px solid var(--line);padding-left:18px}
+#reef-sites {pointer-events:none}
+.rock { position:absolute; pointer-events:auto; transform:translate(-50%,-50%); width:38px; height:38px; min-height:0; padding:0;
+  background:#041629a6; border-color:#c3e5e79c; color:#e1ffff; font-size:22px;font-weight:300;box-shadow:0 0 14px #02253252 }
+.rock.planted {border-color:var(--tint);background:#061a2dc2}
+.rock.planted:before {content:"";display:block;border-radius:50%;background:var(--tint);box-shadow:0 0 12px var(--tint);width:12px;height:12px}
+.rock.bud:before { background:transparent;border:2px solid var(--tint);width:8px;height:8px }
+.rock.sounding {box-shadow:0 0 0 6px #ddffff6b,0 0 28px 8px var(--tint,#bff);background:var(--tint)}
+.rock.suggest {border:2px solid #dafff6;color:#122b29;background:var(--mint);box-shadow:0 0 0 5px #7cffdc40,0 0 20px 2px #7cffdc55}
+.rock.partner:not(.suggest) {border-color:#cdfef2;box-shadow:0 0 0 4px #0422388a,0 0 0 5px #c4ffffd1}
+#reef-links {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 4px #031b2c)}
+#reef-links line {stroke:#d7fff3;stroke-width:2;stroke-dasharray:4 5;stroke-linecap:round}
+#reef-links .pair {stroke:#a1ffec;stroke-width:3;stroke-dasharray:none}
+.rock:hover {background:#194855}
+#reef-message,#reef-exit {position:absolute;left:50%;transform:translateX(-50%);text-align:center;}
+#reef-message {bottom:6px;z-index:2;pointer-events:none;padding:8px 18px;border:1px solid var(--line);font-weight:550;max-width:95%;width:max-content;border-radius:22px;background:#001727dc;color:#e7ffff}
+#reef-exit {right:var(--pad);left:auto;transform:none;top:20px}
+#reef.immersive :is(.deck,header,.location,#reef-life,#reef-sites,.scrim) {display:none}
+#reef.immersive {min-height:0}
+.deck {
+  border-top:1px solid #7097aa52; background:linear-gradient(180deg,#0a1b29,#05131e);
+  display:grid;grid-template-columns:minmax(300px,1.15fr) 1.1fr clamp(257px,21vw,314px);
+  gap:var(--gap);padding:clamp(15px,2.4vh,30px) var(--pad);align-items:center;
+}
+.row {justify-content:space-between}
+#reef-spores {font-size:10.5px;letter-spacing:.045em;color:#d3e3e9;display:flex;align-items:center;gap:5px }
+#reef-spores i {width:7px;height:7px;border:1px solid #5f7c87;border-radius:50%}
+#reef-spores i.full {background:#ffcf79;border-color:#ffcf79;box-shadow:0 0 6px #ffad6f75}
+#reef-palette { display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px }
+.seed {
+  flex-direction:column;position:relative;gap:2px;background:#0c2131;
+  padding:5px 0 9px;border-radius:14px;font-size:13px;font-weight:500;
+}
+.seed canvas {width:100%;height:clamp(43px,6vh,67px);object-fit:contain}
+.seed[aria-pressed=true] {border-color:var(--tint);background:linear-gradient(155deg,#153241,#0a2734);color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint)}
+.seed kbd {font:10px monospace;position:absolute;left:8px;top:7px;color:var(--soft)}
+.guide {border-left:1px solid var(--line);padding-left:var(--gap)}
+#reef-cycle {color:#ffcb85;letter-spacing:.06em}
+#reef-undo {width:34px;min-height:30px;padding:0;border-color:transparent;background:none}
+#reef-status {font-size:clamp(18px,1.6vw,27px);font-weight:600;letter-spacing:-.035em;line-height:1.2;margin:5px 0 7px}
+#reef-hint {color:var(--soft);font-size:14px;line-height:1.45;max-width:49ch}
+.controls {display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
+.controls button { padding:0 8px;min-height:46px;white-space:nowrap}
+#reef-finish {grid-column:1/-1}
+dialog {width:min(460px,94vw);max-height:90vh;border:1px solid var(--line);padding:28px;background:#0b202f;color:#f4ffff;border-radius:24px;box-shadow:0 18px 45px #0006}
+dialog::backdrop {background:#04111eb8;backdrop-filter:blur(7px)}
+dialog .close {position:absolute;right:14px;top:14px;font-size:24px}
+dialog h2 {font:32px/1.23 Georgia,serif;margin:8px 40px 10px 0}
+dialog h3 {margin:18px 0 8px}
+dialog p,li {font-size:14px;margin-bottom:12px;color:#cadbe3}
+dialog b {color:white}
+ol {padding-inline-start:20px}
+.dialog-actions {margin-top:18px;gap:7px;flex-wrap:wrap}
+.dialog-actions button{flex:1;padding-inline:10px;font-size:13px}
+dialog label {font-size:14px;display:flex;gap:8px;align-items:center}
+input {accent-color:var(--mint);width:18px;height:18px}
+dialog a {display:block;color:var(--mint);font-size:14px;margin-top:18px}
+dialog .fine {font-size:12px;color:var(--soft);margin:14px 0 0}
+.guest {display:flex;gap:16px;border-top:1px solid var(--line);padding-block:7px;align-items:center}
+.guest canvas {width:62px;height:52px;flex:none}
+.guest span {font-size:12px;color:var(--soft);display:block}
+.guest i {text-align:right;font-size:11px;color:var(--soft);margin-left:auto}
+.guest.active i {color:var(--mint)}
+#pair-list {display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:13px;margin:0 0 20px}
+#pair-list span {color:var(--soft)}
+#pair-list span.active {color:var(--mint)}
+@media(max-width:950px){
+  :root {--pad:20px;--gap:16px}
+  .deck {grid-template-columns:1fr 1fr}
+  .controls {grid-template-columns:1fr 1fr 1fr;grid-column:1/-1}
+  #reef-finish {grid-column:auto}
+  .guide {align-self:center}
+  #reef-status {font-size:18px}
+  #reef-hint {font-size:13px}
+  .brand .eyebrow{display:none}
+  .seed kbd {display:none}
+}
+@media(max-width:675px){
+  :root {--pad:16px; --gap:12px}
+  .deck {padding:12px var(--pad) max(14px, env(safe-area-inset-bottom));grid-template-columns:1fr;gap:11px}
+  header {height:60px}
+  nav {gap:5px}
+  nav span {display:none}
+  nav button,nav button:not(:has(span)),#reef-help {min-width:35px;width:35px;min-height:35px;padding:0}
+  .brand {font-size:15px;gap:7px}
+  .brand svg {width:25px;height:25px}
+  .location {top:75px;max-width:61%}
+  .location .eyebrow {font-size:9px;letter-spacing:.05em}
+  h1 {font-size:clamp(25px,7vw,39px);margin-top:5px}
+  #reef-life {top:70px;border-radius:12px;gap:9px;padding:9px 12px}
+  #reef-life .eyebrow {font-size:8px;letter-spacing:.02em}
+  #reef-life b {font-size:18px}
+  #reef-life div+div {padding-left:10px}
+  #reef-life svg {display:none}
+  #reef-message {font-size:12px;padding:6px 13px;bottom:0}
+  .rock {width:34px;height:34px}
+  .guide {grid-row:1;border:0;padding:0;position:relative}
+  #reef-undo {position:absolute;right:0;top:-6px}
+  #reef-status {font-size:18px;margin:4px 0}
+  #reef-cycle,.nursery .eyebrow,#reef-spores {font-size:10px}
+  #reef-palette {gap:6px;margin-top:6px}
+  .seed {border-radius:10px;font-size:12px;padding:2px 0 6px}
+  .seed canvas {height:clamp(34px,5.7vh,58px)}
+  .controls {gap:6px;grid-template-columns:1.12fr .92fr 1.08fr}
+  .controls button {font-size:13px;padding:0 3px;gap:3px;min-height:42px}
+  .controls button svg {width:15px}
+}
+@media(max-width:380px){
+  :root {--pad:10px}
+  .brand {font-size:13px}
+  .brand svg {width:21px;height:21px}
+  #reef-hint,.controls button {font-size:12px}
+  .controls button svg {display:none}
+  .rock {width:31px;height:31px}
+  .location {max-width:56%}
+  .location .eyebrow {font-size:8px}
+  dialog {padding:22px}
+}
+@media(max-height:685px){
+  .location,#reef-life {top:61px}
+  header {height:54px}
+  .deck {padding-block:8px;gap:8px var(--gap)}
+  #reef-hint {font-size:12px}
+  .controls button {min-height:38px}
+  .scene {min-height:260px}
+  .rock {width:30px;height:30px}
+  #reef-life {padding:8px 12px}
+  #reef-life b {font-size:17px}
+}
+@media (max-height:500px) and (min-width:560px) {
+  #reef {min-height:320px}
+  .scene {min-height:216px}
+  .brand,.location,#reef-life {transform:scale(.87);transform-origin:top left}
+  #reef-life {transform-origin:top right}
+  .location,#reef-life {top:52px}
+  h1 {font-size:29px}
+  nav button,nav button:not(:has(span)),#reef-help {min-height:34px;min-width:34px;padding:0}
+  nav span,.brand .eyebrow,.seed kbd {display:none}
+  .deck {grid-template-columns:30% 1fr 29%;gap:10px}
+  .guide {grid-row:auto;padding-left:0;border:0}
+  #reef-status {font-size:15px;margin:2px 0}
+  #reef-hint {font-size:11px}
+  #reef-undo {position:absolute;right:0;top:-6px}
+  .guide {position:relative}
+  #reef-cycle {font-size:9px}
+  #reef-palette {gap:3px;margin-top:4px}
+  .nursery .eyebrow {display:none}
+  .seed {font-size:10px;padding:1px 0 4px;border-radius:8px}
+  .seed canvas {height:29px}
+  .controls {grid-column:auto;grid-template-columns:1.12fr 1fr;gap:6px}
+  .controls button {padding:0 2px;gap:4px;font-size:12px}
+  .controls button svg {display:none}
+  #reef-finish {grid-column:1/-1}
+}
+@media (max-height:345px) and (min-width:560px) {
+  .scene {min-height:205px}
+  .deck {padding-block:6px}
+  .controls button {min-height:34px}
+  #reef-hint {line-height:1.17;font-size:10px}
+  .rock {width:27px;height:27px}
+  .location,#reef-life {top:49px;transform:scale(.75)}
+}
