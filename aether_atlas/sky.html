@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#327db0">
+<title>Skyferry · Aether Atlas</title>
+<link rel="icon" href="data:image/svg+xml;base64,{{icon}}">
+<style>{{styles}}</style>
+</head>
+<body>
+<main id="table">
+  <canvas id="sky" aria-label="A three-dimensional map of six floating islands and their airship routes"></canvas>
+  <section id="chart" aria-label="Flight map">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 72 54" aria-hidden="true">
+          <g fill="#ffe29b" stroke="none"><path d="M2 20h22l4 5H7zM9 28h18l3 5H15zM17 36h15l2 5H24zM70 20H48l-4 5h21zM63 28H45l-3 5h15zM55 36H40l-2 5h10z"/></g>
+          <path d="M36 3 55 20 36 49 17 20Z" stroke-width="2.5" fill="#185175"/>
+          <path d="m36 10 10 22-10-6-10 6z" fill="#fff4d4" stroke="none"/>
+          <path d="M36 10v16l10 6Z" fill="#ef7842" stroke="none"/>
+        </svg>
+        <div><p class="eyebrow">Aether Atlas</p><h1>Skyferry</h1></div>
+      </div>
+      <nav aria-label="Sky controls">
+        <button id="port-light" title="Change light (L)" aria-label="Change light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          <span>Day</span>
+        </button>
+        <button id="port-sound" title="Airship chimes (M)" aria-label="Airship chimes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m5-9v14m5-17v20m5-16v12m4-8v4"/></svg></button>
+        <button id="port-photo" title="Save a sky photograph (P)" aria-label="Save a sky photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        <button id="port-help" title="Guide and downloads (?)" aria-label="Guide and downloads" aria-haspopup="dialog">?</button>
+      </nav>
+    </header>
+    <div id="waterline" aria-hidden="true"></div>
+    <div id="markers" role="group" aria-label="Choose two islands for a route"></div>
+    <div id="tour" hidden>
+      <div class="row"><button id="previous" aria-label="Previous island">‹</button><h2 id="place"></h2><button id="next" aria-label="Next island">›</button></div>
+      <p id="lore"></p>
+      <button id="back">Return to map</button>
+    </div>
+    <div id="compass">
+      <button id="port-home" title="Reset map (Home)" aria-label="Reset map">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" stroke-width="1"/><path d="M17 0v5m0 24v5M0 17h5m24 0h5"/><path d="m17 6 5 15-5-3-5 3z" fill="#ce4525" stroke="none"/><path d="m17 28-4-5 4-2 4 2z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="port-orbit" aria-label="Rotate the map" title="Rotate the map (arrow keys)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 2 4 3-4 3M15 5h-3C-2 5-1 18 11 18h1m1-3-4 3 4 3m6-14q6 5 0 9"/></svg>
+      </button>
+      <button id="port-flight" title="Show survey flight (F)" aria-label="Show survey flight" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 20-8-8 20-3-9zM11 13 22 2"/></svg>
+        <span>Survey</span>
+      </button>
+      <button id="port-visit" title="Visit the selected island (V)" aria-label="Visit the selected island">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M10 7v6m-3-3h6"/></svg>
+        <span>Visit</span>
+      </button>
+    </div>
+    <p id="tip" role="status"></p>
+    <div id="replay" hidden>
+      <button id="port-replay" aria-label="Replay parcel deliveries" title="Replay parcel deliveries">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-glyph" d="M6 4v16l14-8Z"/></svg>
+      </button>
+      <input type="range" id="scrub" min="0" max="1" step="1" value="0" aria-label="Parcel replay in flying seconds">
+      <span id="trace"></span>
+    </div>
+  </section>
+  <section id="dispatch" aria-label="Dispatch desk">
+    <div class="row">
+      <p class="eyebrow" id="day"></p>
+      <div id="wind" title="Direction the wind is blowing">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9h17m-7-5 7 5-7 5M4 14h5M7 19h9"/></svg><span></span>
+      </div>
+      <button id="port-undo" title="Undo last action (Z)" aria-label="Undo last action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 0 12h-4"/></svg></button>
+    </div>
+    <h2 id="line-name"></h2>
+    <p id="goal"></p>
+    <div id="stats">
+      <div><span>Linked</span><strong id="linked"></strong></div>
+      <div><span>Ferries</span><strong id="ferries"></strong></div>
+      <div><span id="eta">On time</span><strong id="ontime"></strong></div>
+    </div>
+    <div id="cargo-box">
+      <div class="row"><h3>Manifest</h3><span id="freight-count"></span></div>
+      <div id="cargo"></div>
+    </div>
+    <div id="actions">
+      <button id="port-orders" aria-haspopup="dialog">Manifest</button>
+      <button id="port-auto" title="Replace the routes with a suggested plan (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 1v6m-3-3h6"/></svg>Auto plan</button>
+      <button id="port-day" class="primary" title="Dispatch today’s cargo (D)"><span>Dispatch</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>
+      <button id="port-finish" class="primary" hidden disabled>Make film</button>
+    </div>
+    <p id="ledger"></p>
+  </section>
+</main>
+<dialog id="orders" aria-labelledby="order-title">
+  <button class="close" aria-label="Close manifest">×</button>
+  <p class="eyebrow" id="order-title">Dispatch desk</p>
+  <div id="mobile-cargo"></div>
+</dialog>
+<dialog id="bill" aria-labelledby="bill-title">
+  <button class="close" aria-label="Close waybill">×</button>
+  <p class="eyebrow" id="invoice"></p>
+  <h2 id="bill-title"></h2>
+  <p id="terms"></p>
+  <ol id="legs"></ol>
+  <div class="row">
+    <button id="prefer">Send first</button>
+    <button id="direct" class="primary">Link directly</button>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <button class="close" aria-label="Close guide">×</button>
+  <p class="eyebrow">Aether Atlas · Connect</p>
+  <h2 id="guide-title">Flying the post</h2>
+  <p id="fleet"></p>
+  <ol>
+    <li><b>Build your network.</b> Tap two islands or drag between them to put a ferry on the route. Link every island to Port Sol, directly or by transfer. Repeat a pair to reclaim that ferry.</li>
+    <li><b>Deliver at least four orders.</b> Each route has room for two crates per day in total. Cargo books the quickest free path that meets its deadline. The manifest predicts arrivals in flying seconds. Open an order to move it to the front.</li>
+    <li><b>Watch the wind.</b> The arrow shows the wind’s direction on the map. Flying with it is faster. Gold diamonds mark ports you surveyed, saving 13 seconds at each departure.</li>
+    <li><b>Dispatch</b> to bank the day. Scrub the replay to trace the crates through their transfers. Tap any island for a close look. Continue the next day with a sixth ferry, new winds and extra orders. Aim for three perfect days in a row.</li>
+  </ol>
+  <h3>Shortcuts</h3>
+  <p>When a flight track is available, F overlays the glider’s path on your routes. Use 1–6 for islands, A to replace your routes with an auto plan, D to dispatch or advance, Z to undo. Drag the sky or use the arrows to orbit. V visits an island, Home resets the view. L changes the light, P saves a photo and M toggles sound.</p>
+  <label><input type="checkbox" id="reduced"> Reduce motion</label>
+  <div class="row"><button id="port-log">Manifest CSV</button><button id="port-save" class="primary">Save game</button></div>
+  <p id="save-info"></p>
+  <a id="connected" href="https://sebby1770.github.io/murmurarium/deepfield.html?view=sky" target="_blank" rel="noopener">Fly the full Skyborne expedition ↗</a>
+</dialog>
+<script id="port-data" type="application/json">null</script>
+<script id="port-code">{{scripts}}</script>
+</body>
+</html>

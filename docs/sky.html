@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#327db0">
+<title>Skyferry · Aether Atlas</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTdjMThiIj4KICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxNi41IiBzdHJva2Utb3BhY2l0eT0iLjYiLz4KICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNCIgcng9IjEwIiByeT0iMjQuNSIgdHJhbnNmb3JtPSJyb3RhdGUoNDggMjQgMjQpIi8+CiAgPHBhdGggZmlsbD0iI2U3YzE4YiIgc3Ryb2tlPSJub25lIiBkPSJNMjQgMVEyNSAyMyA0MSAyNFEyNSAyNSAyNCA0N1EyMyAyNSA3IDI0UTIzIDIzIDI0IDEiLz4KICA8Y2lyY2xlIGN4PSIzOCIgY3k9IjEwIiByPSIyIiBmaWxsPSIjZTdjMThiIi8+Cjwvc3ZnPgo=">
+<style>:root {
+  font: 15px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ink:#173b52; --paper:#fff7df; --red:#b93e23; --muted:#576768;
+  --sea:#087367; --rule:#193c502e; --shadow:0 6px 17px #15344930;
+  --desk:clamp(320px,27vw,378px); --gap:clamp(15px,2vw,32px);
+  color:var(--ink); background:#65bade;
+}
+* {box-sizing:border-box}
+html,body,#table,#sky {width:100%; height:100%; margin:0; overflow:hidden}
+#table {position:relative; isolation:isolate; user-select:none; -webkit-user-select:none}
+#sky {position:absolute; inset:0; z-index:-1; touch-action:none}
+h1,h2,h3,p {margin:0}
+h1,h2,h3,strong {font-family:Georgia,"Times New Roman",serif; line-height:1.05}
+h1 {font-size:clamp(29px,3vw,43px); font-style:italic; letter-spacing:-1.4px}
+h2 {font-size:30px; letter-spacing:-1.15px; overflow-wrap:anywhere; line-height:1.1}
+h3 {font-size:22px; letter-spacing:-.5px}
+.eyebrow {font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase}
+svg {width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none}
+button {color:inherit; background:transparent; border:1px solid var(--rule); border-radius:10px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 11px; font:inherit; font-size:14px; line-height:1.15; font-weight:675; min-height:38px; cursor:pointer; touch-action:manipulation; transition:background .15s}
+button:disabled {opacity:.5; cursor:default}
+button:focus-visible, a:focus-visible,input:focus-visible {outline:3px solid #225cde; outline-offset:3px}
+button.primary {background:var(--red); color:#fff9e9; border-color:transparent}
+button.primary:disabled {color:#506675; background:#e4e2cd; opacity:1}
+[hidden] {display:none!important}
+a {color:var(--sea); font-weight:650}
+.row,#stats,header,nav,.brand,#wind,#actions,#compass {display:flex; align-items:center; gap:9px}
+.row, header {justify-content:space-between}
+#chart {position:absolute; inset:0 calc(var(--desk) + var(--gap)) 0 0; pointer-events:none}
+#chart button {pointer-events:auto}
+header {position:absolute; top:var(--gap); left:var(--gap); right:var(--gap); color:#fffcf0}
+.brand {gap:12px; text-shadow:0 2px 5px #12365c47}
+.brand svg {width:64px; height:50px; filter:drop-shadow(0 2px 3px #23435433)}
+.brand p {font-size:10px; letter-spacing:.2em}
+nav,#compass,#tip,#tour,#replay {background:#fff8e7f5; border:1px solid #ffffefbe; border-radius:28px; color:var(--ink); box-shadow:var(--shadow)}
+nav,#compass {gap:0; padding:3px}
+nav button,#compass button {padding:0 10px; min-width:39px; border:none; border-radius:22px}
+nav button[aria-pressed=true],#port-flight[aria-pressed=true] {background:var(--sea); color:white}
+#port-help {font:bold 21px Georgia,serif}
+#waterline {position:absolute; inset:74px 0 55px}
+#markers {position:absolute; inset:0}
+.marker {
+  position:absolute; padding:4px 11px 4px 5px; min-height:30px; gap:6px;
+  transform:translate(-50%,-50%); border-radius:21px; border:1px solid #fdf8e8;
+  font-size:13px; white-space:nowrap; background:var(--paper);
+  box-shadow:0 2px 0 #1a435764, 0 5px 12px #143f5e40;
+  touch-action:none;
+}
+.marker b {background:#e0e0cd; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; font-size:11px}
+.marker.linked {background:#154a61; color:#fffaeb}
+.marker.linked b {color:#163c54; background:#ffefd1}
+.marker.selected,.marker.over {border-color:#fff; background:var(--red); color:white; box-shadow:0 0 0 3px #ffc259, 0 3px 10px #733e2645; z-index:2}
+.marker.selected b,.marker.over b {color:#733d16; background:#ffe7b7}
+.marker i {position:absolute; height:9px; width:9px; border:1px solid #fff1c2; background:#ffba29; transform:rotate(45deg); top:0; right:1px; box-shadow:0 1px 2px #334e6355}
+#compass {position:absolute; bottom:var(--gap); left:var(--gap); min-width:130px}
+#compass svg {width:23px; height:23px}
+#port-home svg {width:31px; height:31px}
+#tip {position:absolute; bottom:var(--gap); right:var(--gap); max-width:calc(100% - 224px); border:none; padding:12px 18px; font-size:14px; font-weight:600; text-align:center}
+#tour {position:absolute; bottom:18px; left:50%; transform:translateX(-50%); width:min(94%,386px); border-radius:18px; padding:12px 16px; text-align:center}
+#tour p {font-size:14px; margin:8px 0 12px}
+#tour button:not(#back) {font-size:24px; padding:2px 14px}
+#back {padding:7px 14px; background:var(--ink); color:var(--paper)}
+.visiting #replay,.visiting #markers,.visiting #compass,.visiting #tip {display:none}
+.visiting #waterline {bottom:158px}
+
+#dispatch,dialog {
+  background:var(--paper); color:var(--ink);
+  border-radius:19px; border:1px solid #fffdf4; padding:22px;
+  box-shadow:0 22px 55px #223f5940, inset 0 0 0 4px var(--paper), inset 0 0 0 5px #e9dec2;
+}
+#dispatch {
+  position:absolute; top:50%; right:var(--gap); transform:translateY(-50%);
+  width:var(--desk); max-height:calc(100% - 2 * var(--gap));
+  display:flex; flex-direction:column; overflow:auto;
+}
+#day {color:var(--red); font-weight:800}
+#wind {margin-left:auto; gap:6px; color:#105a7b; font-weight:650; font-size:12px; font-variant-numeric:tabular-nums}
+#port-undo {min-height:31px; padding:5px 7px; border-color:#b7bbac; border-radius:8px}
+#port-undo svg {width:16px; height:16px}
+#line-name {margin:10px 0 6px}
+#goal {font-size:14px; color:#3f565e; line-height:1.37}
+#stats {margin:18px 0; padding:12px 0; border-block:1px solid var(--rule); gap:0}
+#stats div {display:grid; width:33.33%; justify-items:center}
+#stats div+div {border-left:1px solid var(--rule)}
+#stats span {font-size:10px; text-transform:uppercase; font-weight:700; letter-spacing:.1em; color:var(--muted)}
+#stats strong {font-size:26px; margin-top:2px; font-variant-numeric:tabular-nums}
+#stats small {font-size:16px; color:var(--muted)}
+#cargo-box {min-height:78px; overflow:auto; margin-bottom:13px; scrollbar-width:thin}
+#cargo-box>.row {margin-bottom:7px}
+#freight-count {font-size:12px; color:var(--muted)}
+#cargo {display:grid}
+.order {padding:4px 0; border:none; border-radius:0; justify-content:flex-start; width:100%; font-size:13px; font-weight:600; gap:6px; text-align:left; min-height:41px}
+.order+.order {border-top:1px dashed var(--rule)}
+.order svg {width:24px; height:24px; stroke-width:1.35; stroke:#2d4650}
+.order span {margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap}
+.order.good span {color:var(--sea)}
+.order.warning span {color:var(--red)}
+.order i {font-style:normal; color:#788282}
+#actions {gap:7px}
+#actions button {flex:1; min-height:45px; padding:8px 6px}
+#port-orders {display:none}
+#ledger {text-align:center; margin-top:12px; font-size:12px; color:var(--muted)}
+dialog {max-width:min(480px,94vw); max-height:92%; padding:25px; font-size:15px; user-select:text}
+dialog::backdrop {background:#0f293f73; backdrop-filter:blur(5px)}
+dialog .eyebrow {color:var(--red)}
+dialog h2 {margin:10px 0 14px}
+dialog ol {padding-left:22px}
+dialog li {margin:7px 0}
+dialog label {display:flex; align-items:center; gap:6px; margin:12px 0}
+dialog .row {margin-top:16px}
+dialog .row button {flex:1}
+dialog .close {position:absolute; right:12px; top:12px; font-size:21px; padding:0; width:32px; min-height:32px; border-radius:50%}
+dialog h3 {margin:17px 0 8px}
+#save-info {font-size:13px; color:var(--muted); margin:14px 0 8px}
+#mobile-cargo #cargo-box {margin:18px 0 0}
+#mobile-cargo .order {min-height:46px}
+#legs {margin-top:12px}
+@media (hover:hover) {
+  button:enabled:hover {background:#163f5213}
+  .marker:enabled:hover {color:white; background:#b93e23}
+  .primary:enabled:hover {background:#962e17}
+}
+@media (max-height:700px) {
+  #dispatch {padding:16px}
+  #line-name {font-size:25px; margin-top:5px}
+  #stats {margin:10px 0; padding:8px 0}
+  .order {min-height:34px}
+  #ledger {margin-top:8px}
+  #cargo-box {margin-bottom:10px}
+}
+@media (max-width:1020px) {
+  .brand svg {width:42px; height:38px}
+  .brand {gap:6px}
+  #port-light span,#port-visit span {display:none}
+  #tip {font-size:12px; max-width:calc(100% - 178px); padding:10px 13px}
+  .marker {font-size:12px; padding-right:8px; gap:4px}
+  #dispatch {padding:17px}
+}
+@media (max-width:830px), (max-height:510px) {
+  #table {display:flex; flex-direction:column}
+  #chart {position:relative; inset:auto; flex:1; min-height:0}
+  #dispatch {position:relative; transform:none; width:auto; max-height:none; flex:none; top:auto; right:auto; margin:0 10px 10px; display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:13px 15px}
+  #dispatch>.row {grid-column:2; grid-row:1}
+  #day {letter-spacing:.03em; font-size:11px}
+  #wind {font-size:11px}
+  #stats {margin:0; border:none; grid-column:1; grid-row:1}
+  #stats div {display:flex; align-items:center; justify-content:center; gap:6px}
+  #stats strong {font-size:19px; margin:0; white-space:nowrap}
+  #stats small {font-size:14px}
+  #stats span {font-size:9px; letter-spacing:0}
+  #dispatch #cargo-box,#line-name {display:none}
+  #goal {font-size:13px}
+  #actions,#goal {grid-column:1 / 3}
+  #ledger {display:none}
+  #actions button {min-height:39px}
+  #port-orders {display:flex}
+  #waterline {inset:54px 0 42px}
+  #compass,#tip {bottom:10px}
+  #compass {left:10px; min-width:0}
+  #tip {right:10px; padding:8px 11px; font-size:12px; max-width:calc(100% - 158px)}
+  #compass button,nav button {min-height:34px; min-width:34px; padding:0 8px}
+  #port-home svg {width:25px; height:25px}
+  header {top:9px; left:10px; right:10px}
+}
+@media (max-width:580px) {
+  #dispatch {padding:12px; gap:6px}
+  #stats {grid-column:1 / 3; grid-row:2; border-block:1px solid var(--rule); padding:7px 0}
+  #dispatch>.row {grid-column:1 / 3; gap:10px}
+  #wind {margin-left:auto}
+  #line-name {display:block; margin:0; font-size:18px; letter-spacing:-.4px; grid-column:1; grid-row:1; padding-left:58px; max-width:calc(100vw - 196px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #day {font-size:10px; align-self:center}
+  #goal {font-size:12px}
+  #port-undo {min-height:27px}
+  #actions button {font-size:13px; gap:3px}
+  #actions svg {width:16px; height:16px}
+  .marker {font-size:11px; padding:3px 7px 3px 4px; min-height:27px; gap:3px}
+  .marker b {width:17px; height:17px; font-size:10px}
+  #port-visit svg {width:19px}
+  .visiting #waterline {bottom:154px}
+  #tour {bottom:8px}
+  #tour p {font-size:13px; margin:6px}
+  #tour h2 {font-size:25px}
+}
+@media (max-width:370px), (max-height:590px) {
+  #line-name,#actions svg,.brand svg {display:none}
+  #dispatch {padding:10px; gap:4px}
+  #tip {font-size:11px}
+  #stats {padding:3px 0}
+  .brand p {font-size:9px}
+  h1 {font-size:25px}
+}
+@media (max-height:510px) and (min-width:581px) {
+  #table {flex-direction:row}
+  #dispatch {display:flex; align-self:center; width:232px; max-height:calc(100% - 12px); margin:6px 6px 6px 0; padding:14px}
+  #dispatch>.row {flex-wrap:wrap}
+  #actions {display:grid; grid-template-columns:1fr 1fr}
+  #actions button {font-size:13px; min-height:35px}
+  #port-orders {grid-column:span 2}
+  #stats div {display:grid; gap:2px}
+  #stats {padding:6px 0; border-block:1px solid var(--rule)}
+  #stats span {font-size:9px}
+  #tip {display:none}
+  #waterline {inset:20px 0}
+  .marker {font-size:10px; min-height:24px; padding:2px 6px}
+  .marker b {display:none}
+  #tour {bottom:8px; padding:6px 10px}
+  #tour p {display:none}
+  #tour h2 {font-size:22px}
+  .visiting #waterline {bottom:95px}
+}
+@media (prefers-reduced-motion:reduce) {
+  button {transition:none}
+}
+
+#replay {
+  display:flex; align-items:center; gap:9px; justify-content:space-between;
+  position:absolute; bottom:var(--gap); right:var(--gap); padding:4px 14px 4px 5px;
+  pointer-events:auto; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums;
+}
+#port-replay {background:var(--sea); border:none; color:white; border-radius:50%; min-width:34px; min-height:34px; padding:5px}
+#port-replay svg {width:18px; height:18px}
+#scrub {width:clamp(80px,12vw,150px); accent-color:var(--sea)}
+#trace {min-width:89px; text-align:center}
+.order.in-flight {background:linear-gradient(90deg, #eac67555 var(--progress), transparent var(--progress))}
+.order.arrived {background:#2f9d7e18}
+@media (max-width:830px) {
+  #replay {right:10px; bottom:10px; padding:3px 9px 3px 3px; font-size:12px; gap:5px}
+  #trace {min-width:65px}
+  #scrub {width:clamp(52px,calc(100vw - 312px),120px)}
+}
+@media (max-width:360px) {
+  #port-orbit {display:none}
+  #stats div {gap:3px}
+  #stats small {font-size:12px}
+  #stats strong {font-size:17px}
+  #stats span {font-size:8.5px}
+  .marker {font-size:10px; min-height:24px}
+  #tip {max-width:calc(100% - 122px)}
+  #day {font-size:11px}
+  #scrub {width:44px}
+}
+
+@media(max-width:1160px){
+  #port-flight span {display:none}
+  #port-visit span {display:none}
+}
+@media(max-width:660px){
+  #port-orbit {display:none}
+}
+@media(max-width:360px){
+  #compass button {padding:0 6px; min-width:30px}
+  #compass svg {width:19px}
+  #replay {gap:3px}
+}
+</style>
+</head>
+<body>
+<main id="table">
+  <canvas id="sky" aria-label="A three-dimensional map of six floating islands and their airship routes"></canvas>
+  <section id="chart" aria-label="Flight map">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 72 54" aria-hidden="true">
+          <g fill="#ffe29b" stroke="none"><path d="M2 20h22l4 5H7zM9 28h18l3 5H15zM17 36h15l2 5H24zM70 20H48l-4 5h21zM63 28H45l-3 5h15zM55 36H40l-2 5h10z"/></g>
+          <path d="M36 3 55 20 36 49 17 20Z" stroke-width="2.5" fill="#185175"/>
+          <path d="m36 10 10 22-10-6-10 6z" fill="#fff4d4" stroke="none"/>
+          <path d="M36 10v16l10 6Z" fill="#ef7842" stroke="none"/>
+        </svg>
+        <div><p class="eyebrow">Aether Atlas</p><h1>Skyferry</h1></div>
+      </div>
+      <nav aria-label="Sky controls">
+        <button id="port-light" title="Change light (L)" aria-label="Change light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          <span>Day</span>
+        </button>
+        <button id="port-sound" title="Airship chimes (M)" aria-label="Airship chimes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m5-9v14m5-17v20m5-16v12m4-8v4"/></svg></button>
+        <button id="port-photo" title="Save a sky photograph (P)" aria-label="Save a sky photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        <button id="port-help" title="Guide and downloads (?)" aria-label="Guide and downloads" aria-haspopup="dialog">?</button>
+      </nav>
+    </header>
+    <div id="waterline" aria-hidden="true"></div>
+    <div id="markers" role="group" aria-label="Choose two islands for a route"></div>
+    <div id="tour" hidden>
+      <div class="row"><button id="previous" aria-label="Previous island">‹</button><h2 id="place"></h2><button id="next" aria-label="Next island">›</button></div>
+      <p id="lore"></p>
+      <button id="back">Return to map</button>
+    </div>
+    <div id="compass">
+      <button id="port-home" title="Reset map (Home)" aria-label="Reset map">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" stroke-width="1"/><path d="M17 0v5m0 24v5M0 17h5m24 0h5"/><path d="m17 6 5 15-5-3-5 3z" fill="#ce4525" stroke="none"/><path d="m17 28-4-5 4-2 4 2z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="port-orbit" aria-label="Rotate the map" title="Rotate the map (arrow keys)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 2 4 3-4 3M15 5h-3C-2 5-1 18 11 18h1m1-3-4 3 4 3m6-14q6 5 0 9"/></svg>
+      </button>
+      <button id="port-flight" title="Show survey flight (F)" aria-label="Show survey flight" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 20-8-8 20-3-9zM11 13 22 2"/></svg>
+        <span>Survey</span>
+      </button>
+      <button id="port-visit" title="Visit the selected island (V)" aria-label="Visit the selected island">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M10 7v6m-3-3h6"/></svg>
+        <span>Visit</span>
+      </button>
+    </div>
+    <p id="tip" role="status"></p>
+    <div id="replay" hidden>
+      <button id="port-replay" aria-label="Replay parcel deliveries" title="Replay parcel deliveries">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-glyph" d="M6 4v16l14-8Z"/></svg>
+      </button>
+      <input type="range" id="scrub" min="0" max="1" step="1" value="0" aria-label="Parcel replay in flying seconds">
+      <span id="trace"></span>
+    </div>
+  </section>
+  <section id="dispatch" aria-label="Dispatch desk">
+    <div class="row">
+      <p class="eyebrow" id="day"></p>
+      <div id="wind" title="Direction the wind is blowing">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9h17m-7-5 7 5-7 5M4 14h5M7 19h9"/></svg><span></span>
+      </div>
+      <button id="port-undo" title="Undo last action (Z)" aria-label="Undo last action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 0 12h-4"/></svg></button>
+    </div>
+    <h2 id="line-name"></h2>
+    <p id="goal"></p>
+    <div id="stats">
+      <div><span>Linked</span><strong id="linked"></strong></div>
+      <div><span>Ferries</span><strong id="ferries"></strong></div>
+      <div><span id="eta">On time</span><strong id="ontime"></strong></div>
+    </div>
+    <div id="cargo-box">
+      <div class="row"><h3>Manifest</h3><span id="freight-count"></span></div>
+      <div id="cargo"></div>
+    </div>
+    <div id="actions">
+      <button id="port-orders" aria-haspopup="dialog">Manifest</button>
+      <button id="port-auto" title="Replace the routes with a suggested plan (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 1v6m-3-3h6"/></svg>Auto plan</button>
+      <button id="port-day" class="primary" title="Dispatch today’s cargo (D)"><span>Dispatch</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>
+      <button id="port-finish" class="primary" hidden disabled>Make film</button>
+    </div>
+    <p id="ledger"></p>
+  </section>
+</main>
+<dialog id="orders" aria-labelledby="order-title">
+  <button class="close" aria-label="Close manifest">×</button>
+  <p class="eyebrow" id="order-title">Dispatch desk</p>
+  <div id="mobile-cargo"></div>
+</dialog>
+<dialog id="bill" aria-labelledby="bill-title">
+  <button class="close" aria-label="Close waybill">×</button>
+  <p class="eyebrow" id="invoice"></p>
+  <h2 id="bill-title"></h2>
+  <p id="terms"></p>
+  <ol id="legs"></ol>
+  <div class="row">
+    <button id="prefer">Send first</button>
+    <button id="direct" class="primary">Link directly</button>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <button class="close" aria-label="Close guide">×</button>
+  <p class="eyebrow">Aether Atlas · Connect</p>
+  <h2 id="guide-title">Flying the post</h2>
+  <p id="fleet"></p>
+  <ol>
+    <li><b>Build your network.</b> Tap two islands or drag between them to put a ferry on the route. Link every island to Port Sol, directly or by transfer. Repeat a pair to reclaim that ferry.</li>
+    <li><b>Deliver at least four orders.</b> Each route has room for two crates per day in total. Cargo books the quickest free path that meets its deadline. The manifest predicts arrivals in flying seconds. Open an order to move it to the front.</li>
+    <li><b>Watch the wind.</b> The arrow shows the wind’s direction on the map. Flying with it is faster. Gold diamonds mark ports you surveyed, saving 13 seconds at each departure.</li>
+    <li><b>Dispatch</b> to bank the day. Scrub the replay to trace the crates through their transfers. Tap any island for a close look. Continue the next day with a sixth ferry, new winds and extra orders. Aim for three perfect days in a row.</li>
+  </ol>
+  <h3>Shortcuts</h3>
+  <p>When a flight track is available, F overlays the glider’s path on your routes. Use 1–6 for islands, A to replace your routes with an auto plan, D to dispatch or advance, Z to undo. Drag the sky or use the arrows to orbit. V visits an island, Home resets the view. L changes the light, P saves a photo and M toggles sound.</p>
+  <label><input type="checkbox" id="reduced"> Reduce motion</label>
+  <div class="row"><button id="port-log">Manifest CSV</button><button id="port-save" class="primary">Save game</button></div>
+  <p id="save-info"></p>
+  <a id="connected" href="https://sebby1770.github.io/murmurarium/deepfield.html?view=sky" target="_blank" rel="noopener">Fly the full Skyborne expedition ↗</a>
+</dialog>
+<script id="port-data" type="application/json">null</script>
+<script id="port-code">// Skyferry's clock is turn-based. Rendering and replay never mutate the ledger.
+const Ports = (() => {
+  "use strict";
+  const islands = [
+    ["Port Sol",    .50,.84,  0,118,"Post",    "The lighthouse keeps a flame for the last post."],
+    ["Bellspire",   .32,.62, 12, 95,"Bells",   "Brass bells from the foundry mark the changing wind."],
+    ["Windmill Cay",.16,.30, 17,107,"Grain",   "Millers sift flour while the trade winds hold."],
+    ["Highgarden",  .50,.14, 40,100,"Blooms",  "Orchids survive one night in a silk-lined crate."],
+    ["Glass Falls", .81,.31, 24,110,"Water",   "The falls spill fresh rain over the cloud shelf."],
+    ["Ember Rock",  .70,.66, 20,102,"Coal",    "Prospectors collect warm cinders at the crater rim."],
+  ].map(([name,x,y,z,r,cargo,lore],id) => ({name,x:(x-.5)*1000,y:(y-.5)*1000,z,r,cargo,lore,id}));
+  const valid = id => Number.isInteger(id) && id>=0 && id<6;
+  const bounded = (n,min,max) => Number.isFinite(n) && min<=n && n<=max;
+  const clamp = (n,min,max) => Math.max(min,Math.min(n,max));
+  const label = (v,f) => typeof v==="string" && v.trim() ? v.trim().slice(0,40) : f;
+  const random = seed => () => {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  };
+  const edge = (a,b) => a<b ? [a,b] : [b,a];
+  const same = ([i,j],a,b) => (i===a && j===b) || (i===b && j===a);
+  const has = (routes,a,b) => routes.some(route=>same(route,a,b));
+  function world(input) {
+    const seed=(input?.seed ?? 539383)>>>0;
+    const moon=label(input?.moon,"Vesper");
+    const notes=[0,3,5,2,7].map((n,i)=>{
+      const value=input?.source?.notes?.[i];
+      return Number.isInteger(value) && bounded(value,0,7) ? value : n;
+    });
+    const seen=input?.soar?.visited;
+    const visited=Array.isArray(seen)?[...new Set(seen.slice(0,6).filter(valid))]:[0,2,4];
+    const d=input?.design;
+    const design={name:label(d?.name,"Peregrine"),
+      color:typeof d?.color==="string" && /^#[\da-f]{6}$/i.test(d.color)?d.color:"#d94c2e",
+      speed:bounded(d?.speed,30,240)?d.speed:108,glide:bounded(d?.glide,2,100)?d.glide:24};
+    // Keep only coordinates from the preceding flight. Sample long tracks
+    // evenly, including the landing, so a save remains small.
+    const track=[];
+    const positions=input?.soar?.track;
+    if(Array.isArray(positions) && positions.length>=2) {
+      const count=Math.min(512,positions.length);
+      for(let i=0;i<count;i++) {
+        const point=positions[Math.round(i*(positions.length-1)/(count-1))];
+        if(Array.isArray(point) && point.length===3 && point.every(v=>bounded(v,0,1)))
+          track.push(point.slice());
+      }
+    } else if(!input) {
+      // Standalone training circuit through its three surveyed ports.
+      for(let i=0;i<=100;i++){
+        const a=i*Math.PI*2/100;
+        track.push([.49-.36*Math.sin(a),.47+.37*Math.cos(a),.43+.29*Math.sin(a*2)]);
+      }
+    }
+    return {seed,moon,notes,design,visited,track,name:moon+" Air Mail"};
+  }
+
+  // Each day's six main orders form a cycle. At least five direct deliveries
+  // are always possible on a five-link tree. Later days add return freight.
+  function schedule(w,day) {
+    const rng=random(w.seed^Math.imul(day+1,0x9e3779b1));
+    const cycle=[0,1,2,3,4,5];
+    for(let i=5;i>1;i--) {
+      const j=1+Math.floor(rng()*i);
+      [cycle[i],cycle[j]]=[cycle[j],cycle[i]];
+    }
+    const wind=Math.floor(rng()*8), angle=wind*Math.PI/4;
+    const strength=day===0?12:Math.round(15+10*rng());
+    const cost=islands.map(a=>islands.map(b=>{
+      if(a===b)return 0;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      const tail=(dx*Math.cos(angle)+dy*Math.sin(angle))*strength/d;
+      const kmh=73+Math.min(12,w.design.speed/12)+Math.min(8,w.design.glide/5)+tail;
+      return Math.ceil(d*6*3.6/kmh)+(w.visited.includes(a.id)?5:18);
+    }));
+    const orders=cycle.map((a,i)=>[a,cycle[(i+1)%6]]);
+    // Build one feasible hub and spoke network into every puzzle. At the
+    // bonus stop the sixth ferry connects adjacent spokes directly, freeing
+    // one slot on each spoke for the new orders. Deadlines allow this plan
+    // even if a strong headwind makes the transfer particularly long.
+    const hubIndex=Math.floor(rng()*6);
+    const hub=cycle[hubIndex],left=cycle[(hubIndex+3)%6],right=cycle[(hubIndex+4)%6];
+    if(day>=1)orders.push([left,hub]);
+    if(day>=2)orders.push([hub,right]);
+    return {wind,strength,cost,orders:orders.map(([a,b])=>{
+      const viaHub=day>=1 && a===left && b===right ? cost[a][b] : cost[a][hub]+cost[hub][b];
+      const deadline=cost[a][b]+Math.round((day===0?123:85)+rng()*58);
+      return {a,b,due:Math.max(viaHub,deadline)};
+    })};
+  }
+
+  // Dijkstra over residual bidirectional capacity. One crate reserves a slot
+  // on every leg, but only if the entire journey meets its deadline.
+  function flight(cost,adj,load,start,end,ignoreFull=false) {
+    const times=Array(6).fill(Infinity),pred=[],done=[];
+    times[start]=0;
+    for(let i=0;i<6;i++) {
+      let u=-1;
+      for(let id=0;id<6;id++)
+        if(!done[id] && (u===-1 || times[id]<times[u]))u=id;
+      if(!Number.isFinite(times[u]))return null;
+      if(u===end)break;
+      done[u]=true;
+      for(const {id,link} of adj[u]) {
+        const time=times[u]+cost[u][id];
+        if((ignoreFull || load[link]<2) && time<times[id]) {
+          times[id]=time;
+          pred[id]={u,link};
+        }
+      }
+    }
+    const stops=[end],legs=[];
+    for(let at=end;at!==start;) {
+      const {u,link}=pred[at];
+      stops.unshift(u);
+      legs.unshift(link);
+      at=u;
+    }
+    return {stops,legs,time:times[end]};
+  }
+  function evaluate({orders,cost},routes,priority) {
+    const adj=islands.map(()=>[]),load=routes.map(()=>0);
+    routes.forEach(([a,b],link)=>{
+      adj[a].push({id:b,link});
+      adj[b].push({id:a,link});
+    });
+    const network=new Set([0]);
+    for(const origin of network)for(const {id} of adj[origin])network.add(id);
+    const crates=orders.slice();
+    let delivered=0,seconds=0;
+    for(const index of priority) {
+      const {a,b,due}=orders[index];
+      let path=flight(cost,adj,load,a,b),status;
+      if(!path || path.time>due) {
+        path=flight(cost,adj,load,a,b,true);
+        status=!path?"No link":path.time>due?"Late":"Full";
+      } else {
+        path.legs.forEach(link=>load[link]++);
+        seconds+=path.time;
+        delivered++;
+        status="On time";
+      }
+      crates[index]={a,b,due,path,status};
+    }
+    return {network,load,crates,delivered,seconds,ready:network.size===6 && delivered>=4};
+  }
+  const fleet = day => day===0?5:6;
+  const order = day => Array.from({length:Math.min(8,day+6)},(_,i)=>i);
+  const initial = (routes=[]) => ({routes,day:0,total:0,booked:0,streak:0,priority:order(0),landed:false});
+  const preview = (w,s) => {
+    const plan=schedule(w,s.day);
+    return {...plan,...evaluate(plan,s.routes,s.priority)};
+  };
+  // Trace actual accepted parcels on the same clock as their waybills.
+  // A failed delivery leaves no ghost legs in the replay.
+  function timeline(info,seconds) {
+    const result=[];
+    for(const [index,crate] of info.crates.entries()) {
+      if(crate.status!=="On time")continue;
+      const {stops,time}=crate.path;
+      let elapsed=0;
+      for(let i=0;i<stops.length-1;i++) {
+        const a=stops[i],b=stops[i+1],duration=info.cost[a][b];
+        if(seconds<elapsed+duration || i===stops.length-2) {
+          result.push({index,a,b,fraction:clamp((seconds-elapsed)/duration,0,1),
+            arrival:time,arrived:seconds>=time});
+          break;
+        }
+        elapsed+=duration;
+      }
+    }
+    return result;
+  }
+  function toggle(s,a,b) {
+    if(s.landed || !valid(a) || !valid(b) || a===b)return s;
+    if(has(s.routes,a,b))return {...s,routes:s.routes.filter(route=>!same(route,a,b))};
+    if(s.routes.length>=fleet(s.day))return s;
+    return {...s,routes:[...s.routes,edge(a,b)]};
+  }
+  function prefer(s,index) {
+    if(s.landed || !s.priority.includes(index) || index===s.priority[0])return s;
+    return {...s,priority:[index,...s.priority.filter(i=>i!==index)]};
+  }
+  // Compare the six trees obtained by dropping one edge from the order
+  // cycle. With a sixth aircraft also try all possible extra links.
+  function assist(w,s) {
+    if(s.landed)return s;
+    const plan=schedule(w,s.day);
+    const cycle=plan.orders.slice(0,6).map(({a,b})=>edge(a,b));
+    let best=s,score=-Infinity;
+    const consider=routes=>{
+      const {delivered,seconds}=evaluate(plan,routes,s.priority);
+      const value=delivered*10000-seconds;
+      if(value>score) {
+        best={...s,routes};
+        score=value;
+      }
+    };
+    for(let i=0;i<6;i++) {
+      const tree=cycle.filter((_,j)=>i!==j);
+      if(fleet(s.day)===5)consider(tree);
+      else for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)if(!has(tree,a,b))consider([...tree,[a,b]]);
+    }
+    return best;
+  }
+  function dispatch(w,s) {
+    if(s.landed)return s;
+    const {ready,delivered,orders}=preview(w,s);
+    if(!ready)return s;
+    return {...s,landed:true,total:s.total+delivered,booked:s.booked+orders.length,
+      streak:delivered===orders.length?s.streak+1:0};
+  }
+  function next(s) {
+    if(!s.landed || s.day>=9999)return s;
+    return {...s,day:s.day+1,priority:order(s.day+1),landed:false};
+  }
+  const score = s => s.booked ? Math.round(100*s.total/s.booked) : 0;
+  function validRoutes(list,max) {
+    return Array.isArray(list) && list.length<=max && list.every((route,i)=>
+      Array.isArray(route) && route.length===2 && route.every(valid) && route[0]!==route[1] &&
+      !has(list.slice(0,i),...route));
+  }
+  function snapshot(w,s) {
+    return {v:1,key:w.seed,...s};
+  }
+  function restore(w,d) {
+    if(d?.v!==1 || d.key!==w.seed || !Number.isInteger(d.day) || !bounded(d.day,0,9999) ||
+       typeof d.landed!=="boolean" || !validRoutes(d.routes,fleet(d.day)))return null;
+    const {day,total,booked,streak,landed,priority}=d,ids=order(day),days=day+Number(landed);
+    const expected=days*8-Math.min(2,days)-Math.min(1,days);
+    if(!Number.isInteger(total) || !bounded(total,4*days,expected) || booked!==expected ||
+       !Number.isInteger(streak) || !bounded(streak,0,days) ||
+       !Array.isArray(priority) || priority.length!==ids.length ||
+       !ids.every(i=>priority.includes(i)))return null;
+    const s={routes:d.routes.map(([a,b])=>edge(a,b)),day,total,booked,streak,landed,priority:priority.slice()};
+    if(landed) {
+      const info=preview(w,s);
+      if(!info.ready || total-info.delivered<day*4 || total-info.delivered>booked-ids.length ||
+         (streak>0)!==(info.delivered===ids.length))return null;
+    }
+    return s;
+  }
+  function report(w,s,image) {
+    if(!s.landed || !preview(w,s).ready)throw Error("Dispatch a connected route first.");
+    return {name:w.name,routes:s.routes,delivered:s.total,days:s.day+1,score:score(s),image};
+  }
+  return {islands,random,world,clamp,fleet,schedule,initial,preview,timeline,has,toggle,prefer,assist,
+    dispatch,next,score,snapshot,restore,report,validRoutes};
+})();
+if(typeof module!=="undefined")module.exports=Ports;
+
+// Six tabletop dioramas, built from closed rings and planar faces in (east, south, up).
+// Groups retain their footprints so a tall tower sorts with its base as the map turns.
+const SkyIslands = (() => {
+  "use strict";
+  const {cos,sin,PI}=Math, tau=2*PI;
+  const ring = (x,y,z,r,n,turn=0,depth=1) => Array.from({length:n},(_,i)=>{
+    const a=i*tau/n+turn;
+    return [x+cos(a)*r,y+sin(a)*r*depth,z];
+  });
+  const shade = (color,light=1) => {
+    const rgb=parseInt(color.slice(1),16);
+    return [rgb>>>16,rgb>>>8&255,rgb&255].map(c=>Math.min(255,Math.round(c*light)));
+  };
+  function build(site,seed) {
+    const {id,r}=site,rng=Ports.random(seed^(id*353697+13));
+    const range=(a,b)=>a+(b-a)*rng(),pick=opts=>opts[Math.floor(rng()*opts.length)];
+    const groups=[],motions=[];
+    let faces,level;
+    function group(x,y,layer=2) {
+      faces=[];level=0;
+      groups.push({x,y,layer,faces});
+    }
+    function face(points,color,light=1,top=0) {
+      let x=0,y=0,z=0;
+      for(const p of points){x+=p[0]; y+=p[1]; z+=p[2];}
+      const n=points.length;
+      faces.push({points,level,rgb:shade(color,light),x:x/n,y:y/n,z:z/n,top});
+    }
+    function sides(bottom,top,color) {
+      bottom.forEach((p,i)=>{
+        const j=(i+1)%bottom.length,q=bottom[j];
+        const light=.90+.16*(q[0]-p[0]-(q[1]-p[1]))/Math.hypot(q[0]-p[0],q[1]-p[1]);
+        face([p,q,top[j],top[i]],color,light);
+      });
+    }
+    function tapered(x,y,z,w,h,end,color,n=10,turn=0) {
+      const a=ring(x,y,z,w,n,turn),b=ring(x,y,z+h,end,n,turn);
+      sides(a,b,color);
+      level++;
+      if(end)face(b,color,1.09,w+.1);
+      level++;
+    }
+    const box=(x,y,z,w,d,h,color)=>{
+      const a=[[x-w,y-d,z],[x+w,y-d,z],[x+w,y+d,z],[x-w,y+d,z]];
+      const b=a.map(([u,v])=>[u,v,z+h]);
+      sides(a,b,color);
+      level++;
+      face(b,color,1.06,w+d);
+      level++;
+    };
+    const shadow=(x,y,d)=>{group(x,y,1);face(ring(x+4,y+3,1,d*1.24,9,.43,.7),"#709249");};
+    const cream="#ffe9bd",red="#dc4e31",slate="#355364",blue="#2c8196",sun="#ffc942";
+    const turf=id===5?"#b9b260":id===3?"#aecf53":"#b6ce55";
+    // Split basalt and shale faces into triangles with a consistent rock grain.
+    group(0,0,-3);
+    const n=24;
+    const rim=ring(0,0,0,r,n,0,.9).map(([x,y])=>{
+      const v=range(.92,1.08);
+      return [x*v,y*v,0];
+    });
+    function strip(bottom,top,colors,gain) {
+      bottom.forEach((p,i)=>{
+        const j=(i+1)%n,q=bottom[j];
+        const shade=gain*(.9-.19*p[0]/r+.05*p[1]/r);
+        const color=pick(colors);
+        face([p,q,top[j]],color,shade);
+        face([p,top[j],top[i]],color,shade*range(.72,1.14));
+      });
+    }
+    const cliffs=["#698087","#656479","#849490","#796972","#62566a"];
+    const root=rim.map(([x,y])=>[x*.27+6,y*.27,range(-185,-134)]);
+    const slag=rim.map(([x,y])=>{
+      const f=range(.59,.89);
+      return [x*f,y*f,range(-110,-60)];
+    });
+    const ledge=rim.map(([x,y])=>[x*1.01,y*1.01,range(-32,-13)]);
+    const soil=rim.map(([x,y])=>[x*1.01,y*1.01,range(-11,-6)]);
+    strip(Array(n).fill([9,3,-213]),root,cliffs,.82);
+    strip(root,slag,cliffs,.94);
+    strip(slag,ledge,["#a68872","#998376","#78727d","#877788"],1);
+    strip(ledge,soil,["#e6b375","#d9945c","#bea06e"],1);
+    strip(soil,rim,["#87ad42","#80a84b","#92bc39"],1);
+    for(let i=0;i<38;i++) {
+      const [x,y]=pick(rim);
+      group(0,0,-2);
+      tapered(x*.99,y*.99,range(-24,-6),0,16,range(3,8),pick(["#527f44","#588d49","#96ae3c"]),5);
+    }
+    for(let i=0;i<8;i++) {
+      const x=range(-1.26,1.26)*r,y=range(-.75,.75)*r,z=range(-201,-103);
+      group(0,0,-2);
+      tapered(x,y,z,0,range(7,17),range(3,9),pick(cliffs),5);
+    }
+    group(0,0,-1);
+    face(rim,turf);
+    for(let i=0;i<28;i++) {
+      const a=range(0,tau),d=range(0,.78)*r;
+      face(ring(cos(a)*d,sin(a)*d*.85,.1,range(5,16),6,a,.7),turf,range(.93,1.05));
+    }
+    group(0,0,0);
+    face(ring(0,0,.5,26,12),"#f2d782");
+    for(const a of [-2.73,-.76,.55,2.11]) {
+      const d=r*.88;
+      face([[0,4,.4],[0,-4,.4],[cos(a)*d,sin(a)*d-4,.4],[cos(a)*d,sin(a)*d+4,.4]],"#f6dc84");
+    }
+    // Little wooden landing pier for the mail.
+    const pier=-r*.26;
+    for(let i=0;i<11;i++)
+      face([[pier-11,r*.61+i*5,1],[pier+11,r*.61+i*5,1],[pier+11,r*.65+i*5,1],[pier-11,r*.65+i*5,1]],i%2?"#9e7046":"#b57d42");
+    for(const x of [pier-10,pier+10])for(const y of [r*.87,r*1.06]){
+      group(x,y);
+      tapered(x,y,-11,2.35,17,2,"#734833",6);
+    }
+    function house(x,y,size) {
+      const w=size,d=size*.72,h=size*1.59;
+      shadow(x,y,w*1.3);
+      group(x,y);
+      box(x,y,1,w,d,h,pick([cream,"#fff8da","#ffe090"]));
+      const roof=pick([red,red,red,"#eb7738",blue]);
+      const f=h+1,g=h+w*.91;
+      for(const sign of [-1,1]) {
+        level=3;
+        const a=y+(d+2)*sign;
+        face([[x-w-2,a,f],[x+w+2,a,f],[x+w+2,y,g],[x-w-2,y,g]],roof,sign===1?1.1:.87,w*.58);
+        const b=x+w*sign;
+        face([[b,y-d,f],[b,y+d,f],[b,y,g]],cream,.75);
+        level=2;
+        const yy=y+sign*d;
+        for(const xx of [x-w*.6,x+w*.6])face([[xx-1.7,yy,h*.36],[xx+1.7,yy,h*.36],[xx+1.7,yy,h*.77],[xx-1.7,yy,h*.77]],slate,1,1);
+        face([[x-2,yy,1],[x+2,yy,1],[x+2,yy,h*.65],[x-2,yy,h*.65]],"#6c4738",1,1);
+      }
+      level=4;
+      box(x+w*.56,y-2,g-4,1.7,1.8,10,"#f8d494");
+      const a=range(-.52,.52);
+      for(const f of faces) {
+        f.points=f.points.map(([u,v,z])=>[x+cos(a)*(u-x)-sin(a)*(v-y),y+sin(a)*(u-x)+cos(a)*(v-y),z]);
+        const dx=f.x-x,dy=f.y-y;
+        f.x=x+cos(a)*dx-sin(a)*dy;
+        f.y=y+sin(a)*dx+cos(a)*dy;
+      }
+    }
+    const trees=["#247258","#42955c","#298575","#74aa3d","#148572","#80af43"];
+    const blossom=["#e87780","#fa9294","#ffb798","#fc7781"];
+    function tree(x,y,h,flower=false) {
+      shadow(x,y,h*.28);
+      group(x,y);
+      tapered(x,y,1,1.8,h*.46,1.6,"#774d30",5);
+      const leaf=pick(flower?blossom:trees);
+      if(flower) {
+        tapered(x,y,h*.35,h*.2,h*.28,h*.48,leaf,8);
+        tapered(x,y,h*.63,h*.48,h*.28,h*.32,leaf,8);
+        tapered(x,y,h*.91,h*.32,h*.1,.1,leaf,8);
+      } else {
+        tapered(x,y,h*.18,h*.29,h*.67,.12,leaf,7);
+        tapered(x,y,h*.49,h*.24,h*.61,.12,leaf,7,.3);
+      }
+    }
+    for(let i=0;i<29;i++){
+      const a=i*2.4,d=r*range(.59,.87),x=d*cos(a),y=d*sin(a)*.87;
+      if((id===4 && Math.abs(x)<28) || (y>30 && x>-49 && x<-7))continue;
+      tree(x,y,range(14,47),id===3 || (id===1 && i%6===1));
+    }
+    for(const [x,y] of [[-51,-13],[46,2],[-43,20],[35,29],[54,-25],[-24,-41]])house(x,y,range(8,13));
+    for(let i=0;i<17;i++){
+      const a=i*2.56,d=r*range(.27,.68);
+      group(d*cos(a),d*sin(a));
+      tapered(d*cos(a),d*sin(a),.5,range(1.3,3.2),3,1,pick([sun,"#fff9d8","#ee5d43"]),4);
+    }
+    const flag=(x,y,z)=>{
+      tapered(x,y,z,1,23,.7,slate,5);
+      motions.push({kind:"flag",p:[x,y,z+23]});
+    };
+    switch(id) {
+      case 0:
+        shadow(0,0,26);
+        group(0,0);
+        tapered(0,0,1,20,12,18,slate);
+        for(let i=0;i<4;i++)
+          tapered(0,0,13+14*i,17-i*1.75,14,17-(i+1)*1.75,i%2===0?cream:red,12);
+        tapered(0,0,69,15,5,15,slate,12);
+        tapered(0,0,74,10,15,10,sun,12);
+        for(const [x,y] of ring(0,0,74,10,6))tapered(x,y,74,1,15,1,slate,4);
+        tapered(0,0,89,14,13,.2,red);
+        flag(0,0,102);
+        motions.push({kind:"light",p:[0,0,82]});
+        break;
+      case 1:
+        shadow(0,0,23);
+        group(0,0);
+        box(0,0,1,15,15,61,"#f4c782");
+        box(0,0,60,18,18,5,slate);
+        box(0,0,67,12,12,13,"#854538");
+        for(let s of [-1,1])for(let t of [-1,1])box(14*s,14*t,65,2.4,2.4,16,cream);
+        tapered(0,0,81,28,33,5,blue,4,PI/4);
+        tapered(0,0,114,6,13,.1,sun,6);
+        for(let side=0;side<4;side++) {
+          const a=side*PI/2;
+          motions.push({kind:"clock",p:[15*cos(a),15*sin(a),46],a});
+        }
+        break;
+      case 2:
+        shadow(0,0,31);
+        group(0,0);
+        tapered(0,0,0,24,57,17,cream,12);
+        tapered(0,0,57,23,24,2,red,10);
+        tapered(0,0,27,25,5,25,"#9c5732");
+        flag(0,0,81);
+        motions.push({kind:"mill",p:[0,20,55]});
+        break;
+      case 3:
+        shadow(0,0,32);
+        group(0,0);
+        tapered(0,0,1,29,7,29,cream,8);
+        tapered(0,0,9,24,28,24,"#4cb6b2",12);
+        for(const [x,y] of ring(0,0,9,24,12))tapered(x,y,8,1.6,29,1.6,cream,5);
+        tapered(0,0,37,29,4,29,sun);
+        tapered(0,0,41,26,14,21,"#85dfcb",12);
+        tapered(0,0,55,21,14,7,"#47c3bd",12);
+        tapered(0,0,69,7,9,.1,sun);
+        flag(0,0,78);
+        for(const x of [-38,38])tree(x,-38,55,true);
+        break;
+      case 4:
+        group(0,0,1);
+        face(ring(0,8,2,29,15,.35,1.25),"#49b8c7");
+        face([[-10,14,2],[13,14,2],[20,.89*r,2],[-18,.89*r,2]],"#75dce0");
+        group(0,-30);
+        for(let i=-2;i<=2;i++) {
+          const h=range(45,85);
+          tapered(i*15,-30,0,18,h,9,"#5d8c9a",6);
+          tapered(i*15,-30,h,10,8,1,cream,6);
+        }
+        motions.push({kind:"fall",p:[0,.89*r,1]},{kind:"fall",p:[0,-17,43]});
+        break;
+      case 5:
+        shadow(0,0,38);
+        group(0,0);
+        tapered(0,0,1,45,29,28,"#7b5353",11);
+        tapered(0,0,30,28,31,17,"#544957",11);
+        tapered(0,0,61,17,3,14,"#ff7337",11);
+        for(const [x,y] of ring(0,0,61,17,8)) {
+          face([[x,y,62],[x+3,y+2,62],[x*1.65,y*1.65,31]],"#ff9933",1,4);
+        }
+        motions.push({kind:"smoke",p:[0,0,64]});
+    }
+    return {...site,groups,motions};
+  }
+  return {build};
+})();
+
+const SkyScene=(()=>{
+  "use strict";
+  const {PI,sin,cos,abs,min,max,sqrt}=Math,tau=PI*2;
+  const {islands,random,clamp}=Ports;
+  const skies=[
+    ["#2176b7","#66bede","#bde6df","#f9deb1","#84b6cb","#fff7db","#ffeb9c"],
+    ["#424a90","#ec8880","#ffc47c","#ffceb4","#b37485","#ffe6ad","#fff5be"],
+    ["#0d173f","#243e74","#387393","#95c4d4","#293e6f","#8eafc8","#fffbd8"]
+  ];
+  function path(c,pts) {
+    c.beginPath();c.moveTo(...pts[0]);
+    for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);
+  }
+  function fill(c,color,pts) {
+    path(c,pts);c.closePath();c.fillStyle=color;c.fill();
+  }
+  function stroke(c,color,width,pts) {
+    path(c,pts);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  function disc(c,x,y,r,color,h=r) {
+    c.beginPath();c.ellipse(x,y,r,h,0,0,tau);c.fillStyle=color;c.fill();
+  }
+  function haze(c,x,y,r,color) {
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+"00");
+    disc(c,x,y,r,g);
+  }
+  function ramp(g,colors) {
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+    return g;
+  }
+
+  // Nested puffs share the same light direction. Far cloud shelves pick up
+  // sky colour through the mist, and the nearest ones frame the table.
+  function clouds(c,W,H,w,h,mode,rng) {
+    const [,,,mist,shade,snow]=skies[mode];
+    function cloud(x,y,r,opacity) {
+      c.save();
+      c.translate(x,y);c.scale(r,r);c.globalAlpha=opacity;
+      const puffs=[];
+      for(let k=0;k<23;k++){
+        const u=rng()*2-1,v=-rng()*.27*(1-abs(u));
+        const a=(.05+.28*rng())*(1-.5*abs(u));
+        puffs.push([u,v,a]);
+      }
+      puffs.sort((a,b)=>b[1]-a[1]);
+      const low=mode===2?"#3c5488":"#e3e4d7";
+      for(const [u,v,a] of puffs)disc(c,u,v,a,shade+"22",a*.81);
+      for(const [u,v,a] of puffs) {
+        const g=ramp(c.createLinearGradient(u-a*.48,v-a,u+a*.13,v+a*.77),[snow+"f0",low+"88",shade+"08"]);
+        disc(c,u-.02,v-a*.06,a*.95,g,a*.77);
+        for(let i=0;i<3;i++) {
+          const s=rng()*.23+.17;
+          disc(c,u-a*(.12+i*.24),v-a*(.49+rng()*.2),a*s,g,a*s*.9);
+        }
+      }
+      c.restore();
+    }
+    for(let i=0;i<31;i++)
+      cloud(rng()*W,H*(.34+rng()*.52),w*(.08+rng()*.21),.06+rng()*.14);
+    for(let i=0;i<=12;i++) {
+      const f=i/12;
+      cloud(f*W,H*(.97-sin(f*PI)*.05-rng()*.12),w*(.095+rng()*.23),.75);
+    }
+    for(const f of [0,1])for(let i=0;i<3;i++)
+      cloud(f*W,h*(.35+i*.27)+rng()*35,w*(.19+rng()*.15),.56);
+    const g=ramp(c.createLinearGradient(0,H*.53,0,H),[mist+"00",mist+"90"]);
+    c.fillStyle=g;c.fillRect(0,H*.53,W,H*.47);
+  }
+
+  function backdrop(c,W,H,area,mode,seed) {
+    const colors=skies[mode],rng=random(seed*4873+1);
+    c.fillStyle=ramp(c.createLinearGradient(0,0,0,H),colors.slice(0,4));c.fillRect(0,0,W,H);
+    const w=area.width,h=area.height,x=area.left+w*.17,y=area.top+h*.14,r=min(w,h)*.045;
+    if(mode===2) {
+      for(let i=0;i<410;i++) {
+        c.globalAlpha=.1+.84*rng();
+        disc(c,rng()*W,rng()*H,rng()*1.6+.25,"#fffcdf");
+      }
+      c.globalAlpha=1;
+    } else {
+      for(let i=0;i<13;i++){
+        const a=rng()*PI;
+        fill(c,"#fffade0b",[[x,y],[x+cos(a)*W*2,y+sin(a)*W*2],[x+cos(a+.04)*W*2,y+sin(a+.04)*W*2]]);
+      }
+    }
+    const light=colors[6];
+    haze(c,x,y,r*10,light+"88");haze(c,x,y,r*3,light+"aa");
+    disc(c,x,y,r,"#fffde1");
+    if(mode===2)for(let i=0;i<12;i++)disc(c,x+(rng()-.5)*r*1.4,y+(rng()-.5)*r*1.4,r*(.05+.16*rng()),"#a9c6bf4d");
+    // High wisps and the outlines of other towns on the horizon.
+    c.globalAlpha=.36;c.lineCap="round";
+    for(let i=0;i<48;i++){
+      const sx=rng()*W,sy=rng()*H*.65,length=rng()*w*.24;
+      stroke(c,colors[5]+"99",rng()*2.7,[[sx,sy],[sx+length,sy-5]]);
+    }
+    c.globalAlpha=.23;
+    const deep=mode===2?"#1d2555":"#275b80";
+    for(let i=0;i<21;i++){
+      const u=rng()*W,v=H*(.32+rng()*.52),d=w*(.007+.034*rng());
+      fill(c,deep,[[u-d,v],[u-d*.42,v+d*.63],[u-d*.18,v+d*.69],[u,v+d*1.2],[u+d*.19,v+d*.8],[u+d,v],[u+.46*d,v-.17*d],[u,v-d*.47],[u-.35*d,v-d*.28]]);
+      for(let k=0;k<6;k++) {
+        const tx=u+(rng()-.5)*d*1.43;
+        fill(c,deep,[[tx-d*.12,v],[tx,v-d*(.32+rng()*.59)],[tx+d*.1,v]]);
+      }
+    }
+    c.globalAlpha=1;
+    clouds(c,W,H,w,h,mode,rng);
+  }
+
+  function tint([r,g,b],mode) {
+    return mode===0?'rgb('+r+','+g+','+b+')':
+      mode===1?'rgb('+(r*1.04+9)+','+(g*.77+7)+','+(b*.76+12)+')':
+      'rgb('+(r*.26+9)+','+(g*.45+8)+','+(b*.65+39)+')';
+  }
+  function project(area,view) {
+    const {yaw,tilt,zoom,focus}=view;
+    const {width,height}=area;
+    const a=cos(yaw),b=sin(yaw),s=tilt,h=sqrt(1-s*s);
+    const scale=min(width/990,height/(730*s+295*h+125))*zoom;
+    const d=focus<0?{x:0,y:0,z:0}:islands[focus];
+    const cx=area.left+width/2+(20*a-d.x*a+d.y*b)*scale;
+    const cy=area.top+height*.515+scale*(h*(d.z+(focus<0?18:-21))-s*(b*d.x+a*d.y));
+    // A portrait map opens more sky between the towns while preserving the
+    // geometry of each miniature. Keep their props attached to local space.
+    const stretch=focus>=0?1:clamp((height/scale-320)/(730*s),1,2.12);
+    const point=(x,y,z,dx=0,dy=0)=>[
+      cx+scale*((x+dx)*a-(y+dy)*b),
+      cy+scale*(((x*b+y*a)*stretch+dx*b+dy*a)*s-z*h)
+    ];
+    const depth=o=>o.x*b+o.y*a;
+    return {a,b,s,h,point,depth,scale};
+  }
+  function drawIsland(c,site,p,mode) {
+    const {scale,depth,a,b,s,h}=p;
+    const [x,y]=p.point(site.x,site.y,site.z);
+    c.save();c.translate(x,y);c.scale(scale,scale);
+    // A thin matching stroke covers antialias seams on the stone facets.
+    c.lineJoin="round";c.lineWidth=.7/scale;
+    site.groups.sort((u,v)=>u.layer-v.layer || depth(u)-depth(v));
+    const rank=o=>depth(o)*h+o.z*s+o.top;
+    for(const {faces} of site.groups) {
+      faces.sort((u,v)=>u.level-v.level || rank(u)-rank(v));
+      for(const f of faces) {
+        const pts=f.points;
+        c.beginPath();
+        for(let j=0;j<pts.length;j++) {
+          const [u,v,w]=pts[j];
+          const dx=u*a-v*b,dy=(u*b+v*a)*s-w*h;
+          if(j)c.lineTo(dx,dy);else c.moveTo(dx,dy);
+        }
+        c.closePath();
+        const windowLit=mode===2 && f.top===1 && f.rgb[0]===53;
+        c.fillStyle=c.strokeStyle=windowLit?"#ffc96b":tint(f.rgb,mode);
+        c.fill();c.stroke();
+      }
+    }
+    c.restore();
+    const mist=mode===0?"#9addf235":mode===1?"#ffb39233":"#617daa21";
+    haze(c,x,y+scale*118*h,scale*134,mist);
+  }
+  function prop(c,site,p,mode,t,{kind,p:[x,y,z],a},wind) {
+    const [u,v]=p.point(site.x,site.y,site.z+z,x,y);
+    c.save();c.translate(u,v);c.scale(p.scale,p.scale);
+    switch(kind) {
+      case "smoke":
+        for(let i=0;i<12;i++) {
+          const f=(i/12+t*.17)%1;
+          c.globalAlpha=(1-f)*.48;
+          disc(c,28*f*wind+6*sin(i+f*3),-84*f,7+f*19,mode===2?"#756985":"#f6e5cb");
+        }
+        haze(c,0,0,29,"#fc4811a3");
+        break;
+      case "flag":
+        c.scale(wind>=0?1:-1,1);
+        fill(c,"#e34425",[[0,0],[13,-2+sin(t*4)],[24,sin(t*4+1)*4],[17,5],[25,10+sin(t*4+1)*4],[8,9],[0,10]]);
+        break;
+      case "light":
+        haze(c,0,0,mode===2?55:18,"#ffee95f5");
+        if(mode===2){
+          c.rotate(sin(t)*.3);
+          c.scale(cos(t),1);
+          fill(c,ramp(c.createLinearGradient(0,0,200,0),["#ffd25d91","#ffe19400"]),[[0,0],[204,-34],[204,34]]);
+        }
+        break;
+      case "clock": {
+        const side=sin(a)*p.a+cos(a)*p.b;
+        if(side<0)break;
+        c.transform(side,-(p.a*cos(a)-p.b*sin(a))*p.s,0,p.h,0,0);
+        disc(c,0,0,11,"#4e4536");
+        disc(c,0,0,9,"#fff1b6");
+        stroke(c,"#594337",2,[[0,-7],[0,0],[5,3]]);
+        break;
+      }
+      case "mill":
+        if(p.a<0)break;
+        c.transform(p.a,p.s*p.b,0,p.h,0,0);
+        c.rotate(t*.6);
+        for(let j=0;j<4;j++) {
+          stroke(c,"#633f2f",2.6,[[0,0],[0,-53]]);
+          fill(c,"#ffefbb",[[1,-17],[1,-52],[11,-52],[9,-17]]);
+          fill(c,"#ef6036",[[1,-44],[1,-50],[11,-50],[11,-44]]);
+          c.rotate(PI*.5);
+        }
+        disc(c,0,0,6,"#86512d");disc(c,0,0,3,"#ffb138");
+        break;
+      case "fall": {
+        if(p.a<0)break;
+        const length=z>10?44:177;
+        c.transform(p.a,p.s*p.b,0,p.h,0,0);
+        const g=ramp(c.createLinearGradient(0,0,0,length),mode===2?
+          ["#36c7d3","#0b98c5","#41cee300"]:["#96e9e8","#6acddd","#e2faff00"]);
+        fill(c,g,[[-18,0],[17,0],[21,length],[-27,length]]);
+        for(let i=0;i<20;i++) {
+          const x=sin(i*7)*16,f=(t*(130+i)/length+i*.137)%1;
+          c.globalAlpha=(1-f)*.85;
+          stroke(c,"#edffff",1+i%3,[[x,f*length],[x*1.25,(f+.14)*length]]);
+        }
+        break;
+      }
+    }
+    c.restore();
+  }
+
+  function airship(c,x,y,d,heading,color,t,loaded) {
+    c.save();c.translate(x,y);c.rotate(heading);
+    c.scale(d,cos(heading)<0?-d:d);
+    // Gondola, suspension, stacked parcels and striped rudder.
+    stroke(c,"#49362c",1.2,[[-12,8],[-8,19],[8,19],[12,8]]);
+    fill(c,"#71422e",[[-13,16],[11,16],[8,21],[-9,21]]);
+    for(let i=-7;i<=7;i+=5)disc(c,i,18,1.3,"#fff1b8");
+    if(loaded) {
+      fill(c,"#f19b29",[[-6,21],[6,21],[6,30],[-6,30]]);
+      stroke(c,"#804322",1,[[-6,21],[6,30],[-6,30],[6,21],[-6,21],[-6,30]]);
+    }
+    for(const k of [1,-1]){
+      fill(c,color,[[-19,0],[-33,k*16],[-23,k*15],[-12,k*6]]);
+      stroke(c,"#fff3d0",2,[[-29,k*11],[-19,k*10]]);
+    }
+    disc(c,0,0,29,ramp(c.createLinearGradient(0,-12,0,13),["#fffde3","#ffe7a9","#976856"]),12);
+    c.save();c.clip();
+    for(const shift of [-16,10]){
+      c.fillStyle=color;
+      c.beginPath();c.moveTo(shift,-13);c.quadraticCurveTo(shift*1.6,0,shift,13);
+      c.lineTo(shift+6,13);c.quadraticCurveTo(shift*1.6+6,0,shift+6,-13);c.fill();
+    }
+    c.fillStyle="#59392925";c.fillRect(-35,4,70,12);
+    c.restore();
+    disc(c,0,-5,18,"#ffffff5a",2.4);
+    disc(c,0,.4,3,color);
+    disc(c,-31,0,1.3,"#fff9d9",abs(sin(t*14))*9+1);
+    c.restore();
+  }
+  function glider(c,x,y,r,theta,color) {
+    c.save();c.translate(x,y);c.rotate(theta);c.scale(r,r);
+    for(const side of [1,-1]){
+      c.save();c.scale(1,side);
+      fill(c,"#fffae3",[[12,0],[0,36],[-6,39],[-7,35],[-3,0]]);
+      fill(c,color,[[4,24],[0,36],[-6,39],[-7,35],[-6,25]]);
+      fill(c,color,[[-13,2],[-22,13],[-26,13],[-23,0]]);
+      c.restore();
+    }
+    fill(c,"#ccaa78",[[16,-2],[19,1],[13,5],[-26,1],[-26,-1]]);
+    disc(c,3,0,17,"#fff5cf",4.7);disc(c,9,0,6,"#25455c",3.7);
+    disc(c,10,-1,3,"#89cfea",1);
+    stroke(c,color,2,[[-23,0],[-8,0]]);
+    c.restore();
+  }
+  function birds(c,area,mode,t) {
+    for(let i=0;i<3;i++) {
+      const q=(t*(i+1)*.011+i*.57)%1;
+      const size=clamp(area.width/900,.5,1.3);
+      const x=area.left+area.width*(q*1.35-.17),y=area.top+area.height*(.17+i*.27+sin(q*tau)*.08);
+      for(let j=0;j<4;j++){
+        c.save();c.translate(x-size*j*18,y+cos(j)*17);c.scale(size,size);
+        const wing=sin(t*6+j*.84)*5;
+        stroke(c,mode===2?"#a7ccca":"#205673",1.8,[[-8,wing],[-3,-2],[0,1],[4,-2],[9,wing]]);
+        c.restore();
+      }
+    }
+  }
+  function route(a,b,p,f) {
+    const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+    const z=a.z+(b.z-a.z)*f+55+sin(f*PI)*Math.hypot(a.x-b.x,a.y-b.y)*.21;
+    return p.point(x,y,z);
+  }
+  function parcels(c,p,info,seconds) {
+    const size=clamp(p.scale,.68,1.9);
+    for(const piece of Ports.timeline(info,seconds)) {
+      const {index,a,b,fraction:f,arrival,arrived}=piece;
+      const [x,y]=route(islands[a],islands[b],p,f);
+      c.save();c.translate(x,y);c.scale(size,size);
+      if(!arrived) {
+        for(let i=1;i<=6;i++) {
+          const u=f-i*.024;
+          if(u<=0)break;
+          const [dx,dy]=route(islands[a],islands[b],p,u);
+          disc(c,(dx-x)/size,(dy-y)/size,5-i*.63,"#fff09a");
+        }
+        c.rotate(-.17);
+        haze(c,0,0,34,"#ffdd63de");
+        const box=[[-11,-10],[11,-10],[11,10],[-11,10],[-11,-10]];
+        fill(c,"#ffc15b",box);stroke(c,"#7c451c",2,box);
+        stroke(c,"#fff2c4",4,[[0,-9],[0,9]]);
+        disc(c,0,0,7,"#9d341e");
+        c.fillStyle="#fffbe4";c.textAlign="center";c.font="bold 11px sans-serif";
+        c.fillText(info.crates[index].a+1,0,4);
+      } else {
+        const radius=12+2*(seconds-arrival);
+        if(radius<48) {
+          c.globalAlpha=(48-radius)/36;
+          disc(c,0,0,radius,"#ffdc5977");
+          c.lineWidth=2;c.strokeStyle="#ffef99";c.stroke();
+        }
+        c.globalAlpha=1;
+        disc(c,0,0,11,"#087367");
+        stroke(c,"#fffde4",2.7,[[-5,0],[-1,4],[6,-4]]);
+      }
+      c.restore();
+    }
+  }
+  function traffic(c,p,view,w,state,info,t,hover) {
+    const {scale}=p,mode=view.mode;
+    c.lineCap="round";
+    const draft=hover?.to!==undefined && hover.to!==hover.from && hover.from>=0;
+    const lines=state.routes.slice();
+    if(draft && !Ports.has(lines,hover.from,hover.to))lines.push([hover.from,hover.to]);
+    const path=info.crates[hover?.cargo]?.path;
+    const markers=[];
+    lines.forEach(([i,j],k)=>{
+      const a=islands[i],b=islands[j],pts=[];
+      for(let f=0;f<=36;f++)pts.push(route(a,b,p,f/36));
+      const draw=k===state.routes.length;
+      const cut=draft && [i,j].includes(hover.from) && [i,j].includes(hover.to) && !draw;
+      const active=path?.legs.includes(k);
+      const waiting=draw || info.load[k]===0;
+      const line=active?"#ffba37":cut?"#d03429":draw?"#ffffff":mode===2?"#f5c463":"#185874";
+      const width=active?4:waiting?2:3;
+      stroke(c,"#fffdf2b5",width+3,pts);
+      if(waiting)c.setLineDash([5,6]);
+      stroke(c,line,width,pts);
+      c.setLineDash([]);
+      for(const i of [0,36]) {
+        disc(c,...pts[i],5,line);disc(c,...pts[i],2.7,"#fff7de");
+      }
+      if(draw)return;
+      const q=((t-1)/(10+Math.hypot(b.x-a.x,b.y-a.y)*.014)+.53*k+.20)%1;
+      const f=q<.5?q*2:2-q*2;
+      const [x,y]=route(a,b,p,f),[u,v]=route(a,b,p,f+(q<.5?.025:-.025));
+      const angle=Math.atan2(v-y,u-x);
+      const loaded=info.crates.some(crate=>{
+        if(crate.status!=="On time" || !crate.path.legs.includes(k))return false;
+        return crate.path.stops[crate.path.legs.indexOf(k)]===(q<.5?i:j);
+      });
+      markers.push({x,y,angle,loaded,active});
+    });
+    const size=clamp(scale,.6,1.45);
+    if(hover?.seconds!=null)parcels(c,p,info,hover.seconds);
+    else for(const {x,y,angle,loaded,active} of markers) {
+      if(active)haze(c,x,y,60,"#fff099e0");
+      airship(c,x,y+sin(t*3+x*.03)*1.1,size,angle,w.design.color,t,loaded);
+    }
+    if(view.survey && w.track.length>=2) {
+      const points=w.track.map(([x,y,z])=>p.point(1000*(x-.5),1000*(y-.5),44+z*120));
+      const q=(t/18)%1*(points.length-1),i=Math.floor(q);
+      const [u,v]=points[i],[dx,dy]=points[i+1];
+      const x=u+(dx-u)*(q-i),y=v+(dy-v)*(q-i);
+      stroke(c,"#713c38bd",4.5,points);
+      stroke(c,"#ffbf43",2.5,points);
+      stroke(c,"#fff9de",2.6,[...points.slice(0,i+1),[x,y]]);
+      for(const point of [points[0],points[points.length-1]]) {
+        disc(c,...point,5,"#bc4321");disc(c,...point,2,"#fff4bd");
+      }
+      for(const id of w.visited) {
+        const site=islands[id];
+        const [a,b]=p.point(site.x,site.y,site.z+10);
+        c.beginPath();c.ellipse(a,b,site.r*p.scale,site.r*p.scale*p.s,0,0,tau);
+        c.strokeStyle="#ffdf85";c.lineWidth=2;c.stroke();
+      }
+      glider(c,x,y,size,Math.atan2(dy-v,dx-u),w.design.color);
+      return;
+    }
+    const orbit=f=>p.point(188*cos(f),148*sin(f),130+sin(f*2)*15);
+    const f=t*.26+1.05,[x,y]=orbit(f),[u,v]=orbit(f+.05);
+    for(let i=1;i<16;i++)stroke(c,"#fffcf9"+(170-i*10).toString(16).padStart(2,"0"),size*2,[orbit(f-i*.017),orbit(f-(i+1)*.017)]);
+    glider(c,x,y,size,Math.atan2(v-y,u-x),w.design.color);
+  }
+  function make(canvas,w) {
+    const c=canvas.getContext("2d",{alpha:false});
+    const base=document.createElement("canvas"),back=base.getContext("2d",{alpha:false});
+    const terrain=document.createElement("canvas"),land=terrain.getContext("2d",{alpha:false});
+    const towns=islands.map(site=>SkyIslands.build(site,w.seed));
+    let W,H,dpr,area,backKey="",landKey="";
+    function resize(width,height,bounds,density) {
+      W=width;H=height;area=bounds;dpr=density;
+      for(const layer of [canvas,base,terrain]) {
+        layer.width=Math.round(W*dpr);layer.height=Math.round(H*dpr);
+        layer.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+      }
+      backKey=landKey="";
+    }
+    function draw(view,state,info,t,hover) {
+      const {mode}=view;
+      const p=project(area,view);
+      if(backKey!==mode) {
+        backdrop(back,W,H,area,mode,w.seed);
+        backKey=mode;
+      }
+      const key=[mode,view.yaw,view.tilt,view.focus,view.zoom].join("|");
+      if(key!==landKey) {
+        land.drawImage(base,0,0,W,H);
+        towns.sort((a,b)=>p.depth(a)-p.depth(b));
+        for(const town of towns)if(view.focus<0 || town.id===view.focus)drawIsland(land,town,p,mode);
+        landKey=key;
+      }
+      c.drawImage(terrain,0,0,W,H);
+      const wind=cos(info.wind*PI*.25)*p.a-sin(info.wind*PI*.25)*p.b;
+      for(const town of towns)if(view.focus<0 || town.id===view.focus)
+        for(const motion of town.motions)prop(c,town,p,mode,t,motion,wind);
+      birds(c,area,mode,t);
+      if(view.focus<0)traffic(c,p,view,w,state,info,t,hover);
+      if(!state.routes.length && view.focus<0) {
+        const [x,y]=p.point(28*cos(t*.28+.8),28*sin(t*.28+.8),22);
+        airship(c,x,y+sin(t*.78)*8,p.scale*1.42,.06,w.design.color,t,true);
+      }
+      return islands.map(({x,y,z,r})=>{
+        const [u,v]=p.point(x,y,z);
+        return {x:u,y:v,r:r*p.scale,label:v+p.scale*(r*p.s*.77+28)};
+      });
+    }
+    return {draw,resize};
+  }
+  const camera=()=>({yaw:0,tilt:.662,mode:0,zoom:1,focus:-1});
+  return {make,camera};
+})();
+
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const {islands,clamp,has}=Ports;
+  const embedded=!!window.deepfieldMission;
+  const input=window.deepfieldMission || JSON.parse($("port-data").textContent);
+  // A saved game contains the player and a sanitized ledger. Do not carry
+  // shell scripts or photographs from the host into downloaded games.
+  const pristine=document.documentElement.cloneNode(true);
+  pristine.querySelectorAll("script:not(#port-code):not(#port-data)").forEach(s=>s.remove());
+  const w=Ports.world(input);
+  const prior=input?.ports?.routes;
+  let state=Ports.restore(w,input?.draft) || Ports.initial(Ports.validRoutes(prior,5)?prior:[]);
+  let info,selected=-1,cargo=-1,over=-1,pointer=null,tipTimer,centres=[];
+  let reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let dirty=true,position=true,view=SkyScene.camera(),t=1;
+  const canvas=$("sky"),scene=SkyScene.make(canvas,w),history=[];
+  const buttons=[],names=["Day","Dusk","Night"];
+  const direction=["E","SE","S","SW","W","NW","N","NE"];
+  const orderName=i=>islands[i].name;
+  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
+  const showDialog=id=>$(id).showModal();
+  const narrow=()=>getComputedStyle($("port-orders")).display!=="none";
+  const pad=n=>String(n).padStart(2,"0");
+
+  let audio;
+  const listening=()=>$("port-sound").getAttribute("aria-pressed")==="true";
+  function chime(indices) {
+    if(!audio || !listening())return;
+    indices.forEach((i,k)=>{
+      const tune=[0,2,4,7,9,12,14,16][w.notes[i%5]]+(i===5?12:0);
+      const start=audio.currentTime+k*.13;
+      for(const n of [1,2,3]) {
+        const tone=audio.createOscillator(),gain=audio.createGain();
+        tone.frequency.value=329.63*2**(tune/12)*n;
+        gain.gain.setValueAtTime(.0001,start);
+        gain.gain.exponentialRampToValueAtTime(.09/n,start+.014);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+1.35/n);
+        tone.connect(gain).connect(audio.destination);
+        tone.start(start);tone.stop(start+1.4/n);
+      }
+    });
+  }
+  $("port-sound").onclick=async()=>{
+    try {
+      audio??=new AudioContext();
+      const on=!listening();
+      if(on)await audio.resume();else await audio.suspend();
+      $("port-sound").setAttribute("aria-pressed",String(on));
+      if(on)chime([0,1,2,3,4]);
+    } catch {message("Chimes are unavailable here.");}
+  };
+
+  function send(type,value) {
+    if(embedded)parent.postMessage({type:"deepfield:"+type,stage:"ports",value},"*");
+  }
+  function draft(){send("draft",Ports.snapshot(w,state));}
+  function download(name,blob) {
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="Skyferry-"+name;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  function save() {
+    const data={seed:w.seed,moon:w.moon,design:w.design,source:{notes:w.notes},
+      soar:{visited:w.visited,track:w.track},draft:Ports.snapshot(w,state)};
+    pristine.querySelector("#port-data").textContent=JSON.stringify(data).replaceAll("<","\\u003c");
+    download("day-"+(state.day+1)+".html",new Blob(["<!doctype html>\n",pristine.outerHTML],{type:"text/html;charset=utf-8"}));
+  }
+  function csv() {
+    const rows=[["Day","Order","Cargo","From","To","Via","Flight seconds","Due seconds","Status","Wind toward","Wind km/h"]];
+    state.priority.forEach((k,i)=>{
+      const {a,b,due,status,path}=info.crates[k];
+      rows.push([state.day+1,i+1,islands[a].cargo,orderName(a),orderName(b),
+        path?.stops.slice(1,-1).map(orderName).join(" > ") || "",path?.time ?? "",due,status,direction[info.wind],info.strength]);
+    });
+    download("manifest-"+(state.day+1)+".csv",new Blob([rows.map(r=>r.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  }
+  function picture(forFilm=false) {
+    const frame=document.createElement("canvas");
+    const width=forFilm?1440:2400,height=width*9/16;
+    const camera=forFilm?{...SkyScene.camera(),mode:view.mode}:view;
+    const portrait=SkyScene.make(frame,w);
+    portrait.resize(width,height,{left:0,top:2,width,height:height-12},1);
+    portrait.draw(camera,state,info,t,null);
+    return frame;
+  }
+  $("port-photo").onclick=()=>{
+    picture().toBlob(blob=>{
+      if(blob)download("day-"+(state.day+1)+".jpg",blob);
+      else message("Could not create photo.");
+    },"image/jpeg",.94);
+  };
+  $("port-save").onclick=save;
+  $("port-log").onclick=csv;
+  $("port-finish").onclick=()=>{
+    if(!state.landed)return;
+    if(!embedded){save();return;}
+    const frame=picture(true);
+    let quality=.91,image;
+    do { image=frame.toDataURL("image/jpeg",quality); quality-=.1; } while(image.length>725000 && quality>.1);
+    draft();
+    send("complete",Ports.report(w,state,image));
+  };
+
+  function resize() {
+    const {x:left,y:top,width,height}=$("waterline").getBoundingClientRect();
+    const dpr=Math.min(devicePixelRatio || 1,2,Math.sqrt(4000000/(innerWidth*innerHeight)));
+    scene.resize(innerWidth,innerHeight,{left,top,width,height},dpr);
+    position=dirty=true;
+    if(!narrow() && $("orders").open)$("orders").close();
+  }
+  function locate() {
+    const W=$("chart").clientWidth,H=$("chart").clientHeight;
+    // A low camera angle can project two distant towns onto overlapping
+    // nameplates. Place each label in the nearest open row, preserving the
+    // geographic ordering and leaving room for the controls on small screens.
+    const placed=[];
+    const tags=buttons.map((button,i)=>{
+      const pt=centres[i],half=button.offsetWidth/2;
+      return {button,half,x:clamp(pt.x,half+5,W-half-5),y:pt.label,h:button.offsetHeight};
+    }).sort((a,b)=>b.y-a.y);
+    for(const label of tags) {
+      const {button,half,x,h}=label;
+      let y=clamp(label.y,66,H-73);
+      for(const prev of placed) {
+        if(Math.abs(x-prev.x)<prev.half+half+3 && Math.abs(y-prev.y)<h+4)
+          y=prev.y-h-4;
+      }
+      button.style.left=x+"px";
+      button.style.top=y+"px";
+      placed.push({x,y,half});
+    }
+    const deg=view.yaw*180/Math.PI;
+    $("port-home").firstElementChild.style.transform="rotate("+deg+"deg)";
+    $("wind").firstElementChild.style.transform="rotate("+(info.wind*45+deg)+"deg)";
+  }
+  let playing=false,replayAt=null,flightTime=1,elapsed=0;
+  function trace(seconds) {
+    replayAt=seconds;
+    const progress=seconds===null?[]:Ports.timeline(info,seconds);
+    const arrived=progress.filter(p=>p.arrived).length;
+    $("scrub").value=seconds ?? flightTime;
+    $("trace").textContent=seconds===null?"Replay":Math.round(seconds)+"s · "+arrived+"/"+info.delivered;
+    $("play-glyph").setAttribute("d",playing?"M8 4v16M16 4v16":"M6 4v16l14-8Z");
+    $("port-replay").setAttribute("aria-label",playing?"Pause replay":"Replay parcel deliveries");
+    for(const [i,button] of Array.from($("cargo").children).entries()) {
+      const piece=progress.find(p=>p.index===state.priority[i]);
+      button.classList.toggle("in-flight",!!piece && !piece.arrived);
+      button.classList.toggle("arrived",!!piece?.arrived);
+      if(piece)button.style.setProperty("--progress",100*seconds/piece.arrival+"%");
+    }
+    dirty=true;
+  }
+  function play(enabled,seconds) {
+    playing=enabled;
+    elapsed=seconds ?? 0;
+    trace(seconds);
+  }
+  $("port-replay").onclick=()=>{
+    const from=replayAt===null || replayAt>=flightTime?0:replayAt;
+    play(!playing,from);
+  };
+  $("scrub").oninput=e=>play(false,Number(e.target.value));
+  function render() {
+    centres=scene.draw(view,state,info,t,{from:selected,to:over<0?undefined:over,cargo,seconds:replayAt});
+    if(position)locate();
+    dirty=position=false;
+  }
+  let last;
+  function frame(now) {
+    if(!last || dirty || ((!reduced || playing) && now-last>29)) {
+      if(playing && last) {
+        const previous=elapsed;
+        elapsed+=Math.min(now-last,100)*flightTime/11500;
+        for(const piece of Ports.timeline(info,elapsed)) {
+          if(piece.arrived && piece.arrival>previous)chime([piece.b]);
+        }
+        if(elapsed>=flightTime*1.08)play(false,null);
+        else if(Math.floor(elapsed)!==replayAt)trace(Math.min(flightTime,Math.floor(elapsed)));
+      }
+      if(!reduced && last)t+=Math.min(now-last,90)/1000;
+      last=now;render();
+    }
+    requestAnimationFrame(frame);
+  }
+  function focus(id) {
+    if(playing || replayAt!==null)play(false,null);
+    view={...SkyScene.camera(),mode:view.mode,focus:id,survey:view.survey};
+    if(id>=0) {
+      view.zoom=2.38;
+      view.tilt=.56;
+      $("place").textContent=orderName(id);
+      $("lore").textContent=islands[id].lore;
+
+    }
+    $("chart").classList.toggle("visiting",id>=0);
+    $("tour").hidden=id<0;
+    if(id>=0)$("back").focus();
+    selected=over=-1;
+    resize();markers();hint();
+  }
+  const rotate=(dx,dy)=>{
+    view.yaw=(view.yaw+dx)%(Math.PI*2);
+    view.tilt=clamp(view.tilt+dy,.44,.94);
+    position=dirty=true;
+  };
+  const visit=()=>focus(view.focus<0?Math.max(0,selected):-1);
+  $("port-flight").hidden=w.track.length<2;
+  $("port-flight").onclick=()=>{
+    if(view.focus>=0 || w.track.length<2)return;
+    view.survey=!view.survey;
+    $("port-flight").setAttribute("aria-pressed",String(view.survey));
+    if(view.survey)message("Survey flight · "+w.visited.length+" ports visited");
+    else hint();
+    dirty=true;
+  };
+  $("port-visit").onclick=visit;
+  $("port-home").onclick=$("back").onclick=()=>focus(-1);
+  $("previous").onclick=()=>focus((view.focus+5)%6);
+  $("next").onclick=()=>focus((view.focus+1)%6);
+  $("port-orbit").onclick=()=>rotate(Math.PI/6,0);
+  $("port-light").onclick=()=>{
+    view.mode=(view.mode+1)%3;
+    $("port-light").lastElementChild.textContent=names[view.mode];
+    dirty=true;
+  };
+  $("port-help").onclick=()=>showDialog("guide");
+  $("reduced").checked=reduced;
+  $("reduced").onchange=()=>{reduced=$("reduced").checked; if(reduced)play(false,null); dirty=true;};
+  if(embedded)$("connected").hidden=true;
+  $("save-info").textContent="Save game downloads a playable HTML copy for offline use. "+
+    (embedded?"The expedition also keeps a draft automatically.":"Save before closing this tab.");
+  $("fleet").textContent=w.design.name+" sets the fleet’s livery and speed. Your glider’s "+Math.round(w.design.speed)+
+    " km/h cruise and "+Math.round(w.design.glide)+" glide ratio shape each forecast.";
+
+  const artwork=[
+    '<path d="M2 5h20v14H2z" fill="#f6df97"/><path d="m2 5 10 9L22 5M2 19l7-8m13 8-7-8"/><circle cx="12" cy="13" r="2.5" fill="#ec6b37"/>',
+    '<path d="M10 5V3h4v2M4 18h16M10 20q2 4 4 0"/><path d="M4 17Q6 15 6 10a6 6 0 0 1 12 0q0 5 2 7Z" fill="#fcb946"/>',
+    '<path d="M12 22V5"/><path d="M12 8Q8 5 12 1q4 4 0 7ZM12 14q0-7 6-7 0 7-6 7ZM12 20q0-6 6-6 0 6-6 6ZM12 14Q5 14 5 7q7 0 7 7ZM12 20q-7 0-7-6 7 0 7 6Z" fill="#faca58"/>',
+    '<path d="M12 22v-8m0 8Q3 22 3 16q8 0 9 6Z" fill="#7faf69"/><path d="M8 6a4 4 0 0 1 8 0q8 1 3 6 1 7-7 4-8 3-7-4-5-5 3-6Z" fill="#ee858c"/><circle cx="12" cy="10" r="3" fill="#ffdf8a"/>',
+    '<path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Z" fill="#76cdd8"/><path d="M8 14q0 4 4 4" stroke="white"/>',
+    '<path d="M2 14 7 5l8-2 6 7 1 7-8 5-9-3Z" fill="#697986"/><path d="m2 14 7-3 6-8m-6 8 5 11m-5-11 12-1"/>'
+  ];
+  function populate() {
+    $("cargo").replaceChildren();
+    state.priority.forEach((k,i)=>{
+      const {a,b,status,path}=info.crates[k];
+      const button=document.createElement("button");
+      button.type="button";
+      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+artwork[a]+'</svg>';
+      const label=status==="On time"?"✓ "+path.time+"s":status;
+      button.append(orderName(a),node("i","→"),orderName(b),node("span",label));
+      button.setAttribute("aria-label",islands[a].cargo+" from "+orderName(a)+" to "+orderName(b)+", "+label);
+      button.setAttribute("aria-haspopup","dialog");
+      button.className="order "+(status==="On time"?"good":status==="No link"?"":"warning");
+      button.onclick=()=>waybill(k,i);
+      button.onmouseenter=button.onfocus=()=>{cargo=k;dirty=true;};
+      button.onmouseleave=button.onblur=()=>{cargo=-1;dirty=true;};
+      $("cargo").append(button);
+    });
+  }
+  function waybill(k,i) {
+    const {a,b,due,path,status}=info.crates[k];
+    $("invoice").textContent="Order "+pad(i+1)+" · "+islands[a].cargo;
+    $("bill-title").textContent=orderName(a)+" → "+orderName(b);
+    const reason={
+      "Full":"Earlier orders took the slots on this path. Try sending this crate first.",
+      "Late":"A faster connection is needed.",
+      "No link":"Build a direct link or use a transfer.",
+      "On time":"This order has a seat on every leg."
+    };
+    $("terms").textContent="Due in "+due+"s. "+(path?"Flight time "+path.time+"s. ":"")+reason[status];
+    $("legs").replaceChildren();
+    path?.legs.forEach((leg,index)=>{
+      const start=path.stops[index],end=path.stops[index+1];
+      $("legs").append(node("li",orderName(start)+" → "+orderName(end)+" · "+info.cost[start][end]+"s · "+info.load[leg]+"/2 booked"));
+    });
+    const linked=has(state.routes,a,b);
+    $("direct").disabled=state.landed || (!linked && state.routes.length>=Ports.fleet(state.day));
+    $("direct").textContent=linked?"Remove link":$("direct").disabled?"No spare ferry":"Link directly";
+    $("prefer").disabled=state.landed || i===0;
+    $("prefer").onclick=()=>{change(Ports.prefer(state,k));$("bill").close();};
+    $("direct").onclick=()=>{change(Ports.toggle(state,a,b));$("bill").close();};
+    showDialog("bill");
+  }
+  for(const button of document.querySelectorAll(".close"))
+    button.onclick=()=>button.closest("dialog").close();
+  $("port-orders").onclick=()=>{
+    $("mobile-cargo").append($("cargo-box"));showDialog("orders");
+  };
+  $("orders").onclose=()=>$("dispatch").insertBefore($("cargo-box"),$("actions"));
+  $("bill").onclose=()=>{cargo=-1;dirty=true;};
+
+  function hint() {
+    clearTimeout(tipTimer);
+    $("tip").textContent=state.landed?"Select an island to visit its town.":
+      selected>=0?"From "+orderName(selected)+" · Pick a destination":
+      info.ready?"Ready to dispatch · "+info.delivered+" on time":
+      state.routes.length>=Ports.fleet(state.day)?"Repeat a pair to free a ferry.":
+      "Tap two islands to link them.";
+  }
+  function message(text) {
+    clearTimeout(tipTimer);
+    $("tip").textContent=text;
+    tipTimer=setTimeout(hint,3000);
+  }
+  function markers() {
+    buttons.forEach((button,i)=>{
+      button.setAttribute("aria-pressed",String(selected===i));
+      button.classList.toggle("over",over===i && selected!==i);
+      button.classList.toggle("linked",info.network.has(i));
+      button.classList.toggle("selected",selected===i);
+    });
+    dirty=true;
+  }
+  function refresh() {
+    info=Ports.preview(w,state);
+    selected=cargo=over=-1;
+    const flown=state.landed,limit=Ports.fleet(state.day);
+    $("day").textContent="Day "+pad(state.day+1);
+    $("wind").lastElementChild.textContent=direction[info.wind]+" "+info.strength+" km/h";
+    $("line-name").textContent=w.name;
+    $("goal").textContent=flown?
+      (state.streak>=3?"Three perfect days! ":info.delivered===info.orders.length?"Perfect dispatch! ":"Delivered "+info.delivered+" of "+info.orders.length+". ")+
+      (state.day===0?"Your sixth ferry arrives tomorrow.":Ports.score(state)+"% on time across all days."):
+      info.ready?"Ready to dispatch. Rework your routes to improve the forecast.":"Connect all six islands and deliver at least four orders on time.";
+    const stat=(id,n,max)=>{
+      const cell=$(id);
+      cell.replaceChildren(String(n),node("small"," / "+max));
+      cell.style.color=n===max?"var(--sea)":"";
+    };
+    stat("linked",info.network.size,6);
+    stat("ferries",state.routes.length,limit);
+    stat("ontime",info.delivered,info.orders.length);
+    $("eta").textContent=flown?"Delivered":"On time";
+    $("freight-count").textContent=flown?"Flown today":"Arrival forecast";
+    $("port-undo").disabled=!history.length;
+    $("port-auto").hidden=flown;
+    $("port-day").disabled=flown?state.day>=9999:!info.ready;
+    $("port-day").querySelector("span").textContent=flown?"Next day":"Dispatch";
+    $("port-day").classList.toggle("primary",!flown);
+    $("port-finish").disabled=$("port-finish").hidden=!flown;
+    $("port-finish").textContent=embedded?"Make film":"Save game";
+    $("ledger").textContent=state.booked?state.total+" delivered · "+Ports.score(state)+"% on time · "+state.streak+" perfect in a row":"Two crates per ferry · Tap an order for details";
+    markers();hint();populate();
+    $("tip").hidden=flown;
+    $("replay").hidden=!flown;
+    if(flown) {
+      flightTime=Math.max(...Ports.timeline(info,0).map(item=>item.arrival));
+      $("scrub").max=flightTime;
+    }
+    play(false,null);
+    position=dirty=true;
+  }
+  function change(next) {
+    if(next===state)return;
+    if(history.length>=80)history.shift();
+    history.push(state);
+    state=next;refresh();draft();
+  }
+  $("port-undo").onclick=()=>{
+    if(history.length) {
+      state=history.pop();refresh();draft();
+      chime([0]);
+    }
+  };
+  $("port-auto").onclick=()=>{
+    if(view.focus>=0)focus(-1);
+    change(Ports.assist(w,state));chime([0,2,3]);
+  };
+  $("port-day").onclick=()=>{
+    if(view.focus>=0)focus(-1);
+    if(state.landed){change(Ports.next(state));chime([3,4]);}
+    else if(info.ready) {
+      change(Ports.dispatch(w,state));
+      if(!reduced)play(true,0);
+      else chime(state.priority.filter(k=>info.crates[k].status==="On time").map(k=>info.crates[k].b));
+    }
+  };
+  function connect(a,b) {
+    if(a===b){selected=-1;markers();hint();return;}
+    const next=Ports.toggle(state,a,b);
+    if(next===state) {
+      selected=over=-1;markers();message("No ferry left. Repeat a pair to remove it.");
+      return;
+    }
+    change(next);chime([a,b]);
+  }
+  function choose(i) {
+    if(state.landed || view.focus>=0){focus(i);return;}
+    if(selected<0){selected=i;chime([i]);markers();hint();}
+    else connect(selected,i);
+  }
+  islands.forEach(({id,name})=>{
+    const b=document.createElement("button"),seen=w.visited.includes(id);
+    b.className="marker";b.dataset.id=id;
+    b.append(node("b",id+1),name);
+    b.title=name+(seen?" · Surveyed · 13s faster departure":"");
+    b.setAttribute("aria-label",String(id+1)+" "+b.title);
+    if(seen)b.append(document.createElement("i"));
+    b.onclick=event=>{if(!event.detail)choose(id);};
+    buttons.push(b);$("markers").append(b);
+  });
+
+  // Native buttons are keyboard alternatives to clicking the terrain.
+  // Capture drags centrally so touch and mouse share the same route preview.
+  function hit(x,y,target) {
+    if(view.focus>=0)return -1;
+    const badge=target?.closest(".marker");
+    if(badge)return Number(badge.dataset.id);
+    return centres.findIndex(p=>Math.hypot(p.x-x,(p.y-y)*1.12)<p.r*1.09);
+  }
+  $("table").onpointerdown=e=>{
+    if(pointer || e.button!==0 || !(e.target===canvas || e.target.closest(".marker")))return;
+    const from=hit(e.clientX,e.clientY,e.target);
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,from,dragging:false};
+    $("table").setPointerCapture(e.pointerId);
+  };
+  $("table").onpointermove=e=>{
+    if(pointer && e.pointerId!==pointer.id)return;
+    const x=e.clientX,y=e.clientY,at=hit(x,y,pointer?document.elementFromPoint(x,y):e.target);
+    if(pointer) {
+      const dx=x-pointer.x,dy=y-pointer.y;
+      if(!pointer.dragging && Math.hypot(dx,dy)<5)return;
+      pointer.dragging=true;
+      if(pointer.from<0 || state.landed) {
+        rotate(dx*.007,dy*.002);
+        pointer.x=x;pointer.y=y;
+        return;
+      }
+      selected=pointer.from;
+    }
+    if(over!==at || pointer) {
+      over=at;
+      canvas.style.cursor=at>=0?"pointer":"grab";
+      markers();
+    }
+  };
+  $("table").onpointerup=e=>{
+    if(!pointer || e.pointerId!==pointer.id)return;
+    const {dragging,from}=pointer;
+    pointer=null;
+    if(!dragging && from>=0)choose(from);
+    else if(dragging && from>=0 && over>=0 && !state.landed)connect(from,over);
+    else if(!dragging || from>=0) {
+      selected=over=-1;markers();hint();
+    }
+  };
+  $("table").onlostpointercapture=e=>{
+    if(pointer?.id===e.pointerId) {
+      pointer=null;selected=over=-1;markers();hint();
+    }
+  };
+  const keys={f:"port-flight",a:"port-auto",d:"port-day",z:"port-undo",l:"port-light",m:"port-sound",
+    p:"port-photo","?":"port-help",home:"port-home"};
+  document.addEventListener("keydown",e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]"))return;
+    const key=e.key.toLowerCase();
+    if(e.target===$("scrub") && (key.startsWith("arrow") || key==="home"))return;
+    if(/^[1-6]$/.test(key))choose(Number(key)-1);
+    else if(key==="v")visit();
+    else if(key==="escape"){
+      if(view.focus>=0)focus(-1);
+      else{selected=over=-1;markers();hint();}
+    }
+    else if(key==="arrowleft" || key==="arrowright")rotate(key==="arrowleft"?-.12:.12,0);
+    else if(key==="arrowup" || key==="arrowdown")rotate(0,key==="arrowup"?.04:-.04);
+    else if(Object.hasOwn(keys,key)) {
+      const button=$(keys[key]);
+      if(!button.hidden && !e.repeat)button.click();
+    } else return;
+    e.preventDefault();
+  });
+  refresh();resize();render();
+  const observer=new ResizeObserver(resize);
+  observer.observe($("waterline"));observer.observe($("table"));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

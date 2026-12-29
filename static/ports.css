@@ -1,0 +1,253 @@
+:root {
+  font: 15px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ink:#173b52; --paper:#fff7df; --red:#b93e23; --muted:#576768;
+  --sea:#087367; --rule:#193c502e; --shadow:0 6px 17px #15344930;
+  --desk:clamp(320px,27vw,378px); --gap:clamp(15px,2vw,32px);
+  color:var(--ink); background:#65bade;
+}
+* {box-sizing:border-box}
+html,body,#table,#sky {width:100%; height:100%; margin:0; overflow:hidden}
+#table {position:relative; isolation:isolate; user-select:none; -webkit-user-select:none}
+#sky {position:absolute; inset:0; z-index:-1; touch-action:none}
+h1,h2,h3,p {margin:0}
+h1,h2,h3,strong {font-family:Georgia,"Times New Roman",serif; line-height:1.05}
+h1 {font-size:clamp(29px,3vw,43px); font-style:italic; letter-spacing:-1.4px}
+h2 {font-size:30px; letter-spacing:-1.15px; overflow-wrap:anywhere; line-height:1.1}
+h3 {font-size:22px; letter-spacing:-.5px}
+.eyebrow {font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase}
+svg {width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none}
+button {color:inherit; background:transparent; border:1px solid var(--rule); border-radius:10px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 11px; font:inherit; font-size:14px; line-height:1.15; font-weight:675; min-height:38px; cursor:pointer; touch-action:manipulation; transition:background .15s}
+button:disabled {opacity:.5; cursor:default}
+button:focus-visible, a:focus-visible,input:focus-visible {outline:3px solid #225cde; outline-offset:3px}
+button.primary {background:var(--red); color:#fff9e9; border-color:transparent}
+button.primary:disabled {color:#506675; background:#e4e2cd; opacity:1}
+[hidden] {display:none!important}
+a {color:var(--sea); font-weight:650}
+.row,#stats,header,nav,.brand,#wind,#actions,#compass {display:flex; align-items:center; gap:9px}
+.row, header {justify-content:space-between}
+#chart {position:absolute; inset:0 calc(var(--desk) + var(--gap)) 0 0; pointer-events:none}
+#chart button {pointer-events:auto}
+header {position:absolute; top:var(--gap); left:var(--gap); right:var(--gap); color:#fffcf0}
+.brand {gap:12px; text-shadow:0 2px 5px #12365c47}
+.brand svg {width:64px; height:50px; filter:drop-shadow(0 2px 3px #23435433)}
+.brand p {font-size:10px; letter-spacing:.2em}
+nav,#compass,#tip,#tour,#replay {background:#fff8e7f5; border:1px solid #ffffefbe; border-radius:28px; color:var(--ink); box-shadow:var(--shadow)}
+nav,#compass {gap:0; padding:3px}
+nav button,#compass button {padding:0 10px; min-width:39px; border:none; border-radius:22px}
+nav button[aria-pressed=true],#port-flight[aria-pressed=true] {background:var(--sea); color:white}
+#port-help {font:bold 21px Georgia,serif}
+#waterline {position:absolute; inset:74px 0 55px}
+#markers {position:absolute; inset:0}
+.marker {
+  position:absolute; padding:4px 11px 4px 5px; min-height:30px; gap:6px;
+  transform:translate(-50%,-50%); border-radius:21px; border:1px solid #fdf8e8;
+  font-size:13px; white-space:nowrap; background:var(--paper);
+  box-shadow:0 2px 0 #1a435764, 0 5px 12px #143f5e40;
+  touch-action:none;
+}
+.marker b {background:#e0e0cd; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; font-size:11px}
+.marker.linked {background:#154a61; color:#fffaeb}
+.marker.linked b {color:#163c54; background:#ffefd1}
+.marker.selected,.marker.over {border-color:#fff; background:var(--red); color:white; box-shadow:0 0 0 3px #ffc259, 0 3px 10px #733e2645; z-index:2}
+.marker.selected b,.marker.over b {color:#733d16; background:#ffe7b7}
+.marker i {position:absolute; height:9px; width:9px; border:1px solid #fff1c2; background:#ffba29; transform:rotate(45deg); top:0; right:1px; box-shadow:0 1px 2px #334e6355}
+#compass {position:absolute; bottom:var(--gap); left:var(--gap); min-width:130px}
+#compass svg {width:23px; height:23px}
+#port-home svg {width:31px; height:31px}
+#tip {position:absolute; bottom:var(--gap); right:var(--gap); max-width:calc(100% - 224px); border:none; padding:12px 18px; font-size:14px; font-weight:600; text-align:center}
+#tour {position:absolute; bottom:18px; left:50%; transform:translateX(-50%); width:min(94%,386px); border-radius:18px; padding:12px 16px; text-align:center}
+#tour p {font-size:14px; margin:8px 0 12px}
+#tour button:not(#back) {font-size:24px; padding:2px 14px}
+#back {padding:7px 14px; background:var(--ink); color:var(--paper)}
+.visiting #replay,.visiting #markers,.visiting #compass,.visiting #tip {display:none}
+.visiting #waterline {bottom:158px}
+
+#dispatch,dialog {
+  background:var(--paper); color:var(--ink);
+  border-radius:19px; border:1px solid #fffdf4; padding:22px;
+  box-shadow:0 22px 55px #223f5940, inset 0 0 0 4px var(--paper), inset 0 0 0 5px #e9dec2;
+}
+#dispatch {
+  position:absolute; top:50%; right:var(--gap); transform:translateY(-50%);
+  width:var(--desk); max-height:calc(100% - 2 * var(--gap));
+  display:flex; flex-direction:column; overflow:auto;
+}
+#day {color:var(--red); font-weight:800}
+#wind {margin-left:auto; gap:6px; color:#105a7b; font-weight:650; font-size:12px; font-variant-numeric:tabular-nums}
+#port-undo {min-height:31px; padding:5px 7px; border-color:#b7bbac; border-radius:8px}
+#port-undo svg {width:16px; height:16px}
+#line-name {margin:10px 0 6px}
+#goal {font-size:14px; color:#3f565e; line-height:1.37}
+#stats {margin:18px 0; padding:12px 0; border-block:1px solid var(--rule); gap:0}
+#stats div {display:grid; width:33.33%; justify-items:center}
+#stats div+div {border-left:1px solid var(--rule)}
+#stats span {font-size:10px; text-transform:uppercase; font-weight:700; letter-spacing:.1em; color:var(--muted)}
+#stats strong {font-size:26px; margin-top:2px; font-variant-numeric:tabular-nums}
+#stats small {font-size:16px; color:var(--muted)}
+#cargo-box {min-height:78px; overflow:auto; margin-bottom:13px; scrollbar-width:thin}
+#cargo-box>.row {margin-bottom:7px}
+#freight-count {font-size:12px; color:var(--muted)}
+#cargo {display:grid}
+.order {padding:4px 0; border:none; border-radius:0; justify-content:flex-start; width:100%; font-size:13px; font-weight:600; gap:6px; text-align:left; min-height:41px}
+.order+.order {border-top:1px dashed var(--rule)}
+.order svg {width:24px; height:24px; stroke-width:1.35; stroke:#2d4650}
+.order span {margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap}
+.order.good span {color:var(--sea)}
+.order.warning span {color:var(--red)}
+.order i {font-style:normal; color:#788282}
+#actions {gap:7px}
+#actions button {flex:1; min-height:45px; padding:8px 6px}
+#port-orders {display:none}
+#ledger {text-align:center; margin-top:12px; font-size:12px; color:var(--muted)}
+dialog {max-width:min(480px,94vw); max-height:92%; padding:25px; font-size:15px; user-select:text}
+dialog::backdrop {background:#0f293f73; backdrop-filter:blur(5px)}
+dialog .eyebrow {color:var(--red)}
+dialog h2 {margin:10px 0 14px}
+dialog ol {padding-left:22px}
+dialog li {margin:7px 0}
+dialog label {display:flex; align-items:center; gap:6px; margin:12px 0}
+dialog .row {margin-top:16px}
+dialog .row button {flex:1}
+dialog .close {position:absolute; right:12px; top:12px; font-size:21px; padding:0; width:32px; min-height:32px; border-radius:50%}
+dialog h3 {margin:17px 0 8px}
+#save-info {font-size:13px; color:var(--muted); margin:14px 0 8px}
+#mobile-cargo #cargo-box {margin:18px 0 0}
+#mobile-cargo .order {min-height:46px}
+#legs {margin-top:12px}
+@media (hover:hover) {
+  button:enabled:hover {background:#163f5213}
+  .marker:enabled:hover {color:white; background:#b93e23}
+  .primary:enabled:hover {background:#962e17}
+}
+@media (max-height:700px) {
+  #dispatch {padding:16px}
+  #line-name {font-size:25px; margin-top:5px}
+  #stats {margin:10px 0; padding:8px 0}
+  .order {min-height:34px}
+  #ledger {margin-top:8px}
+  #cargo-box {margin-bottom:10px}
+}
+@media (max-width:1020px) {
+  .brand svg {width:42px; height:38px}
+  .brand {gap:6px}
+  #port-light span,#port-visit span {display:none}
+  #tip {font-size:12px; max-width:calc(100% - 178px); padding:10px 13px}
+  .marker {font-size:12px; padding-right:8px; gap:4px}
+  #dispatch {padding:17px}
+}
+@media (max-width:830px), (max-height:510px) {
+  #table {display:flex; flex-direction:column}
+  #chart {position:relative; inset:auto; flex:1; min-height:0}
+  #dispatch {position:relative; transform:none; width:auto; max-height:none; flex:none; top:auto; right:auto; margin:0 10px 10px; display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:13px 15px}
+  #dispatch>.row {grid-column:2; grid-row:1}
+  #day {letter-spacing:.03em; font-size:11px}
+  #wind {font-size:11px}
+  #stats {margin:0; border:none; grid-column:1; grid-row:1}
+  #stats div {display:flex; align-items:center; justify-content:center; gap:6px}
+  #stats strong {font-size:19px; margin:0; white-space:nowrap}
+  #stats small {font-size:14px}
+  #stats span {font-size:9px; letter-spacing:0}
+  #dispatch #cargo-box,#line-name {display:none}
+  #goal {font-size:13px}
+  #actions,#goal {grid-column:1 / 3}
+  #ledger {display:none}
+  #actions button {min-height:39px}
+  #port-orders {display:flex}
+  #waterline {inset:54px 0 42px}
+  #compass,#tip {bottom:10px}
+  #compass {left:10px; min-width:0}
+  #tip {right:10px; padding:8px 11px; font-size:12px; max-width:calc(100% - 158px)}
+  #compass button,nav button {min-height:34px; min-width:34px; padding:0 8px}
+  #port-home svg {width:25px; height:25px}
+  header {top:9px; left:10px; right:10px}
+}
+@media (max-width:580px) {
+  #dispatch {padding:12px; gap:6px}
+  #stats {grid-column:1 / 3; grid-row:2; border-block:1px solid var(--rule); padding:7px 0}
+  #dispatch>.row {grid-column:1 / 3; gap:10px}
+  #wind {margin-left:auto}
+  #line-name {display:block; margin:0; font-size:18px; letter-spacing:-.4px; grid-column:1; grid-row:1; padding-left:58px; max-width:calc(100vw - 196px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #day {font-size:10px; align-self:center}
+  #goal {font-size:12px}
+  #port-undo {min-height:27px}
+  #actions button {font-size:13px; gap:3px}
+  #actions svg {width:16px; height:16px}
+  .marker {font-size:11px; padding:3px 7px 3px 4px; min-height:27px; gap:3px}
+  .marker b {width:17px; height:17px; font-size:10px}
+  #port-visit svg {width:19px}
+  .visiting #waterline {bottom:154px}
+  #tour {bottom:8px}
+  #tour p {font-size:13px; margin:6px}
+  #tour h2 {font-size:25px}
+}
+@media (max-width:370px), (max-height:590px) {
+  #line-name,#actions svg,.brand svg {display:none}
+  #dispatch {padding:10px; gap:4px}
+  #tip {font-size:11px}
+  #stats {padding:3px 0}
+  .brand p {font-size:9px}
+  h1 {font-size:25px}
+}
+@media (max-height:510px) and (min-width:581px) {
+  #table {flex-direction:row}
+  #dispatch {display:flex; align-self:center; width:232px; max-height:calc(100% - 12px); margin:6px 6px 6px 0; padding:14px}
+  #dispatch>.row {flex-wrap:wrap}
+  #actions {display:grid; grid-template-columns:1fr 1fr}
+  #actions button {font-size:13px; min-height:35px}
+  #port-orders {grid-column:span 2}
+  #stats div {display:grid; gap:2px}
+  #stats {padding:6px 0; border-block:1px solid var(--rule)}
+  #stats span {font-size:9px}
+  #tip {display:none}
+  #waterline {inset:20px 0}
+  .marker {font-size:10px; min-height:24px; padding:2px 6px}
+  .marker b {display:none}
+  #tour {bottom:8px; padding:6px 10px}
+  #tour p {display:none}
+  #tour h2 {font-size:22px}
+  .visiting #waterline {bottom:95px}
+}
+@media (prefers-reduced-motion:reduce) {
+  button {transition:none}
+}
+
+#replay {
+  display:flex; align-items:center; gap:9px; justify-content:space-between;
+  position:absolute; bottom:var(--gap); right:var(--gap); padding:4px 14px 4px 5px;
+  pointer-events:auto; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums;
+}
+#port-replay {background:var(--sea); border:none; color:white; border-radius:50%; min-width:34px; min-height:34px; padding:5px}
+#port-replay svg {width:18px; height:18px}
+#scrub {width:clamp(80px,12vw,150px); accent-color:var(--sea)}
+#trace {min-width:89px; text-align:center}
+.order.in-flight {background:linear-gradient(90deg, #eac67555 var(--progress), transparent var(--progress))}
+.order.arrived {background:#2f9d7e18}
+@media (max-width:830px) {
+  #replay {right:10px; bottom:10px; padding:3px 9px 3px 3px; font-size:12px; gap:5px}
+  #trace {min-width:65px}
+  #scrub {width:clamp(52px,calc(100vw - 312px),120px)}
+}
+@media (max-width:360px) {
+  #port-orbit {display:none}
+  #stats div {gap:3px}
+  #stats small {font-size:12px}
+  #stats strong {font-size:17px}
+  #stats span {font-size:8.5px}
+  .marker {font-size:10px; min-height:24px}
+  #tip {max-width:calc(100% - 122px)}
+  #day {font-size:11px}
+  #scrub {width:44px}
+}
+
+@media(max-width:1160px){
+  #port-flight span {display:none}
+  #port-visit span {display:none}
+}
+@media(max-width:660px){
+  #port-orbit {display:none}
+}
+@media(max-width:360px){
+  #compass button {padding:0 6px; min-width:30px}
+  #compass svg {width:19px}
+  #replay {gap:3px}
+}

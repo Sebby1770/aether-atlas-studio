@@ -2,6 +2,25 @@
 
 Turn a phrase into a star chart, then play the chart as music. The same seed and settings reproduce the same sky and opening melody. Play it as written, mix two constellations or draw a new melody star by star.
 
+## Skyferry · Run an island air service
+
+**[Fly the Skyborne expedition](https://sebby1770.github.io/murmurarium/deepfield.html?view=sky)** · [Open the local game](http://127.0.0.1:8765/sky) · [Download the offline game](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/sky.html)
+
+![Five striped cargo airships on the first morning of the Vesper air service. The manifest predicts five deliveries and one late shipment.](docs/sky.jpg)
+
+In **Connect**, take over the post after your glider flight. Route grain from Windmill Cay, watch rain tumble off Glass Falls and bring the last letters home to Port Sol. Your aircraft sets the fleet’s colour and affects its speed. Gold diamonds mark towns you surveyed. Departures there save 13 seconds. Turn on chimes to hear the five notes from your expedition.
+
+1. **Plan the day.** Tap two islands or drag between them. Each link puts one ferry in service. Repeat the pair to get the ferry back. The dark labels show every town reachable from Port Sol. **Auto plan** replaces your routes with a workable network. Undo also reverses dispatches and day changes.
+2. **Read the manifest.** Each ferry has room for two crates a day, shared across both directions. Orders book the fastest available path, including transfers, in list order. A crate takes no space if it would arrive late. Open an order to check its deadline, see each leg or put it first. The wind arrow points downwind. Times use flying seconds.
+3. **Dispatch.** Link all six islands and deliver at least four orders. Follow each numbered crate from its home port with the replay slider. Choose **Make film** to send the routes, a photograph and your cumulative on-time percentage to the final chapter. The standalone game offers **Save game** instead.
+4. **Try for a perfect streak.** Choose **Next day** to earn a sixth ferry. New winds and extra orders change the puzzle. Every day has a solution that delivers everything. Try using one town as a transfer hub and linking its busiest neighbours directly.
+
+Use 1–6 to select ports, A to plan, D to dispatch or advance and Z to undo. Drag the sky or press the arrow keys to orbit. V takes you into the selected town, Home returns to the map and L cycles through day, dusk and night. Press F to overlay your recorded flight and follow the glider over surveyed towns. The standalone demo includes a practice circuit. M toggles chimes. P photographs the current view at 2400 × 1350.
+
+Open **?** for reduced motion, a CSV of today’s manifest and a playable HTML save. Save before leaving a standalone game. The connected expedition keeps a draft automatically. Both save routes, cargo priorities and results. The camera, audio and undo history last for the current visit.
+
+The model uses a fictional timetable and six procedural 3D miniatures. Build the standalone player with `python3 -m aether_atlas.sky --output docs/sky.html`. It runs without a server, network or third-party assets.
+
 ## The Singing Sea · Grow a musical reef
 
 **[Play the expedition](https://sebby1770.github.io/murmurarium/deepfield.html?view=ocean)** · [Open the local nursery](http://127.0.0.1:8765/ocean) · [Download the standalone reef](https://github.com/Sebby1770/aether-atlas-studio/raw/refs/heads/main/docs/ocean.html)
@@ -126,7 +145,7 @@ python3 -m aether_atlas.concert --surface 0 --output dist/expedition.html
 
 Open the generated HTML directly or host that one file under any static URL. It contains the five curated fields and the complete player, with no network requests or third-party runtime. The Python editor below supports arbitrary seeds, gallery management and the full API.
 
-After changing the concert or shared music code, refresh the download with `python3 -m aether_atlas.concert --output docs/sky-concert.html`. The [build workflow](.github/workflows/pages.yml) runs both test suites on pushes to main and pull requests, then compares that download with a fresh build. To publish the player, configure GitHub Pages to use GitHub Actions and manually run **Test and build Sky Concert** from main with **Publish Sky Concert to GitHub Pages** checked. The deployment artifact contains only the generated player.
+After changing the concert or shared music code, refresh the download with `python3 -m aether_atlas.concert --output docs/sky-concert.html`. The [build workflow](.github/workflows/pages.yml) runs both test suites on pushes to main and pull requests, then compares that download with a fresh build. To publish the player, configure GitHub Pages to use GitHub Actions and manually run **Test and build Sky Concert** from main with **Publish Sky Concert to GitHub Pages** checked. The deployment artifact contains Sky Concert, Deepfield, The Singing Sea and Skyferry as standalone HTML files.
 
 ## Studio
 
@@ -314,7 +333,7 @@ curl -X DELETE "http://127.0.0.1:8765/api/gallery/ABC123"
 python3 -m unittest discover -s tests -v
 ```
 
-To check the concert build, sequencer, audio synthesis and file encoders, run the JavaScript tests with Node.js 20 or newer and Python available as `python3`.
+To check the concert build, expeditions, Skyferry schedules, sequencer, audio synthesis and file encoders, run the JavaScript tests with Node.js 20 or newer and Python available as `python3`.
 
 ```bash
 node --test tests/*.cjs
@@ -385,9 +404,13 @@ aether-atlas-studio/
     field.py
     concert.py
     concert.html
+    sky.py
+    sky.html
   docs/
     sky-concert.html (generated download)
     expedition.jpg
+    sky.html (generated download)
+    sky.jpg
   data/
     gallery.json (runtime, gitignored)
   static/
@@ -403,6 +426,11 @@ aether-atlas-studio/
     expedition.js
     terrain-model.js
     landscape.js
+    ports.css
+    ports-model.js
+    ports-islands.js
+    ports-scene.js
+    ports.js
     music.js
     audio-worker.js
     sequencer.js
@@ -417,4 +445,5 @@ aether-atlas-studio/
     test_concert.py
     test_concert.cjs
     test_expedition.cjs
+    test_ports.cjs
 ```

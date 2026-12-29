@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added **Skyferry**, a six-island mail route game with an orbiting 3D camera, close-up town visits, custom airship colours, moving windmills and waterfalls, time-of-day lighting and chimes.
+- Added capacity-aware cargo transfers, daily winds and deadlines, a route planner, priority controls, undo and a replay clock for parcel deliveries. Skyborne carries your glider and survey into the game and your service record into the film.
+- Linked Skyferry from Studio and Deepfield. Added offline HTML saves, JPEG and CSV exports, reproducible builds and tests for the generator, ledger, replay and local server.
+
 - Added **The Singing Sea**, a coral nursery with four procedural species, twelve planting sites, rotating currents and six habitat combinations. Animals from your dive visit compatible colonies. A guided planner, undo and reduced motion are available.
 - Added a musical score based on the survey call, coral placement and visitors. Export a stereo WAV, a reef photograph or a portable interactive garden. The player runs offline and in the Deepfield mission hub.
 - Linked the garden from Studio and the standalone landing survey. Added reproducible Python builds and tests for the ecology, planner, save format, audio and local server.

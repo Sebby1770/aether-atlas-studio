@@ -87,6 +87,19 @@ class ServerApiTests(unittest.TestCase):
         self.assertIn(b'href="/ocean"', index)
         self.assertNotIn(digest, studio.getheader("Content-Security-Policy"))
 
+    def test_skyferry_routes_match_portable_game_and_policy(self):
+        html, digest = app.compile_ports()
+        self.assertEqual(html, (Path(__file__).resolve().parents[1] / "docs" / "sky.html").read_bytes())
+        for path in ("/sky", "/sky.html"):
+            response, body = self._request("GET", path)
+            self.assertEqual(response.status, 200)
+            self.assertEqual(body, html)
+            self.assertIn(digest, response.getheader("Content-Security-Policy"))
+        studio, index = self._request("GET", "/")
+        self.assertIn(b'href="/sky"', index)
+        self.assertNotIn(digest, studio.getheader("Content-Security-Policy"))
+        self.assertIn(b'href="sky.html"', app.compile_land()[0])
+
     def test_concert_policy_is_limited_to_the_bundled_player(self):
         expected, script_hash = app.compile_concert()
         get, html = self._request("GET", "/concert")

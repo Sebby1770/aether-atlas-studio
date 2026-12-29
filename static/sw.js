@@ -1,4 +1,4 @@
-const CACHE = "aether-atlas-v7.4";
+const CACHE = "aether-atlas-v7.5";
 const ASSETS = [
   "/",
   "/index.html",
@@ -11,6 +11,7 @@ const ASSETS = [
   "/manifest.json",
   "/icon.svg",
   "/ocean",
+  "/sky",
 ];
 
 self.addEventListener("install", (event) => {

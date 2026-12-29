@@ -34,6 +34,7 @@ from aether_atlas import (
 from aether_atlas.concert import compile_concert
 from aether_atlas.deepfield import compile_land
 from aether_atlas.ocean import compile_reef
+from aether_atlas.sky import compile_ports
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -552,6 +553,8 @@ class AtlasHandler(BaseHTTPRequestHandler):
         instruments = {
             "/concert": compile_concert,
             "/deepfield": compile_land,
+            "/sky": compile_ports,
+            "/sky.html": compile_ports,
             "/ocean": compile_reef,
             "/ocean.html": compile_reef,
         }

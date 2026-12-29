@@ -35,6 +35,8 @@ jobs:
       - run: cmp docs/deepfield.html dist/deepfield.html
       - run: python3 -m aether_atlas.ocean --output dist/ocean.html
       - run: cmp docs/ocean.html dist/ocean.html
+      - run: python3 -m aether_atlas.sky --output dist/sky.html
+      - run: cmp docs/sky.html dist/sky.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
